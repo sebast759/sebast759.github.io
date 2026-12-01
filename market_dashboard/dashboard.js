@@ -224,34 +224,29 @@ document.querySelectorAll('input[name="rolldown-spread"]').forEach(radio => {
     });
 });
 
-// Historical chart region switching
-document.querySelectorAll('input[name="history-region"]').forEach(radio => {
+// Historical yield chart: maturity (10y/2y/3m) x region or individual country
+let historySel = 'g5';      // last region or country picked
+let historyMat = '10y';
+function updateHistoryChart() {
+    let filename;
+    if (historySel === 'eu-spread') {
+        filename = historyMat === '10y' ? 'history_EU_spread_vs_germany.html'
+                                        : `history_EU_spread_vs_germany_${historyMat}.html`;
+    } else {
+        filename = `history_${historySel}_${historyMat}.html`;
+    }
+    document.getElementById('history-chart').src = `graphs/bond_yield_curves/${filename}`;
+}
+document.querySelectorAll('input[name="history-region"], input[name="history-country"]').forEach(radio => {
     radio.addEventListener('change', function() {
-        const region = this.value;
-        let filename;
-
-        if (region === 'eu-spread') {
-            filename = 'graphs/bond_yield_curves/history_EU_spread_vs_germany.html';
-        } else if (region === 'g5') {
-            filename = 'graphs/bond_yield_curves/history_g5_10y.html';
-        } else if (region === 'eu') {
-            filename = 'graphs/bond_yield_curves/history_eu_10y.html';
-        } else if (region === 'all') {
-            filename = 'graphs/bond_yield_curves/history_all_10y.html';
-        } else {
-            filename = 'graphs/bond_yield_curves/history_g5_10y.html';
-        }
-
-        document.getElementById('history-chart').src = filename;
+        historySel = this.value;
+        updateHistoryChart();
     });
 });
-
-// Historical chart country switching (individual countries)
-document.querySelectorAll('input[name="history-country"]').forEach(radio => {
+document.querySelectorAll('input[name="history-maturity"]').forEach(radio => {
     radio.addEventListener('change', function() {
-        const country = this.value;
-        const filename = `graphs/bond_yield_curves/history_${country}_10y.html`;
-        document.getElementById('history-chart').src = filename;
+        historyMat = this.value;
+        updateHistoryChart();
     });
 });
 
