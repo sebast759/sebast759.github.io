@@ -224,37 +224,42 @@ document.querySelectorAll('input[name="rolldown-spread"]').forEach(radio => {
     });
 });
 
-// Historical yield chart: maturity (10y/2y/3m) x region or individual country
+// Historical yields: series tab (10y / 2y / 3m rate, slope 10Y-2Y) x region or individual country
 let historySel = 'g5';      // last region or country picked
-let historyMat = '10y';
+let historySeries = '10y';
 function updateHistoryChart() {
     let filename;
-    if (historySel === 'eu-spread') {
-        filename = historyMat === '10y' ? 'history_EU_spread_vs_germany.html'
-                                        : `history_EU_spread_vs_germany_${historyMat}.html`;
+    if (historySeries === 'slope') {
+        filename = `slope_${historySel}_10y2y.html`;
+    } else if (historySel === 'eu-spread') {
+        filename = historySeries === '10y' ? 'history_EU_spread_vs_germany.html'
+                                           : `history_EU_spread_vs_germany_${historySeries}.html`;
     } else {
-        filename = `history_${historySel}_${historyMat}.html`;
+        filename = `history_${historySel}_${historySeries}.html`;
     }
     document.getElementById('history-chart').src = `graphs/bond_yield_curves/${filename}`;
 }
+function selectHistory(value) {
+    historySel = value;
+    document.querySelectorAll('input[name="history-region"], input[name="history-country"]')
+        .forEach(r => { r.checked = r.value === value; });
+}
 document.querySelectorAll('input[name="history-region"], input[name="history-country"]').forEach(radio => {
     radio.addEventListener('change', function() {
-        historySel = this.value;
+        selectHistory(this.value);
         updateHistoryChart();
     });
 });
-document.querySelectorAll('input[name="history-maturity"]').forEach(radio => {
-    radio.addEventListener('change', function() {
-        historyMat = this.value;
+document.querySelectorAll('.subtab[data-series]').forEach(tab => {
+    tab.addEventListener('click', function() {
+        document.querySelectorAll('.subtab[data-series]').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        historySeries = this.dataset.series;
+        // No EU spread chart for the slope: hide the option, fall back to EU
+        const slope = historySeries === 'slope';
+        document.getElementById('history-eu-spread').style.display = slope ? 'none' : 'flex';
+        if (slope && historySel === 'eu-spread') selectHistory('eu');
         updateHistoryChart();
-    });
-});
-
-// Historical curve slope (10Y-2Y): region or individual country
-document.querySelectorAll('input[name="slope-region"], input[name="slope-country"]').forEach(radio => {
-    radio.addEventListener('change', function() {
-        document.getElementById('slope-chart').src =
-            `graphs/bond_yield_curves/slope_${this.value}_10y2y.html`;
     });
 });
 

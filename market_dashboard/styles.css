@@ -54,6 +54,20 @@ a.tab { text-decoration: none; }
     border-bottom-color: #2563eb;
 }
 
+/* Sub-tabs inside a section (e.g. Historical Yields: 10Y / 2Y / 3M rate / Slope) */
+.subtabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid #e5e5e5; }
+.subtab {
+    padding: 0.5rem 1.1rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+}
+.subtab:hover { color: #1a1a1a; background: #f9f9f9; }
+.subtab.active { color: #1a1a1a; border-bottom-color: #2563eb; }
+
 /* Content */
 .boards-menu { position: relative; flex-shrink: 0; }
 .boards-menu summary { list-style: none; user-select: none; }
