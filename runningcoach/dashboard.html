@@ -27,7 +27,7 @@ h3 { font-size: 15px; margin: 0; font-weight: 600; }
 p { margin: 0; max-width: 70ch; }
 .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .meta { font-size: 13px; color: var(--muted); }
-.finding { font-size: 19px; line-height: 1.35; font-weight: 600; margin: 18px 0 6px; max-width: 60ch; }
+.finding { font-size: 19px; line-height: 1.35; font-weight: 600; margin: 18px 0 6px; max-width: none; text-wrap: balance; }
 .lead { font-size: 15px; max-width: 78ch; }
 .sub { color: var(--muted); font-size: 13px; }
 section { display: flex; flex-direction: column; gap: 14px; }
@@ -473,7 +473,7 @@ function catChart() {
 
 function racesChart() {
   const rows = D.races, el = document.getElementById('c-races'), wide = el.clientWidth > 560;
-  const c = frame(el, rows.length * 24 + 30, {l: wide ? 226 : 156, r: wide ? 170 : 110, t: 6, b: 24});
+  const c = frame(el, rows.length * 24 + 30, {l: wide ? 226 : 156, r: wide ? 232 : 150, t: 6, b: 24});
   c.svg.attr('aria-label', 'Distance of every race of a half marathon or more, longest first');
   const x = d3.scaleLinear([0, d3.max(rows, d => d.km)], [0, c.w]);
   const y = d3.scaleBand(rows.map((d, i) => i), [0, c.h]).padding(0.28);
@@ -489,7 +489,7 @@ function racesChart() {
   c.g.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('x', -46).attr('y', mid).attr('dy', '.32em').attr('text-anchor', 'end')
     .attr('font-weight', bold).text(d => wide ? `${F.date(d.d)} · ${d.place.slice(0, 16)}` : `${d.place.slice(0, 10)} ${d.d.slice(2, 4)}`);
   c.g.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('x', d => x(d.km) + 7).attr('y', mid).attr('dy', '.32em')
-    .attr('font-weight', bold).text(d => wide ? `${d.km.toFixed(1)} km · ${F.time(d.secs)} · ${F.pace(d.pace)} /km${d.kind === 'DNF' ? ' · marathon abandoned' : ''}` : `${d.km.toFixed(1)} · ${F.time(d.secs)}`);
+    .attr('font-weight', bold).text(d => wide ? `${d.km.toFixed(1)} km · ${F.time(d.secs)} · ${F.pace(d.pace)} /km${d.hr ? ` · ${Math.round(d.hr)} bpm` : ''}${d.kind === 'DNF' ? ' · abandoned' : ''}` : `${d.km.toFixed(1)} · ${F.time(d.secs)}${d.hr ? ` · ${Math.round(d.hr)} bpm` : ''}`);
   c.g.selectAll('rect.hit').data(rows).join('rect').attr('class', 'hit').attr('x', -c.w).attr('width', c.w * 3).attr('y', (d, i) => y(i) - 3).attr('height', y.step()).attr('fill', 'transparent')
     .on('pointermove', (ev, d) => c.show(`<b>${F.date(d.d)} · ${esc(d.place)}</b><br>${d.kind === 'DNF' ? 'Marathon abandoned after ' : ''}${d.km.toFixed(2)} km in ${F.time(d.secs)}<br>${F.pace(d.pace)} /km` + (d.hr ? ` · avg HR ${d.hr}` : '') + `<br>${chip(d.cat)}`, x(d.km), mid(d, rows.indexOf(d))))
     .on('pointerleave', c.hide);
