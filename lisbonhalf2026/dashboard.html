@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lisbon Half 2026 · Race debrief</title>
+<style>
+/* Layout: one reading column. Race analysis first (verdict, km-by-km panels, evidence, plan), profile below. */
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --fg: #17191c; --muted: #5f6670; --line: #e3e6ea; --axis: #bfc5cc;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #6a4ce2; --ctx: #c3c9d1;
+  --seq-lo: #cce3fd; --seq-mid: #338ced; --seq-hi: #0e3d7e; --good: #006c10; --warn-bg: #fff4dc; --warn-line: #f2a600; --band: rgba(244,114,48,.10);
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --bg: #0f1113; --panel: #191b1e; --fg: #eef0f2; --muted: #9aa1ab; --line: #2c3035; --axis: #474c53;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #9887ef; --ctx: #4a5058;
+    --seq-lo: #0f3a70; --seq-mid: #338ced; --seq-hi: #d9eafe; --good: #53c556; --warn-bg: #2b2413; --warn-line: #d28e05; --band: rgba(231,102,36,.16); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-size: 34px; line-height: 1.1; margin: 0 0 4px; letter-spacing: -.02em; font-weight: 700; }
+h2 { font-size: 22px; line-height: 1.25; margin: 0 0 2px; letter-spacing: -.01em; }
+h3 { font-size: 15px; margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 70ch; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.meta { font-size: 13px; color: var(--muted); }
+.finding { font-size: 19px; line-height: 1.35; font-weight: 600; margin: 18px 0 6px; max-width: 60ch; }
+.lead { font-size: 15px; max-width: 78ch; }
+.sub { color: var(--muted); font-size: 13px; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.divider { border: 0; border-top: 1px solid var(--line); margin: 12px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-size: 22px; font-weight: 600; line-height: 1.25; }
+.tile .n { font-size: 12px; color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.chart { position: relative; min-height: 120px; }
+.chart svg { display: block; }
+.chart text { font: 11px var(--sans); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart text.val { fill: var(--fg); }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 6px 9px; font-size: 12px; line-height: 1.45; white-space: nowrap; z-index: 2; }
+.tip b { font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.ramp { display: inline-block; width: 120px; height: 10px; border-radius: 5px; margin: 0 6px; vertical-align: -1px; background: linear-gradient(90deg, var(--seq-lo), var(--seq-mid), var(--seq-hi)); }
+.chart text.val { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.take { font-size: 13.5px; max-width: 80ch; }
+ul.sub { margin: 0; padding-left: 18px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px 1px 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--fg); background: var(--panel); white-space: nowrap; }
+.chip svg { width: 16px; height: 16px; flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.findings { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; max-width: 74ch; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+tr.hl td { font-weight: 600; background: var(--band); }
+.zrow { display: grid; grid-template-columns: 150px 1fr 52px; gap: 10px; align-items: center; font-size: 13px; }
+.zbar { height: 14px; background: var(--s1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.zrow span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.note { background: var(--warn-bg); border-left: 3px solid var(--warn-line); border-radius: 4px; padding: 12px 16px; }
+.note p + p { margin-top: 8px; }
+footer { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Lisbon Half 2026 · Race debrief</h1>
+  <div class="meta"><span data-v="race.date" data-f="date"></span> · <span data-v="race.km"></span> km · <span data-v="race.secs" data-f="time"></span></div>
+  <p class="finding">175 bpm is not a red line for you. The fast start cost more than the ceiling.</p>
+  <p class="lead">You held about <b data-v="race.hr_11_17" data-f="int"></b> bpm for seven kilometres and still closed the last full kilometre in <b data-v="laps.20.secs" data-f="pace"></b>. Against your own Lisbon Half 2024 you were <b data-c="g10"></b> at 10 km, then lost <b data-c="gap2"></b> over the rest.</p>
+</header>
+
+<section>
+  <div class="tiles">
+    <div class="tile"><div class="k">Finish</div><div class="v" data-c="fin-a"></div><div class="n">2024: <span data-c="fin-b"></span></div></div>
+    <div class="tile"><div class="k">First 10 km</div><div class="v" data-c="t10-a"></div><div class="n">2024: <span data-c="t10-b"></span></div></div>
+    <div class="tile"><div class="k">km 11 to 21</div><div class="v" data-c="t2-a"></div><div class="n">2024: <span data-c="t2-b"></span></div></div>
+    <div class="tile"><div class="k">Average heart rate</div><div class="v"><span data-v="race.hr"></span> <span class="n">bpm</span></div><div class="n">2024: <span data-v="prev.hr"></span> bpm</div></div>
+    <div class="tile"><div class="k">Your real maximum</div><div class="v">≈ <span data-v="vo2.hr_max"></span> <span class="n">bpm</span></div><div class="n">175 is <span data-c="pct"></span>% of it</div></div>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2>Lisbon Half 2026 against Lisbon Half 2024, km by km</h2>
+    <p class="sub">Same course, two years apart. Shaded: km 11–17 of 2026, where heart rate sat near 170. Hover for values.</p>
+  </div>
+  <div class="card">
+    <h3>Pace, min/km (faster is higher)</h3>
+    <div class="legend" id="lg-pace"></div>
+    <div class="chart" id="k-pace"></div>
+    <p class="take"><b>Takeaway.</b> 2026 was <span data-c="4k"></span> s quicker over the first 4 km, then slower from km 12 on. 2024 stayed between <span data-c="lo"></span> and <span data-c="hi"></span> from km 3 to 20.</p>
+  </div>
+  <div class="card">
+    <h3>Heart rate, bpm</h3>
+    <div class="legend" id="lg-hr"></div>
+    <div class="chart" id="k-hr"></div>
+    <p class="take"><b>Takeaway.</b> Level with 2024 for 10 km, then about <span data-c="dh"></span> bpm higher at a slower pace. No kilometre averaged above your 175 ceiling. The <span data-v="race.hr_step"></span> bpm jump at km 11 came with no change in pace, so part of it may be the wrist sensor.</p>
+  </div>
+  <div class="card">
+    <h3>Power, W</h3>
+    <div class="legend" id="lg-pw"></div>
+    <div class="chart" id="k-power"></div>
+    <p class="take"><b>Takeaway.</b> Equal to 2024 over the first 10 km, <span data-c="pw-gap"></span> W lower over the next 10. In 2026 the slide starts at km 5; in 2024 power held to the finish.</p>
+  </div>
+  <div class="card">
+    <h3>Seconds behind Lisbon Half 2024 at each km mark (below zero is ahead)</h3>
+    <div class="chart" id="k-gap"></div>
+    <p class="take"><b>Takeaway.</b> Ahead until km <span data-c="cross"></span>, then losing up to 20 s per km until km 19. The official gap is <span data-c="fin-gap"></span>, smaller than the last bar: the 2024 watch measured about 90 m more.</p>
+  </div>
+  <div>
+    <h3>What it means</h3>
+    <ul class="findings">
+      <li><b>The ceiling did not lose the race.</b> Heart rate stayed near <span data-v="race.hr_11_17" data-f="int"></span> from km 11 to 17 while pace slid from <span data-v="laps.11.secs" data-f="pace"></span> to <span data-v="race.slowest" data-f="pace"></span>. You were already paying for the start.</li>
+      <li><b>The start did.</b> <span data-v="race.open4_pace" data-f="pace"></span> /km for 4 km is 1:19 pace. In 2024 you opened at <span data-c="open-b"></span> and never faded.</li>
+      <li><b>There was a little left.</b> After easing to <span data-v="race.hr_18_20" data-f="int"></span> bpm you ran km 21 in <span data-v="laps.20.secs" data-f="pace"></span>. Holding your km 5–11 pace through km 12–19 would have saved <span data-v="race.lost" data-f="mmss"></span> at the very most; expect well under a minute.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2>Is 175 high for you?</h2>
+    <p>No. It is <span data-c="pct"></span>% of the maximum you actually reach, and an average of <span data-v="race.hr"></span> is where you have always raced.</p>
+  </div>
+  <div class="card">
+    <h3>Average heart rate in your races, bpm</h3>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Half marathons, six fastest</span><span><i style="background:var(--s3)"></i>Marathons</span></div>
+    <div class="chart" id="c-racehr"></div>
+    <p class="take"><b>Takeaway.</b> Your six fastest halves averaged <span data-c="hh-lo"></span> to <span data-c="hh-hi"></span> bpm, the Lisbon Half 2026 included. The marathon at 133 is a sensor error, not a heart rate.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Peak heart rate you reach, by year</h3>
+      <div class="chart" id="c-peak"></div>
+      <p class="take"><b>Takeaway.</b> In most years you reach 185 or more, above the 181 your watch assumes. In the last two years: <span data-v="totals.n185"></span> sessions at 185 or more, up to <span data-v="totals.top2y"></span>.</p>
+      <p class="sub">5th-highest session maximum of each year, to ignore one-off sensor spikes.</p>
+    </div>
+    <div class="card">
+      <h3>Where the watch says you spent the race</h3>
+      <div id="zones"></div>
+      <p class="take"><b>Takeaway.</b> Nobody spends <span data-v="zones.4.secs" data-f="min"></span> minutes at a true maximum. The Garmin zones are built on 181 and set too low, which is why 175 looked alarming.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2>Next half</h2>
+    <p>Race on pace and power, as in 2024. Use heart rate as a check, not a brake. Even splits at 3:52–3:54 give 1:21:35–1:22:20.</p>
+  </div>
+  <ul class="findings">
+    <li><b>km 1–5: hold back.</b> 3:52–3:55, nothing under 3:50. Power 470–480 W.</li>
+    <li><b>km 6–15: lock in.</b> 3:52–3:54. Heart rate drifts up slowly; in 2024 it went from the low 150s to about 160.</li>
+    <li><b>km 16–20: stay on pace.</b> Anything up to 178 is fine if breathing is under control.</li>
+    <li><b>Last km: everything.</b> No ceiling.</li>
+    <li><b>The warning sign is early, not high.</b> 170 before km 12 means the start was too fast: ease 5 s/km for two kilometres, then settle.</li>
+    <li><b>Wear a chest strap and fix the zones.</b> The wrist sensor errs in both directions. Set max heart rate to about 186 in Garmin.</li>
+  </ul>
+  <div class="note">
+    <p><b>When to actually worry.</b> A heart rate of 175 in a race is not itself a danger sign for a trained runner. Symptoms are: chest pain or pressure, a pulse that feels irregular or races out of proportion, dizziness or near-fainting, or breathlessness that does not match the effort. Stop for any of those.</p>
+    <p>You are <span data-v="age"></span> and racing at high intensity. If you have not had a sports cardiology check with an exercise stress test in the last few years, that is the one thing that properly answers "how far can I push". It also gives you a measured maximum and threshold. I can't judge your heart from watch data.</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div>
+    <div class="eyebrow">Profile</div>
+    <h2><span data-v="totals.runs" data-f="num"></span> runs and <span data-v="totals.km" data-f="num"></span> km since <span data-v="totals.first" data-f="year"></span></h2>
+    <p class="sub"><span data-v="age"></span> years old · <span data-v="profile.height_cm"></span> cm · <span data-v="profile.weight_kg"></span> kg · <span data-v="profile.watch"></span></p>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k"><span data-v="totals.year"></span> so far</div><div class="v"><span data-v="totals.km_year" data-f="num"></span> km</div><div class="n" id="yearnote"></div></div>
+    <div class="tile"><div class="k">Last 28 days</div><div class="v"><span data-v="totals.km_4w" data-f="num"></span> km</div><div class="n"><span data-v="totals.wk" data-f="int"></span> km a week</div></div>
+    <div class="tile"><div class="k">Half marathon best</div><div class="v" id="pb-half"></div><div class="n" id="pb-half-n"></div></div>
+    <div class="tile"><div class="k">Marathon best</div><div class="v" id="pb-mar"></div><div class="n" id="pb-mar-n"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Distance per year by type of run, km</h3><div class="chips" id="lg-cat"></div><div class="chart" id="c-years"></div>
+      <p class="take"><b>Takeaway.</b> <span id="cat-take"></span></p>
+      <p class="sub">Trail: 12 m of climb per km or more. Race: marathon or longer, a half at 4:15 /km or faster, or a 5 or 10 km at 4:05 /km or faster with heart rate at 160 or more. Track: under 3:45 /km and not a race.</p></div>
+    <div class="card"><h3>Distance per month, km, last 36 months</h3><div class="chart" id="c-months"></div></div>
+  </div>
+  <div class="card">
+    <h3>Race history: every race of a half marathon or more, longest first, km</h3>
+    <div class="chips" id="lg-races"></div>
+    <div class="chart" id="c-races"></div>
+    <p class="take"><b>Takeaway.</b> <span id="races-take"></span></p>
+    <p class="sub">Training runs are left out: between 21 and 42 km only efforts of 20.9 to 23.5 km at 4:15 /km or faster are kept. Trail means 12 m of climb per km or more. The two abandoned marathons are set by hand. Marathon distance and beyond always counts.</p>
+  </div>
+  <div class="card">
+    <h3>Estimated VO2 max, ml/kg/min</h3>
+    <div class="legend"><span><i style="background:var(--s1)"></i>From heart rate against pace, 12-month median (band: middle half of runs)</span><span><i style="background:var(--s2)"></i>From the best race of each year</span></div>
+    <div class="chart" id="c-vo2"></div>
+    <p class="take"><b>Takeaway.</b> <span id="vo2-take"></span></p>
+    <ul class="sub">
+      <li>Blue: <span data-v="vo2.n" data-f="num"></span> steady runs of 5 to 25 km, hill-corrected, no track sessions. Assumes max <span data-v="vo2.hr_max"></span> and resting <span data-v="vo2.hr_rest"></span> bpm.</li>
+      <li>Orange: from race time and distance only. Reads low in a year without an all-out race.</li>
+      <li>Good to about ±3.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Heart rate against pace, flat runs of 5 km or more, last 5 years</h3>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Continuous runs</span><span><i style="background:var(--ctx)"></i>Track sessions (watch paused between reps)</span><span><i style="background:var(--s2)"></i>Lisbon Half 2026 and 2024</span></div>
+    <div class="chart" id="c-flat"></div>
+    <p class="take"><b>Takeaway.</b> Both Lisbon halves sit at the fast edge of your continuous runs, at a heart rate you often reach on slower days.</p>
+    <p class="sub">Flat: under 8 m of climb per km. Runs slower than 5:15 /km are left out. Track: any run under 3:45 /km, except 5 km efforts at race heart rate.</p>
+  </div>
+  <div class="card">
+    <h3>Pace against distance, coloured by average heart rate, flat continuous runs, last 5 years</h3>
+    <div class="legend"><span><span id="dp-lo"></span> bpm<span class="ramp"></span><span id="dp-hi"></span> bpm</span><span>Ringed: Lisbon Half 2026 and 2024</span></div>
+    <div class="chart" id="c-dp"></div>
+    <p class="take"><b>Takeaway.</b> The two Lisbon halves are your fastest flat runs beyond 15 km in five years.</p>
+    <p class="sub">Runs slower than 5:15 /km are left out. Distance on a log scale. Colour is capped at both ends so sensor errors do not wash out the rest.</p>
+  </div>
+</section>
+
+<footer>Built from Activities.csv (Garmin Connect export, <span data-v="totals.first" data-f="date"></span> to <span data-v="totals.last" data-f="date"></span>) and the race's lap table. Heart rate is from the wrist sensor. Regenerate with <code>python build_dashboard.py</code>.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+const D = {"prev":{"date":"2024-12-01","secs":4919.0,"km":21.26,"hr":157,"maxhr":166,"power":480,"laps":[{"km":1,"secs":242.0,"avg_hr":132,"max_hr":143,"power_w":450,"cadence_spm":163,"gct_ms":234,"stride_m":1.53},{"km":2,"secs":218.9,"avg_hr":142,"max_hr":144,"power_w":509,"cadence_spm":166,"gct_ms":228,"stride_m":1.65},{"km":3,"secs":234.0,"avg_hr":146,"max_hr":153,"power_w":484,"cadence_spm":163,"gct_ms":239,"stride_m":1.61},{"km":4,"secs":234.5,"avg_hr":153,"max_hr":154,"power_w":478,"cadence_spm":163,"gct_ms":240,"stride_m":1.57},{"km":5,"secs":230.8,"avg_hr":156,"max_hr":158,"power_w":484,"cadence_spm":164,"gct_ms":238,"stride_m":1.59},{"km":6,"secs":233.0,"avg_hr":156,"max_hr":158,"power_w":471,"cadence_spm":161,"gct_ms":239,"stride_m":1.58},{"km":7,"secs":229.4,"avg_hr":156,"max_hr":157,"power_w":479,"cadence_spm":164,"gct_ms":238,"stride_m":1.58},{"km":8,"secs":231.6,"avg_hr":159,"max_hr":161,"power_w":480,"cadence_spm":163,"gct_ms":238,"stride_m":1.58},{"km":9,"secs":228.9,"avg_hr":159,"max_hr":162,"power_w":483,"cadence_spm":164,"gct_ms":236,"stride_m":1.6},{"km":10,"secs":230.4,"avg_hr":159,"max_hr":161,"power_w":484,"cadence_spm":164,"gct_ms":237,"stride_m":1.58},{"km":11,"secs":233.5,"avg_hr":161,"max_hr":163,"power_w":482,"cadence_spm":163,"gct_ms":240,"stride_m":1.58},{"km":12,"secs":235.3,"avg_hr":161,"max_hr":164,"power_w":472,"cadence_spm":163,"gct_ms":241,"stride_m":1.55},{"km":13,"secs":231.5,"avg_hr":162,"max_hr":164,"power_w":473,"cadence_spm":164,"gct_ms":240,"stride_m":1.55},{"km":14,"secs":227.2,"avg_hr":162,"max_hr":164,"power_w":494,"cadence_spm":164,"gct_ms":236,"stride_m":1.6},{"km":15,"secs":234.0,"avg_hr":160,"max_hr":162,"power_w":478,"cadence_spm":164,"gct_ms":239,"stride_m":1.57},{"km":16,"secs":233.6,"avg_hr":159,"max_hr":162,"power_w":484,"cadence_spm":163,"gct_ms":240,"stride_m":1.57},{"km":17,"secs":233.4,"avg_hr":161,"max_hr":163,"power_w":476,"cadence_spm":164,"gct_ms":239,"stride_m":1.56},{"km":18,"secs":235.7,"avg_hr":161,"max_hr":163,"power_w":471,"cadence_spm":163,"gct_ms":241,"stride_m":1.55},{"km":19,"secs":232.3,"avg_hr":164,"max_hr":166,"power_w":482,"cadence_spm":163,"gct_ms":238,"stride_m":1.6},{"km":20,"secs":236.7,"avg_hr":162,"max_hr":165,"power_w":469,"cadence_spm":162,"gct_ms":243,"stride_m":1.55},{"km":21,"secs":223.1,"avg_hr":164,"max_hr":166,"power_w":494,"cadence_spm":164,"gct_ms":234,"stride_m":1.62}]},"vo2":{"efforts":[{"d":"2017-08-13","place":"Regent's Park Ward","km":10.02,"secs":2309.0,"pace":230.4391217565,"hr":160.0,"vdot":54.5},{"d":"2018-10-14","place":"City of Westminster","km":21.1,"secs":4841.0,"pace":229.4312796209,"hr":165.0,"vdot":57.8},{"d":"2019-09-29","place":"Berlin","km":42.53,"secs":10103.0,"pace":237.5499647308,"hr":159.0,"vdot":58.5},{"d":"2020-12-19","place":"Paris","km":21.01,"secs":5170.0,"pace":246.0732984293,"hr":163.0,"vdot":53.3},{"d":"2021-10-17","place":"Amsterdam","km":42.55,"secs":9892.0,"pace":232.4794359577,"hr":159.0,"vdot":60.0},{"d":"2022-10-02","place":"Greenwich","km":42.47,"secs":10275.0,"pace":241.935483871,"hr":154.0,"vdot":57.2},{"d":"2023-06-18","place":"Hammersmith and Fulham","km":5.27,"secs":1106.0,"pace":209.8671726755,"hr":177.0,"vdot":58.5},{"d":"2024-12-01","place":"Lisbon","km":21.26,"secs":4919.0,"pace":231.3734713076,"hr":157.0,"vdot":57.3},{"d":"2025-10-25","place":"Cascais","km":42.5,"secs":10716.0,"pace":252.1411764706,"hr":133.0,"vdot":54.5},{"d":"2026-11-29","place":"Lisbon","km":21.17,"secs":4999.0,"pace":236.1360415683,"hr":162.0,"vdot":56.0}],"trend":[{"m":"2017-04-30","med":52.4,"n":39,"lo":49.4,"hi":56.0},{"m":"2017-05-31","med":53.0,"n":47,"lo":50.1,"hi":56.4},{"m":"2017-06-30","med":54.9,"n":61,"lo":50.6,"hi":58.3},{"m":"2017-07-31","med":55.0,"n":74,"lo":50.8,"hi":59.6},{"m":"2017-08-31","med":55.7,"n":93,"lo":51.8,"hi":59.5},{"m":"2017-09-30","med":55.7,"n":98,"lo":52.1,"hi":59.7},{"m":"2017-10-31","med":55.5,"n":106,"lo":50.9,"hi":59.5},{"m":"2017-11-30","med":55.4,"n":117,"lo":50.8,"hi":59.4},{"m":"2017-12-31","med":55.4,"n":128,"lo":50.7,"hi":59.4},{"m":"2018-01-31","med":55.5,"n":130,"lo":51.1,"hi":59.5},{"m":"2018-02-28","med":55.4,"n":131,"lo":51.1,"hi":59.5},{"m":"2018-03-31","med":56.0,"n":131,"lo":51.9,"hi":60.0},{"m":"2018-04-30","med":55.7,"n":132,"lo":51.7,"hi":60.0},{"m":"2018-05-31","med":56.2,"n":139,"lo":52.1,"hi":60.3},{"m":"2018-06-30","med":56.0,"n":133,"lo":51.9,"hi":60.3},{"m":"2018-07-31","med":56.1,"n":128,"lo":51.7,"hi":60.0},{"m":"2018-08-31","med":56.2,"n":120,"lo":51.7,"hi":60.4},{"m":"2018-09-30","med":56.3,"n":126,"lo":51.9,"hi":60.6},{"m":"2018-10-31","med":56.7,"n":129,"lo":52.8,"hi":60.8},{"m":"2018-11-30","med":57.2,"n":127,"lo":53.3,"hi":61.1},{"m":"2018-12-31","med":58.0,"n":126,"lo":53.6,"hi":61.1},{"m":"2019-01-31","med":58.1,"n":124,"lo":54.2,"hi":61.3},{"m":"2019-02-28","med":58.3,"n":120,"lo":54.7,"hi":61.7},{"m":"2019-03-31","med":58.4,"n":120,"lo":54.2,"hi":61.8},{"m":"2019-04-30","med":58.6,"n":125,"lo":54.4,"hi":61.8},{"m":"2019-05-31","med":59.1,"n":128,"lo":54.9,"hi":63.2},{"m":"2019-06-30","med":59.4,"n":126,"lo":54.9,"hi":63.4},{"m":"2019-07-31","med":59.6,"n":123,"lo":55.3,"hi":63.5},{"m":"2019-08-31","med":59.4,"n":121,"lo":55.2,"hi":63.3},{"m":"2019-09-30","med":59.6,"n":117,"lo":55.4,"hi":63.4},{"m":"2019-10-31","med":59.7,"n":113,"lo":55.0,"hi":63.4},{"m":"2019-11-30","med":59.5,"n":114,"lo":54.5,"hi":63.3},{"m":"2019-12-31","med":59.5,"n":110,"lo":55.0,"hi":63.4},{"m":"2020-01-31","med":59.8,"n":101,"lo":56.2,"hi":63.6},{"m":"2020-02-29","med":59.9,"n":93,"lo":56.3,"hi":63.6},{"m":"2020-03-31","med":59.8,"n":84,"lo":56.2,"hi":63.6},{"m":"2020-04-30","med":59.4,"n":79,"lo":56.2,"hi":63.5},{"m":"2020-05-31","med":58.4,"n":75,"lo":55.0,"hi":61.5},{"m":"2020-06-30","med":58.2,"n":70,"lo":55.0,"hi":61.2},{"m":"2020-07-31","med":58.0,"n":64,"lo":55.0,"hi":61.4},{"m":"2020-08-31","med":57.9,"n":56,"lo":54.8,"hi":61.4},{"m":"2020-09-30","med":57.5,"n":64,"lo":52.5,"hi":60.4},{"m":"2020-10-31","med":57.3,"n":66,"lo":52.1,"hi":60.4},{"m":"2020-11-30","med":56.5,"n":66,"lo":52.6,"hi":59.0},{"m":"2020-12-31","med":55.0,"n":66,"lo":52.4,"hi":58.3},{"m":"2021-01-31","med":54.9,"n":74,"lo":52.1,"hi":58.3},{"m":"2021-02-28","med":54.9,"n":77,"lo":52.0,"hi":58.1},{"m":"2021-03-31","med":54.4,"n":87,"lo":50.5,"hi":57.9},{"m":"2021-04-30","med":54.1,"n":87,"lo":50.5,"hi":58.0},{"m":"2021-05-31","med":53.9,"n":82,"lo":50.4,"hi":57.5},{"m":"2021-06-30","med":54.4,"n":91,"lo":50.5,"hi":58.1},{"m":"2021-07-31","med":54.4,"n":99,"lo":50.7,"hi":58.1},{"m":"2021-08-31","med":54.4,"n":98,"lo":50.6,"hi":58.1},{"m":"2021-09-30","med":54.4,"n":89,"lo":50.4,"hi":58.0},{"m":"2021-10-31","med":54.4,"n":85,"lo":50.4,"hi":58.0},{"m":"2021-11-30","med":54.7,"n":78,"lo":49.9,"hi":58.2},{"m":"2021-12-31","med":54.7,"n":74,"lo":49.6,"hi":58.2},{"m":"2022-01-31","med":54.7,"n":72,"lo":49.5,"hi":58.2},{"m":"2022-02-28","med":55.0,"n":70,"lo":49.4,"hi":58.2},{"m":"2022-03-31","med":55.4,"n":64,"lo":51.7,"hi":58.5},{"m":"2022-04-30","med":55.7,"n":59,"lo":50.8,"hi":58.9},{"m":"2022-05-31","med":55.2,"n":56,"lo":49.7,"hi":59.9},{"m":"2022-06-30","med":54.4,"n":47,"lo":48.7,"hi":58.3},{"m":"2022-07-31","med":54.4,"n":44,"lo":48.6,"hi":58.7},{"m":"2022-08-31","med":54.6,"n":47,"lo":48.7,"hi":59.1},{"m":"2022-09-30","med":55.7,"n":48,"lo":49.7,"hi":58.5},{"m":"2022-10-31","med":55.6,"n":45,"lo":49.8,"hi":57.8},{"m":"2022-11-30","med":54.5,"n":45,"lo":49.6,"hi":57.8},{"m":"2022-12-31","med":54.5,"n":47,"lo":49.7,"hi":57.8},{"m":"2023-01-31","med":55.1,"n":46,"lo":50.0,"hi":58.1},{"m":"2023-02-28","med":54.6,"n":49,"lo":50.6,"hi":58.2},{"m":"2023-03-31","med":54.4,"n":49,"lo":50.6,"hi":57.8},{"m":"2023-04-30","med":55.1,"n":51,"lo":50.9,"hi":57.8},{"m":"2023-05-31","med":55.2,"n":50,"lo":50.8,"hi":57.8},{"m":"2023-06-30","med":55.2,"n":50,"lo":51.5,"hi":57.8},{"m":"2023-07-31","med":55.2,"n":50,"lo":50.8,"hi":58.6},{"m":"2023-08-31","med":54.7,"n":49,"lo":50.7,"hi":57.8},{"m":"2023-09-30","med":54.7,"n":47,"lo":50.7,"hi":59.1},{"m":"2023-10-31","med":54.5,"n":50,"lo":50.8,"hi":58.6},{"m":"2023-11-30","med":54.9,"n":47,"lo":52.3,"hi":58.5},{"m":"2023-12-31","med":54.4,"n":45,"lo":52.2,"hi":58.2},{"m":"2024-01-31","med":54.2,"n":44,"lo":50.7,"hi":57.0},{"m":"2024-02-29","med":54.2,"n":43,"lo":51.4,"hi":56.5},{"m":"2024-03-31","med":54.0,"n":44,"lo":50.1,"hi":58.2},{"m":"2024-04-30","med":53.1,"n":43,"lo":49.0,"hi":57.6},{"m":"2024-05-31","med":53.1,"n":45,"lo":48.8,"hi":57.3},{"m":"2024-06-30","med":52.7,"n":49,"lo":48.8,"hi":56.1},{"m":"2024-07-31","med":52.2,"n":45,"lo":48.7,"hi":55.5},{"m":"2024-08-31","med":52.0,"n":42,"lo":48.7,"hi":55.4},{"m":"2024-09-30","med":52.7,"n":45,"lo":48.8,"hi":57.3},{"m":"2024-10-31","med":53.7,"n":47,"lo":49.0,"hi":61.6},{"m":"2024-11-30","med":53.6,"n":49,"lo":48.8,"hi":61.6},{"m":"2024-12-31","med":54.2,"n":46,"lo":49.1,"hi":61.8},{"m":"2025-01-31","med":56.0,"n":44,"lo":49.8,"hi":62.3},{"m":"2025-02-28","med":56.4,"n":46,"lo":49.1,"hi":62.0},{"m":"2025-03-31","med":55.2,"n":45,"lo":48.7,"hi":62.8},{"m":"2025-04-30","med":58.2,"n":42,"lo":50.4,"hi":63.7},{"m":"2025-05-31","med":60.0,"n":44,"lo":51.5,"hi":63.3},{"m":"2025-06-30","med":60.4,"n":44,"lo":55.7,"hi":64.0},{"m":"2025-07-31","med":60.4,"n":50,"lo":55.2,"hi":64.1},{"m":"2025-08-31","med":60.2,"n":61,"lo":55.0,"hi":63.9},{"m":"2025-09-30","med":58.6,"n":65,"lo":54.1,"hi":62.1},{"m":"2025-10-31","med":58.0,"n":68,"lo":53.9,"hi":61.9},{"m":"2025-11-30","med":57.1,"n":73,"lo":53.3,"hi":61.9},{"m":"2025-12-31","med":57.0,"n":84,"lo":53.1,"hi":61.9},{"m":"2026-01-31","med":57.0,"n":92,"lo":52.5,"hi":61.5},{"m":"2026-02-28","med":56.9,"n":97,"lo":51.6,"hi":61.4},{"m":"2026-03-31","med":56.7,"n":109,"lo":52.3,"hi":60.3},{"m":"2026-04-30","med":57.0,"n":119,"lo":52.1,"hi":61.3},{"m":"2026-05-31","med":56.2,"n":122,"lo":51.6,"hi":61.0},{"m":"2026-06-30","med":56.2,"n":129,"lo":51.6,"hi":60.8},{"m":"2026-07-31","med":56.0,"n":133,"lo":51.7,"hi":60.0},{"m":"2026-08-31","med":55.9,"n":128,"lo":51.6,"hi":59.8},{"m":"2026-09-30","med":55.9,"n":128,"lo":51.6,"hi":60.4},{"m":"2026-10-31","med":55.9,"n":129,"lo":51.6,"hi":60.0},{"m":"2026-11-30","med":56.0,"n":127,"lo":51.7,"hi":60.1}],"hr_max":186,"hr_rest":48,"n":842},"race":{"date":"2026-11-29","place":"Lisbon","km":21.17,"secs":4999,"pace":236.13604156825696,"hr":162,"maxhr":180,"power":463,"first10_pace":230.1,"rest_pace":241.53983885407337,"open4_pace":224.075,"hr_first10":153.5,"hr_11_17":170.28571428571428,"hr_18_20":165.33333333333334,"hr_step":11,"steady_pace":233.77142857142857,"steady_power":470.57142857142856,"slowest":253.4,"slowest_km":17,"lost":87.12857142857138,"cf_secs":4911.871428571429,"pw_start":496.3333333333333,"pw_low":425},"laps":[{"km":1,"secs":224.8,"avg_hr":143,"max_hr":160,"power_w":483,"cadence_spm":168,"gct_ms":228,"stride_m":1.56},{"km":2,"secs":219.8,"avg_hr":153,"max_hr":160,"power_w":503,"cadence_spm":169,"gct_ms":228,"stride_m":1.62},{"km":3,"secs":224.0,"avg_hr":154,"max_hr":156,"power_w":503,"cadence_spm":168,"gct_ms":233,"stride_m":1.6},{"km":4,"secs":227.7,"avg_hr":156,"max_hr":159,"power_w":485,"cadence_spm":166,"gct_ms":238,"stride_m":1.59},{"km":5,"secs":232.1,"avg_hr":152,"max_hr":154,"power_w":479,"cadence_spm":164,"gct_ms":242,"stride_m":1.57},{"km":6,"secs":235.4,"avg_hr":152,"max_hr":154,"power_w":468,"cadence_spm":163,"gct_ms":245,"stride_m":1.56},{"km":7,"secs":238.2,"avg_hr":154,"max_hr":157,"power_w":473,"cadence_spm":163,"gct_ms":245,"stride_m":1.55},{"km":8,"secs":233.4,"avg_hr":155,"max_hr":158,"power_w":489,"cadence_spm":163,"gct_ms":244,"stride_m":1.57},{"km":9,"secs":234.2,"avg_hr":156,"max_hr":159,"power_w":468,"cadence_spm":163,"gct_ms":246,"stride_m":1.57},{"km":10,"secs":231.4,"avg_hr":160,"max_hr":164,"power_w":456,"cadence_spm":164,"gct_ms":243,"stride_m":1.57},{"km":11,"secs":231.7,"avg_hr":171,"max_hr":174,"power_w":461,"cadence_spm":165,"gct_ms":241,"stride_m":1.57},{"km":12,"secs":236.0,"avg_hr":168,"max_hr":172,"power_w":462,"cadence_spm":163,"gct_ms":245,"stride_m":1.56},{"km":13,"secs":237.5,"avg_hr":169,"max_hr":172,"power_w":449,"cadence_spm":163,"gct_ms":247,"stride_m":1.54},{"km":14,"secs":243.2,"avg_hr":172,"max_hr":180,"power_w":445,"cadence_spm":162,"gct_ms":250,"stride_m":1.53},{"km":15,"secs":239.9,"avg_hr":171,"max_hr":173,"power_w":443,"cadence_spm":163,"gct_ms":249,"stride_m":1.52},{"km":16,"secs":247.0,"avg_hr":170,"max_hr":175,"power_w":438,"cadence_spm":161,"gct_ms":254,"stride_m":1.51},{"km":17,"secs":253.4,"avg_hr":171,"max_hr":174,"power_w":425,"cadence_spm":161,"gct_ms":257,"stride_m":1.46},{"km":18,"secs":249.2,"avg_hr":166,"max_hr":170,"power_w":434,"cadence_spm":162,"gct_ms":254,"stride_m":1.49},{"km":19,"secs":251.1,"avg_hr":166,"max_hr":169,"power_w":443,"cadence_spm":162,"gct_ms":254,"stride_m":1.48},{"km":20,"secs":240.0,"avg_hr":164,"max_hr":168,"power_w":453,"cadence_spm":164,"gct_ms":247,"stride_m":1.53},{"km":21,"secs":233.9,"avg_hr":172,"max_hr":175,"power_w":476,"cadence_spm":163,"gct_ms":245,"stride_m":1.55}],"cap":175,"profile":{"born":"1978-12-03","weight_kg":75.1,"height_cm":185,"watch":"fenix 7X Solar, wrist optical sensor"},"zones":[{"z":1,"label":"Warm up","lo":91,"hi":108,"secs":16},{"z":2,"label":"Easy","lo":109,"hi":126,"secs":22},{"z":3,"label":"Aerobic","lo":127,"hi":145,"secs":38},{"z":4,"label":"Threshold","lo":146,"hi":163,"secs":2312},{"z":5,"label":"Maximum","lo":164,"hi":null,"secs":2603}],"years":[{"year":2016,"km":366.0,"runs":25,"peak":178.0},{"year":2017,"km":1382.0,"runs":143,"peak":188.0},{"year":2018,"km":1352.0,"runs":143,"peak":187.0},{"year":2019,"km":1427.0,"runs":140,"peak":191.0},{"year":2020,"km":804.0,"runs":81,"peak":188.0},{"year":2021,"km":1190.0,"runs":115,"peak":197.0},{"year":2022,"km":1054.0,"runs":100,"peak":197.0},{"year":2023,"km":808.0,"runs":87,"peak":189.0},{"year":2024,"km":814.0,"runs":60,"peak":181.0},{"year":2025,"km":1409.0,"runs":125,"peak":185.0},{"year":2026,"km":1708.0,"runs":141,"peak":185.0}],"months":[{"month":"2023-12","km":72.0},{"month":"2024-01","km":60.0},{"month":"2024-02","km":37.0},{"month":"2024-03","km":76.0},{"month":"2024-04","km":64.0},{"month":"2024-05","km":93.0},{"month":"2024-06","km":75.0},{"month":"2024-07","km":35.0},{"month":"2024-08","km":0.0},{"month":"2024-09","km":195.0},{"month":"2024-10","km":79.0},{"month":"2024-11","km":78.0},{"month":"2024-12","km":21.0},{"month":"2025-01","km":53.0},{"month":"2025-02","km":88.0},{"month":"2025-03","km":99.0},{"month":"2025-04","km":146.0},{"month":"2025-05","km":63.0},{"month":"2025-06","km":94.0},{"month":"2025-07","km":93.0},{"month":"2025-08","km":176.0},{"month":"2025-09","km":168.0},{"month":"2025-10","km":189.0},{"month":"2025-11","km":133.0},{"month":"2025-12","km":106.0},{"month":"2026-01","km":142.0},{"month":"2026-02","km":156.0},{"month":"2026-03","km":226.0},{"month":"2026-04","km":333.0},{"month":"2026-05","km":94.0},{"month":"2026-06","km":123.0},{"month":"2026-07","km":134.0},{"month":"2026-08","km":105.0},{"month":"2026-09","km":120.0},{"month":"2026-10","km":173.0},{"month":"2026-11","km":102.0}],"halves":[{"d":"2019-03-10","place":"Tower Hamlets","km":21.3,"secs":4857.0,"pace":228.0281690141,"hr":163.0,"maxhr":186.0},{"d":"2018-10-14","place":"City of Westminster","km":21.1,"secs":4841.0,"pace":229.4312796209,"hr":165.0,"maxhr":192.0},{"d":"2024-12-01","place":"Lisbon","km":21.26,"secs":4919.0,"pace":231.3734713076,"hr":157.0,"maxhr":166.0},{"d":"2021-04-11","place":"Kensington and Chelsea","km":21.12,"secs":4943.0,"pace":234.0435606061,"hr":164.0,"maxhr":187.0},{"d":"2026-11-29","place":"Lisbon","km":21.17,"secs":4999.0,"pace":236.1360415683,"hr":162.0,"maxhr":180.0},{"d":"2020-12-19","place":"Paris","km":21.01,"secs":5170.0,"pace":246.0732984293,"hr":163.0,"maxhr":188.0}],"marathons":[{"d":"2026-04-05","place":"Mafra","km":42.57,"secs":14588.0,"pace":342.6826403571,"hr":127.0,"maxhr":165.0},{"d":"2025-10-25","place":"Cascais","km":42.5,"secs":10716.0,"pace":252.1411764706,"hr":133.0,"maxhr":156.0},{"d":"2025-04-27","place":"Aveiro","km":42.47,"secs":11136.0,"pace":262.2086178479,"hr":160.0,"maxhr":171.0},{"d":"2022-10-02","place":"Greenwich","km":42.47,"secs":10275.0,"pace":241.935483871,"hr":154.0,"maxhr":185.0},{"d":"2022-04-03","place":"Paris","km":42.39,"secs":10368.0,"pace":244.5859872611,"hr":154.0,"maxhr":180.0},{"d":"2021-10-17","place":"Amsterdam","km":42.55,"secs":9892.0,"pace":232.4794359577,"hr":159.0,"maxhr":188.0},{"d":"2019-09-29","place":"Berlin","km":42.53,"secs":10103.0,"pace":237.5499647308,"hr":159.0,"maxhr":192.0},{"d":"2018-04-08","place":"Paris","km":42.49,"secs":10656.0,"pace":250.7884208049,"hr":158.0,"maxhr":183.0},{"d":"2017-04-09","place":"Paris 07","km":42.42,"secs":11308.0,"pace":266.5723715229,"hr":155.0,"maxhr":188.0}],"recent":[{"d":"2026-11-29","place":"Lisbon","km":21.17,"secs":4999.0,"pace":236.1360415683,"hr":162.0,"maxhr":180.0,"ascent":11.0,"track":false},{"d":"2026-11-27","place":"Mafra","km":6.49,"secs":2066.0,"pace":318.3359013867,"hr":142.0,"maxhr":170.0,"ascent":121.0,"track":false},{"d":"2026-11-26","place":"Mafra","km":6.84,"secs":2103.0,"pace":307.4561403509,"hr":146.0,"maxhr":180.0,"ascent":155.0,"track":false},{"d":"2026-11-22","place":"Mafra","km":16.18,"secs":5391.0,"pace":333.1891223733,"hr":126.0,"maxhr":164.0,"ascent":366.0,"track":false},{"d":"2026-11-19","place":"Mafra","km":6.52,"secs":1300.0,"pace":199.3865030675,"hr":144.0,"maxhr":178.0,"ascent":26.0,"track":true},{"d":"2026-11-15","place":"Mafra","km":7.55,"secs":2400.0,"pace":317.880794702,"hr":136.0,"maxhr":150.0,"ascent":149.0,"track":false},{"d":"2026-11-12","place":"Mafra","km":5.87,"secs":1690.0,"pace":287.9045996593,"hr":136.0,"maxhr":175.0,"ascent":194.0,"track":false},{"d":"2026-11-08","place":"Mafra","km":12.55,"secs":4501.0,"pace":358.6454183267,"hr":114.0,"maxhr":139.0,"ascent":263.0,"track":false},{"d":"2026-11-05","place":"Mafra","km":7.38,"secs":1580.0,"pace":214.0921409214,"hr":159.0,"maxhr":179.0,"ascent":27.0,"track":true},{"d":"2026-11-01","place":"Mafra","km":11.59,"secs":4050.0,"pace":349.4391716997,"hr":121.0,"maxhr":155.0,"ascent":275.0,"track":false},{"d":"2026-10-30","place":"Montaione","km":9.49,"secs":4016.0,"pace":423.1822971549,"hr":124.0,"maxhr":150.0,"ascent":345.0,"track":false},{"d":"2026-10-29","place":"Montaione","km":10.88,"secs":4500.0,"pace":413.6029411765,"hr":121.0,"maxhr":153.0,"ascent":480.0,"track":false}],"flat":[{"d":"2021-12-02","place":"City of Westminster","km":6.59,"pace":263.4294385432,"hr":150.0,"track":false,"cat":"Training"},{"d":"2021-12-07","place":"Hammersmith and Fulham","km":5.95,"pace":202.1848739496,"hr":153.0,"track":true,"cat":"Track training"},{"d":"2021-12-12","place":"City of Westminster","km":8.65,"pace":268.901734104,"hr":157.0,"track":false,"cat":"Training"},{"d":"2021-12-22","place":"Kensington and Chelsea","km":6.38,"pace":258.6206896552,"hr":152.0,"track":false,"cat":"Training"},{"d":"2022-01-01","place":"Paris","km":16.37,"pace":266.4019547954,"hr":154.0,"track":false,"cat":"Training"},{"d":"2022-01-02","place":"Paris","km":5.81,"pace":285.1979345955,"hr":157.0,"track":false,"cat":"Training"},{"d":"2022-01-09","place":"Kensington and Chelsea","km":11.54,"pace":257.1923743501,"hr":150.0,"track":false,"cat":"Training"},{"d":"2022-01-16","place":"Kensington and Chelsea","km":13.23,"pace":282.4640967498,"hr":151.0,"track":false,"cat":"Training"},{"d":"2022-01-18","place":"Hammersmith and Fulham","km":6.85,"pace":214.7445255474,"hr":156.0,"track":true,"cat":"Track training"},{"d":"2022-01-23","place":"Kensington and Chelsea","km":15.03,"pace":269.9268130406,"hr":162.0,"track":false,"cat":"Training"},{"d":"2022-01-25","place":"Hammersmith and Fulham","km":6.68,"pace":207.4850299401,"hr":153.0,"track":true,"cat":"Track training"},{"d":"2022-01-30","place":"Kensington and Chelsea","km":17.93,"pace":273.9542665923,"hr":149.0,"track":false,"cat":"Training"},{"d":"2022-02-16","place":"Machico","km":8.22,"pace":211.0705596107,"hr":153.0,"track":true,"cat":"Track training"},{"d":"2022-02-27","place":"Kensington and Chelsea","km":27.68,"pace":295.5202312139,"hr":163.0,"track":false,"cat":"Training"},{"d":"2022-03-01","place":"Hammersmith and Fulham","km":6.81,"pace":204.9926578561,"hr":155.0,"track":true,"cat":"Track training"},{"d":"2022-03-06","place":"Kensington and Chelsea","km":27.47,"pace":273.1343283582,"hr":155.0,"track":false,"cat":"Training"},{"d":"2022-03-12","place":"Hammersmith and Fulham","km":5.01,"pace":232.3353293413,"hr":144.0,"track":false,"cat":"Training"},{"d":"2022-03-13","place":"Kensington and Chelsea","km":26.12,"pace":272.0137825421,"hr":159.0,"track":false,"cat":"Training"},{"d":"2022-03-15","place":"Hammersmith and Fulham","km":7.28,"pace":206.8681318681,"hr":151.0,"track":true,"cat":"Track training"},{"d":"2022-03-20","place":"Kensington and Chelsea","km":21.4,"pace":273.4579439252,"hr":164.0,"track":false,"cat":"Training"},{"d":"2022-03-22","place":"Hammersmith and Fulham","km":6.18,"pace":194.3365695793,"hr":152.0,"track":true,"cat":"Track training"},{"d":"2022-03-24","place":"Kensington and Chelsea","km":10.01,"pace":238.0619380619,"hr":163.0,"track":false,"cat":"Race"},{"d":"2022-03-27","place":"Kensington and Chelsea","km":10.05,"pace":237.1144278607,"hr":170.0,"track":false,"cat":"Race"},{"d":"2022-04-03","place":"Paris","km":42.39,"pace":244.5859872611,"hr":154.0,"track":false,"cat":"Race"},{"d":"2022-04-11","place":"Eivissa","km":8.03,"pace":278.8293897883,"hr":168.0,"track":false,"cat":"Training"},{"d":"2022-04-13","place":"Formentera","km":6.42,"pace":260.7476635514,"hr":152.0,"track":false,"cat":"Training"},{"d":"2022-04-17","place":"City of Westminster","km":13.06,"pace":273.2006125574,"hr":134.0,"track":false,"cat":"Training"},{"d":"2022-04-24","place":"Kensington and Chelsea","km":14.62,"pace":274.487004104,"hr":162.0,"track":false,"cat":"Training"},{"d":"2022-04-26","place":"Hammersmith and Fulham","km":6.17,"pace":198.2171799028,"hr":148.0,"track":true,"cat":"Track training"},{"d":"2022-05-01","place":"Kensington and Chelsea","km":15.36,"pace":266.5364583333,"hr":160.0,"track":false,"cat":"Training"},{"d":"2022-05-08","place":"Kensington and Chelsea","km":25.2,"pace":288.9682539683,"hr":155.0,"track":false,"cat":"Training"},{"d":"2022-05-17","place":"Hammersmith and Fulham","km":5.77,"pace":195.6672443674,"hr":144.0,"track":true,"cat":"Track training"},{"d":"2022-05-22","place":"Kensington and Chelsea","km":16.25,"pace":279.1384615385,"hr":130.0,"track":false,"cat":"Training"},{"d":"2022-06-05","place":"Kensington and Chelsea","km":12.72,"pace":269.1037735849,"hr":137.0,"track":false,"cat":"Training"},{"d":"2022-06-28","place":"Hammersmith and Fulham","km":5.21,"pace":200.7677543186,"hr":148.0,"track":true,"cat":"Track training"},{"d":"2022-07-05","place":"Bol","km":6.21,"pace":282.6086956522,"hr":142.0,"track":false,"cat":"Training"},{"d":"2022-07-17","place":"Cartagena","km":6.35,"pace":286.1417322835,"hr":143.0,"track":false,"cat":"Training"},{"d":"2022-08-02","place":"Kensington and Chelsea","km":5.63,"pace":213.4991119005,"hr":153.0,"track":true,"cat":"Track training"},{"d":"2022-08-07","place":"Kensington and Chelsea","km":23.37,"pace":292.0838682071,"hr":137.0,"track":false,"cat":"Training"},{"d":"2022-08-09","place":"Hammersmith and Fulham","km":5.01,"pace":198.6027944112,"hr":149.0,"track":true,"cat":"Track training"},{"d":"2022-08-11","place":"Kensington and Chelsea","km":15.15,"pace":243.6303630363,"hr":157.0,"track":false,"cat":"Training"},{"d":"2022-08-18","place":"Tulum","km":5.9,"pace":218.1355932203,"hr":151.0,"track":true,"cat":"Track training"},{"d":"2022-08-24","place":"Aulnoye-Aymeries","km":8.1,"pace":207.7777777778,"hr":150.0,"track":true,"cat":"Track training"},{"d":"2022-08-30","place":"Hammersmith and Fulham","km":10.11,"pace":225.0247279921,"hr":155.0,"track":false,"cat":"Training"},{"d":"2022-09-11","place":"Kensington and Chelsea","km":13.76,"pace":277.3255813953,"hr":145.0,"track":false,"cat":"Training"},{"d":"2022-09-17","place":"Kensington and Chelsea","km":10.02,"pace":244.5109780439,"hr":159.0,"track":false,"cat":"Training"},{"d":"2022-09-18","place":"Kensington and Chelsea","km":20.01,"pace":273.0134932534,"hr":141.0,"track":false,"cat":"Training"},{"d":"2022-09-20","place":"Hammersmith and Fulham","km":11.4,"pace":219.2105263158,"hr":147.0,"track":true,"cat":"Track training"},{"d":"2022-09-24","place":"Kensington and Chelsea","km":17.32,"pace":270.5542725173,"hr":154.0,"track":false,"cat":"Training"},{"d":"2022-09-27","place":"Hammersmith and Fulham","km":9.71,"pace":230.7929969104,"hr":167.0,"track":false,"cat":"Training"},{"d":"2022-10-01","place":"Hammersmith and Fulham","km":5.03,"pace":308.3499005964,"hr":187.0,"track":false,"cat":"Training"},{"d":"2022-10-02","place":"Greenwich","km":42.47,"pace":241.935483871,"hr":154.0,"track":false,"cat":"Race"},{"d":"2022-10-25","place":"Hammersmith and Fulham","km":5.47,"pace":202.0109689214,"hr":144.0,"track":true,"cat":"Track training"},{"d":"2022-10-30","place":"Kensington and Chelsea","km":14.76,"pace":267.1409214092,"hr":161.0,"track":false,"cat":"Training"},{"d":"2022-11-01","place":"Hammersmith and Fulham","km":6.53,"pace":217.9173047473,"hr":158.0,"track":true,"cat":"Track training"},{"d":"2022-11-06","place":"City of Westminster","km":10.18,"pace":303.536345776,"hr":159.0,"track":false,"cat":"Training"},{"d":"2022-11-08","place":"Hammersmith and Fulham","km":6.28,"pace":201.2738853503,"hr":144.0,"track":true,"cat":"Track training"},{"d":"2022-11-14","place":"Kensington and Chelsea","km":10.06,"pace":266.9980119284,"hr":154.0,"track":false,"cat":"Training"},{"d":"2022-11-15","place":"Hammersmith and Fulham","km":6.51,"pace":203.2258064516,"hr":150.0,"track":true,"cat":"Track training"},{"d":"2022-11-18","place":"Kensington and Chelsea","km":5.24,"pace":296.7557251908,"hr":145.0,"track":false,"cat":"Training"},{"d":"2022-11-20","place":"Kensington and Chelsea","km":16.48,"pace":291.140776699,"hr":153.0,"track":false,"cat":"Training"},{"d":"2022-11-27","place":"Kensington and Chelsea","km":13.52,"pace":268.8609467456,"hr":140.0,"track":false,"cat":"Training"},{"d":"2022-11-29","place":"Hammersmith and Fulham","km":6.17,"pace":192.868719611,"hr":153.0,"track":true,"cat":"Track training"},{"d":"2022-12-05","place":"Kensington and Chelsea","km":11.27,"pace":282.9636202307,"hr":143.0,"track":false,"cat":"Training"},{"d":"2022-12-06","place":"Hammersmith and Fulham","km":7.26,"pace":208.4022038567,"hr":142.0,"track":true,"cat":"Track training"},{"d":"2022-12-11","place":"Kensington and Chelsea","km":5.01,"pace":292.2155688623,"hr":142.0,"track":false,"cat":"Training"},{"d":"2022-12-14","place":"Kensington and Chelsea","km":10.61,"pace":258.8124410933,"hr":144.0,"track":false,"cat":"Training"},{"d":"2022-12-18","place":"Aulnoye-Aymeries","km":8.76,"pace":268.7214611872,"hr":162.0,"track":false,"cat":"Training"},{"d":"2022-12-27","place":"Tulum","km":6.46,"pace":228.6377708978,"hr":171.0,"track":false,"cat":"Training"},{"d":"2023-01-03","place":"Tulum","km":6.49,"pace":278.2742681048,"hr":139.0,"track":false,"cat":"Training"},{"d":"2023-01-08","place":"Hammersmith and Fulham","km":9.92,"pace":259.7782258065,"hr":140.0,"track":false,"cat":"Training"},{"d":"2023-01-16","place":"Kensington and Chelsea","km":10.99,"pace":287.8070973612,"hr":159.0,"track":false,"cat":"Training"},{"d":"2023-01-17","place":"Hammersmith and Fulham","km":8.3,"pace":220.4819277108,"hr":150.0,"track":true,"cat":"Track training"},{"d":"2023-01-22","place":"Kensington and Chelsea","km":12.07,"pace":278.7075393538,"hr":150.0,"track":false,"cat":"Training"},{"d":"2023-01-24","place":"Hammersmith and Fulham","km":7.21,"pace":217.6144244105,"hr":156.0,"track":true,"cat":"Track training"},{"d":"2023-01-29","place":"Kensington and Chelsea","km":16.51,"pace":296.8503937008,"hr":139.0,"track":false,"cat":"Training"},{"d":"2023-01-31","place":"Hammersmith and Fulham","km":8.19,"pace":204.3956043956,"hr":126.0,"track":true,"cat":"Track training"},{"d":"2023-02-05","place":"Kensington and Chelsea","km":16.7,"pace":281.9161676647,"hr":152.0,"track":false,"cat":"Training"},{"d":"2023-02-07","place":"Hammersmith and Fulham","km":5.13,"pace":212.2807017544,"hr":153.0,"track":true,"cat":"Track training"},{"d":"2023-02-13","place":"City of Westminster","km":6.54,"pace":247.7064220183,"hr":164.0,"track":false,"cat":"Training"},{"d":"2023-02-14","place":"Hammersmith and Fulham","km":8.12,"pace":204.802955665,"hr":147.0,"track":true,"cat":"Track training"},{"d":"2023-02-24","place":"Hammersmith and Fulham","km":5.07,"pace":221.4990138067,"hr":163.0,"track":false,"cat":"Race"},{"d":"2023-02-26","place":"Kensington and Chelsea","km":28.01,"pace":287.4687611567,"hr":156.0,"track":false,"cat":"Training"},{"d":"2023-02-28","place":"Hammersmith and Fulham","km":8.11,"pace":207.5215782984,"hr":144.0,"track":true,"cat":"Track training"},{"d":"2023-03-12","place":"Hammersmith and Fulham","km":7.08,"pace":211.4406779661,"hr":140.0,"track":true,"cat":"Track training"},{"d":"2023-03-18","place":"Kensington and Chelsea","km":6.01,"pace":294.1763727121,"hr":138.0,"track":false,"cat":"Training"},{"d":"2023-03-21","place":"Hammersmith and Fulham","km":8.11,"pace":216.3995067818,"hr":137.0,"track":true,"cat":"Track training"},{"d":"2023-03-24","place":"Kensington and Chelsea","km":15.13,"pace":265.2346331791,"hr":154.0,"track":false,"cat":"Training"},{"d":"2023-03-26","place":"Kensington and Chelsea","km":14.19,"pace":272.9386892178,"hr":153.0,"track":false,"cat":"Training"},{"d":"2023-03-28","place":"Hammersmith and Fulham","km":8.07,"pace":207.1871127633,"hr":148.0,"track":true,"cat":"Track training"},{"d":"2023-03-30","place":"Kensington and Chelsea","km":15.0,"pace":256.6,"hr":154.0,"track":false,"cat":"Training"},{"d":"2023-04-01","place":"Kensington and Chelsea","km":8.16,"pace":287.2549019608,"hr":142.0,"track":false,"cat":"Training"},{"d":"2023-04-02","place":"Hackney","km":6.55,"pace":306.106870229,"hr":138.0,"track":false,"cat":"Training"},{"d":"2023-04-09","place":"Camden","km":16.02,"pace":276.5917602996,"hr":156.0,"track":false,"cat":"Training"},{"d":"2023-04-16","place":"City of Westminster","km":10.02,"pace":249.500998004,"hr":152.0,"track":false,"cat":"Training"},{"d":"2023-04-18","place":"Kensington and Chelsea","km":6.71,"pace":238.5991058122,"hr":167.0,"track":false,"cat":"Training"},{"d":"2023-04-23","place":"Greenwich","km":23.13,"pace":239.8184176394,"hr":164.0,"track":false,"cat":"Race"},{"d":"2023-05-16","place":"Hammersmith and Fulham","km":5.6,"pace":205.8928571429,"hr":141.0,"track":true,"cat":"Track training"},{"d":"2023-05-23","place":"Hammersmith and Fulham","km":5.62,"pace":200.3558718861,"hr":154.0,"track":true,"cat":"Track training"},{"d":"2023-05-28","place":"Kensington and Chelsea","km":15.26,"pace":288.8597640891,"hr":130.0,"track":false,"cat":"Training"},{"d":"2023-06-04","place":"Kensington and Chelsea","km":6.7,"pace":275.223880597,"hr":142.0,"track":false,"cat":"Training"},{"d":"2023-06-04","place":"Hounslow","km":6.36,"pace":292.1383647799,"hr":127.0,"track":false,"cat":"Training"},{"d":"2023-06-18","place":"Hammersmith and Fulham","km":5.27,"pace":209.8671726755,"hr":177.0,"track":false,"cat":"Race"},{"d":"2023-06-25","place":"City of Westminster","km":10.49,"pace":307.7216396568,"hr":134.0,"track":false,"cat":"Training"},{"d":"2023-07-02","place":"City of Westminster","km":11.8,"pace":282.7118644068,"hr":145.0,"track":false,"cat":"Training"},{"d":"2023-07-17","place":"L\u00e8ge-Cap-Ferret","km":6.91,"pace":281.9102749638,"hr":135.0,"track":false,"cat":"Training"},{"d":"2023-08-22","place":"Hammersmith and Fulham","km":6.19,"pace":212.1163166397,"hr":131.0,"track":true,"cat":"Track training"},{"d":"2023-08-25","place":"City of Westminster","km":5.06,"pace":213.4387351779,"hr":139.0,"track":true,"cat":"Track training"},{"d":"2023-09-01","place":"Aulnoye-Aymeries","km":9.41,"pace":296.7056323061,"hr":132.0,"track":false,"cat":"Training"},{"d":"2023-09-03","place":"Kensington and Chelsea","km":16.49,"pace":288.11400849,"hr":122.0,"track":false,"cat":"Training"},{"d":"2023-09-10","place":"Kensington and Chelsea","km":5.01,"pace":265.4690618762,"hr":141.0,"track":false,"cat":"Training"},{"d":"2023-09-16","place":"Hammersmith and Fulham","km":5.06,"pace":226.6798418972,"hr":183.0,"track":false,"cat":"Race"},{"d":"2023-09-20","place":"Kensington and Chelsea","km":10.02,"pace":237.2255489022,"hr":186.0,"track":false,"cat":"Race"},{"d":"2023-10-01","place":"Kensington and Chelsea","km":10.73,"pace":295.6197576887,"hr":151.0,"track":false,"cat":"Training"},{"d":"2023-10-08","place":"Kensington and Chelsea","km":8.01,"pace":265.6679151061,"hr":157.0,"track":false,"cat":"Training"},{"d":"2023-10-22","place":"City of Westminster","km":10.3,"pace":293.9805825243,"hr":138.0,"track":false,"cat":"Training"},{"d":"2023-12-24","place":"Aulnoye-Aymeries","km":16.8,"pace":292.4404761905,"hr":158.0,"track":false,"cat":"Training"},{"d":"2024-02-04","place":"Tulum","km":5.57,"pace":293.1777378815,"hr":140.0,"track":false,"cat":"Training"},{"d":"2024-05-09","place":"Kensington and Chelsea","km":15.47,"pace":277.8926955398,"hr":141.0,"track":false,"cat":"Training"},{"d":"2024-05-21","place":"Mafra","km":5.06,"pace":214.4268774704,"hr":147.0,"track":true,"cat":"Track training"},{"d":"2024-06-04","place":"Mafra","km":7.48,"pace":262.7005347594,"hr":134.0,"track":false,"cat":"Training"},{"d":"2024-06-08","place":"Paris","km":5.42,"pace":289.852398524,"hr":146.0,"track":false,"cat":"Training"},{"d":"2024-09-18","place":"Black River","km":10.27,"pace":269.3281402142,"hr":139.0,"track":false,"cat":"Training"},{"d":"2024-09-23","place":"Black River","km":5.67,"pace":263.8447971781,"hr":121.0,"track":false,"cat":"Training"},{"d":"2024-10-17","place":"Mafra","km":6.01,"pace":223.7936772047,"hr":119.0,"track":true,"cat":"Track training"},{"d":"2024-10-24","place":"Mafra","km":5.49,"pace":198.7249544627,"hr":122.0,"track":true,"cat":"Track training"},{"d":"2024-10-26","place":"Aulnoye-Aymeries","km":13.4,"pace":296.6417910448,"hr":123.0,"track":false,"cat":"Training"},{"d":"2024-10-27","place":"Aulnoye-Aymeries","km":11.05,"pace":302.0814479638,"hr":116.0,"track":false,"cat":"Training"},{"d":"2024-10-31","place":"Mafra","km":7.75,"pace":216.0,"hr":149.0,"track":true,"cat":"Track training"},{"d":"2024-11-07","place":"Mafra","km":8.07,"pace":209.6654275093,"hr":146.0,"track":true,"cat":"Track training"},{"d":"2024-11-14","place":"Mafra","km":8.14,"pace":203.8083538084,"hr":150.0,"track":true,"cat":"Track training"},{"d":"2024-12-01","place":"Lisbon","km":21.26,"pace":231.3734713076,"hr":157.0,"track":false,"cat":"Race"},{"d":"2025-01-30","place":"Mafra","km":7.68,"pace":217.4479166667,"hr":153.0,"track":true,"cat":"Track training"},{"d":"2025-02-20","place":"Mafra","km":8.16,"pace":208.2107843137,"hr":140.0,"track":true,"cat":"Track training"},{"d":"2025-03-06","place":"Mafra","km":8.05,"pace":222.4844720497,"hr":130.0,"track":true,"cat":"Track training"},{"d":"2025-03-13","place":"Mafra","km":8.13,"pace":214.5141451415,"hr":141.0,"track":true,"cat":"Track training"},{"d":"2025-04-03","place":"Mafra","km":5.75,"pace":205.9130434783,"hr":132.0,"track":true,"cat":"Track training"},{"d":"2025-04-03","place":"Mafra","km":8.1,"pace":250.7407407407,"hr":138.0,"track":false,"cat":"Training"},{"d":"2025-04-10","place":"Mafra","km":5.68,"pace":216.9014084507,"hr":129.0,"track":true,"cat":"Track training"},{"d":"2025-04-17","place":"Mafra","km":5.68,"pace":212.323943662,"hr":138.0,"track":true,"cat":"Track training"},{"d":"2025-04-27","place":"Aveiro","km":42.47,"pace":262.2086178479,"hr":160.0,"track":false,"cat":"Race"},{"d":"2025-06-06","place":"Kensington and Chelsea","km":5.79,"pace":295.1640759931,"hr":122.0,"track":false,"cat":"Training"},{"d":"2025-06-12","place":"Mafra","km":6.88,"pace":283.8662790698,"hr":129.0,"track":false,"cat":"Training"},{"d":"2025-06-26","place":"Mafra","km":5.36,"pace":202.2388059701,"hr":128.0,"track":true,"cat":"Track training"},{"d":"2025-06-28","place":"Peniche","km":15.23,"pace":240.1181877873,"hr":156.0,"track":false,"cat":"Training"},{"d":"2025-07-17","place":"Mafra","km":5.29,"pace":208.5066162571,"hr":125.0,"track":true,"cat":"Track training"},{"d":"2025-07-24","place":"Mafra","km":5.26,"pace":253.9923954373,"hr":125.0,"track":false,"cat":"Training"},{"d":"2025-08-07","place":"Mafra","km":7.24,"pace":238.3977900552,"hr":135.0,"track":false,"cat":"Training"},{"d":"2025-08-14","place":"Mafra","km":5.29,"pace":203.7807183365,"hr":130.0,"track":true,"cat":"Track training"},{"d":"2025-09-04","place":"Mafra","km":6.08,"pace":214.4736842105,"hr":136.0,"track":true,"cat":"Track training"},{"d":"2025-09-11","place":"Kensington and Chelsea","km":8.45,"pace":248.9940828402,"hr":127.0,"track":false,"cat":"Training"},{"d":"2025-09-18","place":"Mafra","km":6.5,"pace":217.3846153846,"hr":137.0,"track":true,"cat":"Track training"},{"d":"2025-09-25","place":"Mafra","km":16.75,"pace":267.6417910448,"hr":154.0,"track":false,"cat":"Training"},{"d":"2025-10-02","place":"Mafra","km":8.21,"pace":211.5712545676,"hr":147.0,"track":true,"cat":"Track training"},{"d":"2025-10-09","place":"Mafra","km":7.19,"pace":212.5173852573,"hr":138.0,"track":true,"cat":"Track training"},{"d":"2025-10-14","place":"Kensington and Chelsea","km":14.12,"pace":290.3682719547,"hr":137.0,"track":false,"cat":"Training"},{"d":"2025-10-16","place":"Mafra","km":7.09,"pace":204.5133991537,"hr":146.0,"track":true,"cat":"Track training"},{"d":"2025-10-25","place":"Cascais","km":42.5,"pace":252.1411764706,"hr":133.0,"track":false,"cat":"Race"},{"d":"2025-10-28","place":"Aulnoye-Aymeries","km":5.51,"pace":298.1851179673,"hr":144.0,"track":false,"cat":"Training"},{"d":"2025-11-20","place":"Mafra","km":7.51,"pace":288.5486018642,"hr":137.0,"track":false,"cat":"Training"},{"d":"2025-12-19","place":"Aourir","km":10.03,"pace":277.2681954138,"hr":128.0,"track":false,"cat":"Training"},{"d":"2026-01-11","place":"Torres Vedras","km":21.22,"pace":253.7700282752,"hr":156.0,"track":false,"cat":"Race"},{"d":"2026-04-15","place":"Tulum","km":5.8,"pace":253.1034482759,"hr":150.0,"track":false,"cat":"Training"},{"d":"2026-04-21","place":"Tulum","km":7.66,"pace":278.590078329,"hr":127.0,"track":false,"cat":"Training"},{"d":"2026-04-22","place":"Tulum","km":11.4,"pace":286.4035087719,"hr":131.0,"track":false,"cat":"Training"},{"d":"2026-04-23","place":"Kensington and Chelsea","km":10.56,"pace":280.8712121212,"hr":119.0,"track":false,"cat":"Training"},{"d":"2026-06-11","place":"Mafra","km":7.73,"pace":255.7567917206,"hr":147.0,"track":false,"cat":"Training"},{"d":"2026-06-13","place":"Kensington and Chelsea","km":12.38,"pace":284.4103392569,"hr":129.0,"track":false,"cat":"Training"},{"d":"2026-06-25","place":"Mafra","km":8.37,"pace":239.9044205496,"hr":148.0,"track":false,"cat":"Training"},{"d":"2026-07-23","place":"Mafra","km":6.53,"pace":217.7641653905,"hr":161.0,"track":true,"cat":"Track training"},{"d":"2026-08-27","place":"Mafra","km":9.41,"pace":255.6854410202,"hr":137.0,"track":false,"cat":"Training"},{"d":"2026-09-03","place":"Mafra","km":8.26,"pace":257.1428571429,"hr":144.0,"track":false,"cat":"Training"},{"d":"2026-09-10","place":"Mafra","km":8.8,"pace":242.8409090909,"hr":133.0,"track":false,"cat":"Training"},{"d":"2026-09-17","place":"Mafra","km":6.56,"pace":250.9146341463,"hr":137.0,"track":false,"cat":"Training"},{"d":"2026-10-22","place":"Mafra","km":8.65,"pace":245.549132948,"hr":145.0,"track":false,"cat":"Training"},{"d":"2026-11-05","place":"Mafra","km":7.38,"pace":214.0921409214,"hr":159.0,"track":true,"cat":"Track training"},{"d":"2026-11-19","place":"Mafra","km":6.52,"pace":199.3865030675,"hr":144.0,"track":true,"cat":"Track training"},{"d":"2026-11-29","place":"Lisbon","km":21.17,"pace":236.1360415683,"hr":162.0,"track":false,"cat":"Race"}],"races":[{"d":"2026-04-27","place":"Umag","km":102.1,"secs":42868.0,"pace":419.8628795299,"hr":126.0,"maxhr":161.0,"cat":"Race","kind":"Race"},{"d":"2016-12-04","place":"Saint-\u00c9tienne","km":71.3,"secs":30635.0,"pace":429.6633941094,"hr":133.0,"maxhr":178.0,"cat":"Trail race","kind":"Trail race"},{"d":"2024-09-28","place":"Millau","km":60.75,"secs":19418.0,"pace":319.6378600823,"hr":135.0,"maxhr":167.0,"cat":"Race","kind":"Race"},{"d":"2026-02-21","place":"Sobral de Monte Agra\u00e7o","km":49.6,"secs":21208.0,"pace":427.5806451613,"hr":141.0,"maxhr":171.0,"cat":"Trail race","kind":"Trail race"},{"d":"2026-04-05","place":"Mafra","km":42.57,"secs":14588.0,"pace":342.6826403571,"hr":127.0,"maxhr":165.0,"cat":"Trail race","kind":"Trail race"},{"d":"2021-10-17","place":"Amsterdam","km":42.55,"secs":9892.0,"pace":232.4794359577,"hr":159.0,"maxhr":188.0,"cat":"Race","kind":"Race"},{"d":"2019-09-29","place":"Berlin","km":42.53,"secs":10103.0,"pace":237.5499647308,"hr":159.0,"maxhr":192.0,"cat":"Race","kind":"Race"},{"d":"2025-10-25","place":"Cascais","km":42.5,"secs":10716.0,"pace":252.1411764706,"hr":133.0,"maxhr":156.0,"cat":"Race","kind":"Race"},{"d":"2018-04-08","place":"Paris","km":42.49,"secs":10656.0,"pace":250.7884208049,"hr":158.0,"maxhr":183.0,"cat":"Race","kind":"Race"},{"d":"2025-04-27","place":"Aveiro","km":42.47,"secs":11136.0,"pace":262.2086178479,"hr":160.0,"maxhr":171.0,"cat":"Race","kind":"Race"},{"d":"2022-10-02","place":"Greenwich","km":42.47,"secs":10275.0,"pace":241.935483871,"hr":154.0,"maxhr":185.0,"cat":"Race","kind":"Race"},{"d":"2017-04-09","place":"Paris 07","km":42.42,"secs":11308.0,"pace":266.5723715229,"hr":155.0,"maxhr":188.0,"cat":"Race","kind":"Race"},{"d":"2022-04-03","place":"Paris","km":42.39,"secs":10368.0,"pace":244.5859872611,"hr":154.0,"maxhr":180.0,"cat":"Race","kind":"Race"},{"d":"2021-11-07","place":"Barcelona","km":23.21,"secs":5364.0,"pace":231.1072813442,"hr":152.0,"maxhr":191.0,"cat":"Race","kind":"DNF"},{"d":"2023-04-23","place":"Greenwich","km":23.13,"secs":5547.0,"pace":239.8184176394,"hr":164.0,"maxhr":187.0,"cat":"Race","kind":"DNF"},{"d":"2019-03-10","place":"Tower Hamlets","km":21.3,"secs":4857.0,"pace":228.0281690141,"hr":163.0,"maxhr":186.0,"cat":"Race","kind":"Race"},{"d":"2024-12-01","place":"Lisbon","km":21.26,"secs":4919.0,"pace":231.3734713076,"hr":157.0,"maxhr":166.0,"cat":"Race","kind":"Race"},{"d":"2026-01-11","place":"Torres Vedras","km":21.22,"secs":5385.0,"pace":253.7700282752,"hr":156.0,"maxhr":178.0,"cat":"Race","kind":"Race"},{"d":"2026-11-29","place":"Lisbon","km":21.17,"secs":4999.0,"pace":236.1360415683,"hr":162.0,"maxhr":180.0,"cat":"Race","kind":"Race"},{"d":"2021-04-11","place":"Kensington and Chelsea","km":21.12,"secs":4943.0,"pace":234.0435606061,"hr":164.0,"maxhr":187.0,"cat":"Race","kind":"Race"},{"d":"2018-10-14","place":"City of Westminster","km":21.1,"secs":4841.0,"pace":229.4312796209,"hr":165.0,"maxhr":192.0,"cat":"Race","kind":"Race"},{"d":"2020-12-19","place":"Paris","km":21.01,"secs":5170.0,"pace":246.0732984293,"hr":163.0,"maxhr":188.0,"cat":"Race","kind":"Race"}],"cat_years":[{"year":2016,"Training":294.0,"Training trail":0.0,"Track training":0.0,"Race":0.0,"Trail race":71.0},{"year":2017,"Training":1242.0,"Training trail":77.0,"Track training":0.0,"Race":62.0,"Trail race":0.0},{"year":2018,"Training":1136.0,"Training trail":117.0,"Track training":35.0,"Race":64.0,"Trail race":0.0},{"year":2019,"Training":1167.0,"Training trail":118.0,"Track training":63.0,"Race":79.0,"Trail race":0.0},{"year":2020,"Training":701.0,"Training trail":41.0,"Track training":35.0,"Race":26.0,"Trail race":0.0},{"year":2021,"Training":860.0,"Training trail":151.0,"Track training":76.0,"Race":102.0,"Trail race":0.0},{"year":2022,"Training":677.0,"Training trail":54.0,"Track training":213.0,"Race":110.0,"Trail race":0.0},{"year":2023,"Training":446.0,"Training trail":166.0,"Track training":147.0,"Race":49.0,"Trail race":0.0},{"year":2024,"Training":121.0,"Training trail":566.0,"Track training":41.0,"Race":87.0,"Trail race":0.0},{"year":2025,"Training":157.0,"Training trail":1061.0,"Track training":105.0,"Race":85.0,"Trail race":0.0},{"year":2026,"Training":285.0,"Training trail":1156.0,"Track training":30.0,"Race":144.0,"Trail race":92.0}],"cats":["Training","Training trail","Track training","Race","Trail race"],"cat_n":{"Training":703,"Training trail":299,"Track training":119,"Race":36,"Trail race":3},"totals":{"runs":1160,"km":12312.75,"first":"2016-10-26","last":"2026-11-29","km_year":1707.62,"year":2026,"km_4w":90.55,"peak2y":187.0,"n185":10,"top2y":191.0,"track_year":5}};
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const F = {
+  pace: s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+  mmss: s => F.pace(s),
+  time: s => { s = Math.round(s); return Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); },
+  int: v => Math.round(v), min: s => Math.round(s / 60),
+  num: v => Math.round(v).toLocaleString('en-US'),
+  date: d => +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4),
+  year: d => d.slice(0, 4),
+};
+const R = D.race;
+R.open_gap = R.pace - R.open4_pace;
+D.totals.wk = D.totals.km_4w / 4;
+D.age = Math.floor((new Date(R.date) - new Date(D.profile.born)) / 31557600000);
+
+document.querySelectorAll('[data-v]').forEach(el => {
+  const v = el.dataset.v.split('.').reduce((o, k) => o == null ? o : o[k], D);
+  el.textContent = v == null ? '–' : (F[el.dataset.f] ? F[el.dataset.f](v) : v);
+});
+
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+const best = a => a.reduce((b, r) => r.secs / r.km < b.secs / b.km ? r : b);
+[['pb-half', D.halves], ['pb-mar', D.marathons]].forEach(([id, a]) => {
+  const b = best(a);
+  document.getElementById(id).textContent = F.time(b.secs);
+  document.getElementById(id + '-n').textContent = b.place + ', ' + b.d.slice(0, 4);
+});
+const yk = D.years.slice().sort((a, b) => b.km - a.km);
+document.getElementById('yearnote').textContent = yk[0].year === D.totals.year ? 'your biggest year yet' : 'record: ' + F.num(yk[0].km) + ' km in ' + yk[0].year;
+
+/* ---------- zones ---------- */
+const zmax = Math.max(...D.zones.map(z => z.secs));
+document.getElementById('zones').innerHTML = D.zones.slice().reverse().map(z =>
+  '<div class="zrow"><span>Z' + z.z + ' ' + z.label + ' <span class="sub">' + (z.hi ? z.lo + '–' + z.hi : '≥ ' + z.lo) + '</span></span>' +
+  '<div><div class="zbar" style="width:' + (100 * z.secs / zmax) + '%"></div></div><span>' + F.pace(z.secs) + '</span></div>').join('');
+
+/* ---------- charts ---------- */
+function frame(el, h, m) {
+  el.innerHTML = '';
+  const W = el.clientWidth;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', h).attr('role', 'img');
+  const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+  const tip = d3.select(el).append('div').attr('class', 'tip').attr('hidden', '');
+  const show = (html, x, y) => {
+    tip.attr('hidden', null).html(html);
+    const tw = tip.node().offsetWidth;
+    tip.style('left', Math.max(0, Math.min(W - tw, x + m.l + 12 + tw > W ? x + m.l - tw - 12 : x + m.l + 12)) + 'px').style('top', Math.max(0, y + m.t - 10) + 'px');
+  };
+  return {svg, g, w: W - m.l - m.r, h: h - m.t - m.b, show, hide: () => tip.attr('hidden', '')};
+}
+function yGrid(c, y, fmt, n = 4) {
+  const t = Array.isArray(n) ? n : y.ticks(n);
+  c.g.append('g').selectAll('line').data(t).join('line').attr('x1', 0).attr('x2', c.w).attr('y1', y).attr('y2', y).attr('stroke', 'var(--line)');
+  c.g.append('g').selectAll('text').data(t).join('text').attr('x', -8).attr('y', y).attr('dy', '.32em').attr('text-anchor', 'end').text(fmt);
+}
+
+function bars(id, data, xk, yk, o = {}) {
+  const el = document.getElementById(id), c = frame(el, 220, {l: 40, r: 8, t: 18, b: 24});
+  c.svg.attr('aria-label', o.aria);
+  const x = d3.scaleBand(data.map(d => d[xk]), [0, c.w]).padding(0.18);
+  const y = d3.scaleLinear([0, d3.max(data, d => d[yk]) * 1.08], [c.h, 0]).nice();
+  yGrid(c, y, d3.format(','));
+  c.g.selectAll('rect.b').data(data).join('rect').attr('class', 'b').attr('x', d => x(d[xk])).attr('width', x.bandwidth())
+    .attr('y', d => y(d[yk])).attr('height', d => c.h - y(d[yk])).attr('rx', Math.min(3, x.bandwidth() / 3)).attr('fill', 'var(--s1)')
+    .on('pointermove', (ev, d) => c.show(o.tip(d), x(d[xk]) + x.bandwidth() / 2, y(d[yk])))
+    .on('pointerleave', c.hide);
+  c.g.append('line').attr('x1', 0).attr('x2', c.w).attr('y1', c.h).attr('y2', c.h).attr('stroke', 'var(--axis)');
+  c.g.append('g').selectAll('text').data(data.filter(o.tick || (() => true))).join('text')
+    .attr('x', d => x(d[xk]) + x.bandwidth() / 2).attr('y', c.h + 15).attr('text-anchor', 'middle').text(d => (o.tickFmt || String)(d[xk]));
+  if (o.labels && x.bandwidth() > 26)
+    c.g.append('g').selectAll('text').data(data).join('text').attr('class', 'val').attr('x', d => x(d[xk]) + x.bandwidth() / 2)
+      .attr('y', d => y(d[yk]) - 4).attr('text-anchor', 'middle').text(d => F.num(d[yk]));
+}
+
+function peakChart() {
+  const data = D.years.filter(d => d.peak != null), GARMIN = 181;
+  const el = document.getElementById('c-peak'), c = frame(el, 220, {l: 36, r: 14, t: 18, b: 24});
+  c.svg.attr('aria-label', 'Peak heart rate reached each year, against the 181 bpm the watch assumes');
+  const x = d3.scalePoint(data.map(d => d.year), [0, c.w]).padding(0.3);
+  const y = d3.scaleLinear([170, d3.max(data, d => d.peak) + 4], [c.h, 0]);
+  yGrid(c, y, String);
+  c.g.append('line').attr('x1', 0).attr('x2', c.w).attr('y1', y(GARMIN)).attr('y2', y(GARMIN)).attr('stroke', 'var(--axis)').attr('stroke-dasharray', '4 3');
+  c.g.append('text').attr('x', c.w).attr('y', y(GARMIN) + 13).attr('text-anchor', 'end').text('Watch setting ≈ 181');
+  c.g.append('path').datum(data).attr('fill', 'none').attr('stroke', 'var(--s1)').attr('stroke-width', 2).attr('d', d3.line().x(d => x(d.year)).y(d => y(d.peak)));
+  c.g.selectAll('circle').data(data).join('circle').attr('cx', d => x(d.year)).attr('cy', d => y(d.peak)).attr('r', 4.5)
+    .attr('fill', 'var(--s1)').attr('stroke', 'var(--panel)').attr('stroke-width', 1.5);
+  c.g.append('g').selectAll('text').data(data).join('text').attr('class', 'val').attr('x', d => x(d.year)).attr('y', d => y(d.peak) - 9).attr('text-anchor', 'middle').text(d => d.peak);
+  c.g.append('g').selectAll('text').data(data).join('text').attr('x', d => x(d.year)).attr('y', c.h + 15).attr('text-anchor', 'middle').text(d => "'" + String(d.year).slice(2));
+  c.g.selectAll('rect.hit').data(data).join('rect').attr('class', 'hit').attr('x', d => x(d.year) - x.step() / 2).attr('width', x.step()).attr('height', c.h).attr('fill', 'transparent')
+    .on('pointermove', (ev, d) => c.show(`<b>${d.year}</b><br>Peak ${d.peak} bpm<br>${d.runs} runs`, x(d.year), y(d.peak)))
+    .on('pointerleave', c.hide);
+}
+
+function vo2Chart() {
+  const T = D.vo2.trend.map(d => ({...d, t: new Date(d.m)})), E = D.vo2.efforts.map(d => ({...d, t: new Date(d.d)}));
+  const el = document.getElementById('c-vo2'), c = frame(el, 300, {l: 36, r: 34, t: 16, b: 24});
+  c.svg.attr('aria-label', 'Estimated VO2 max since 2017, from heart rate against pace and from the best race of each year');
+  const x = d3.scaleTime([d3.min(T, d => d.t), d3.max(T, d => d.t)], [0, c.w]);
+  const y = d3.scaleLinear([d3.min(T, d => d.lo) - 1, d3.max(T, d => d.hi) + 1], [c.h, 0]);
+  yGrid(c, y, String, 5);
+  const yrs = x.ticks(d3.timeYear.every(c.w > 520 ? 1 : 2));
+  c.g.append('g').selectAll('text').data(yrs).join('text').attr('x', x).attr('y', c.h + 15).attr('text-anchor', 'middle').text(d => d.getFullYear());
+  c.g.append('path').datum(T).attr('fill', 'var(--s1)').attr('opacity', .14)
+    .attr('d', d3.area().x(d => x(d.t)).y0(d => y(d.lo)).y1(d => y(d.hi)));
+  c.g.append('path').datum(T).attr('fill', 'none').attr('stroke', 'var(--s1)').attr('stroke-width', 2)
+    .attr('d', d3.line().x(d => x(d.t)).y(d => y(d.med)));
+  const top = T.reduce((a, b) => b.med > a.med ? b : a), end = T[T.length - 1];
+  c.g.append('text').attr('class', 'val').attr('x', x(end.t) + 6).attr('y', y(end.med)).attr('dy', '.32em').text(end.med.toFixed(0));
+  c.g.append('text').attr('class', 'val').attr('x', x(top.t)).attr('y', y(top.med) - 8).attr('text-anchor', 'middle').text(top.med.toFixed(0));
+  const cross = c.g.append('line').attr('y1', 0).attr('y2', c.h).attr('stroke', 'var(--axis)').attr('hidden', '');
+  c.g.append('rect').attr('width', c.w).attr('height', c.h).attr('fill', 'transparent')
+    .on('pointermove', ev => {
+      const t = x.invert(d3.pointer(ev)[0]), d = T.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a);
+      cross.attr('hidden', null).attr('x1', x(d.t)).attr('x2', x(d.t));
+      c.show(`<b>12 months to ${MON[d.t.getMonth()]} ${d.t.getFullYear()}</b><br>Median ${d.med}<br>Middle half ${d.lo}–${d.hi}<br>${d.n} runs`, x(d.t), y(d.med));
+    })
+    .on('pointerleave', () => { cross.attr('hidden', ''); c.hide(); });
+  c.g.selectAll('circle.e').data(E).join('circle').attr('class', 'e').attr('cx', d => x(d.t)).attr('cy', d => y(d.vdot)).attr('r', 5)
+    .attr('fill', 'var(--s2)').attr('stroke', 'var(--panel)').attr('stroke-width', 2)
+    .on('pointermove', (ev, d) => c.show(`<b>${F.date(d.d)} · ${esc(d.place)}</b><br>${d.km.toFixed(1)} km in ${F.time(d.secs)}<br>VDOT ${d.vdot}`, x(d.t), y(d.vdot)))
+    .on('pointerleave', c.hide);
+  c.g.append('g').selectAll('text').data(E).join('text').attr('class', 'val').attr('x', d => x(d.t)).attr('y', d => y(d.vdot) + (d.vdot < T.reduce((a, b) => Math.abs(b.t - d.t) < Math.abs(a.t - d.t) ? b : a).med ? 17 : -10))
+    .attr('text-anchor', 'middle').attr('pointer-events', 'none').text(d => d.vdot.toFixed(0));
+  const eTop = E.reduce((a, b) => b.vdot > a.vdot ? b : a), eEnd = E[E.length - 1];
+  document.getElementById('vo2-take').textContent =
+    `About ${Math.round((end.med + eEnd.vdot) / 2)} today: ${end.med.toFixed(0)} from heart rate, ${eEnd.vdot.toFixed(0)} from the Lisbon half. ` +
+    `Since 2018 the heart-rate line has stayed between ${d3.min(T.slice(9), d => d.med).toFixed(0)} and ${top.med.toFixed(0)}, with no steady decline: ` +
+    `it is highest in 2019–20 and 2025, after your biggest training years, and lowest in 2024, after two years at about 800 km.`;
+}
+
+function flatChart() {
+  const data = D.flat, el = document.getElementById('c-flat'), c = frame(el, 280, {l: 40, r: 16, t: 14, b: 38});
+  c.svg.attr('aria-label', 'Average heart rate against pace for flat runs in the last 5 years');
+  const x = d3.scaleLinear([d3.max(data, d => d.pace) + 8, d3.min(data, d => d.pace) - 8], [0, c.w]);
+  const y = d3.scaleLinear([d3.min(data, d => d.hr) - 5, d3.max(data, d => d.hr) + 6], [c.h, 0]);
+  yGrid(c, y, String);
+  const xt = d3.range(180, 600, c.w > 520 ? 15 : 30).filter(v => v <= x.domain()[0] && v >= x.domain()[1]);
+  c.g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', c.h + 16).attr('text-anchor', 'middle').text(F.pace);
+  c.g.append('text').attr('x', c.w).attr('y', c.h + 33).attr('text-anchor', 'end').text('pace, min/km (faster →)');
+  c.g.append('text').attr('x', -32).attr('y', -3).text('bpm');
+  c.g.append('line').attr('x1', 0).attr('x2', c.w).attr('y1', c.h).attr('y2', c.h).attr('stroke', 'var(--axis)');
+  const isRace = d => d.d === R.date || d.d === D.prev.date;
+  c.g.selectAll('circle').data(data.slice().sort((a, b) => (isRace(a) - isRace(b)) || (b.track - a.track))).join('circle').attr('cx', d => x(d.pace)).attr('cy', d => y(d.hr))
+    .attr('r', d => isRace(d) ? 7 : d.track ? 4 : 5).attr('fill', d => isRace(d) ? 'var(--s2)' : d.track ? 'var(--ctx)' : 'var(--s1)').attr('stroke', 'var(--panel)').attr('stroke-width', 1.5).attr('fill-opacity', d => isRace(d) ? 1 : .8)
+    .on('pointermove', (ev, d) => c.show(`<b>${F.date(d.d)}</b> · ${esc(d.place)}<br>${d.km.toFixed(1)} km at ${F.pace(d.pace)}<br>Avg HR ${d.hr} bpm<br>${chip(d.cat)}${d.track ? ' pauses excluded, not comparable' : ''}`, x(d.pace), y(d.hr)))
+    .on('pointerleave', c.hide);
+  c.g.append('g').selectAll('text').data(data.filter(isRace)).join('text').attr('class', 'val').attr('x', d => x(d.pace))
+    .attr('y', d => y(d.hr) + (d.d === R.date ? -12 : 20)).attr('text-anchor', 'middle').attr('pointer-events', 'none').text(d => 'Lisbon Half ' + d.d.slice(0, 4));
+}
+
+function distPaceChart() {
+  const data = D.flat.filter(d => !d.track), el = document.getElementById('c-dp'), c = frame(el, 320, {l: 44, r: 16, t: 14, b: 38});
+  c.svg.attr('aria-label', 'Pace against distance for flat continuous runs, coloured by average heart rate');
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  const LO = 120, HI = 180;
+  document.getElementById('dp-lo').textContent = LO; document.getElementById('dp-hi').textContent = HI;
+  const ramp = d3.interpolateRgbBasis([v('--seq-lo'), v('--seq-mid'), v('--seq-hi')]);
+  const col = d => ramp(Math.max(0, Math.min(1, (d.hr - LO) / (HI - LO))));
+  const x = d3.scaleLog([4.8, d3.max(data, d => d.km) * 1.05], [0, c.w]);
+  const y = d3.scaleLinear([d3.min(data, d => d.pace) - 8, d3.max(data, d => d.pace) + 8], [0, c.h]);
+  yGrid(c, y, F.pace, d3.range(210, 420, 30).filter(t => t >= y.domain()[0] && t <= y.domain()[1]));
+  const xt = [5, 7, 10, 15, 21.1, 30, 42.2].filter(t => t <= x.domain()[1]);
+  c.g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', c.h + 16).attr('text-anchor', 'middle').text(String);
+  c.g.append('text').attr('x', c.w).attr('y', c.h + 33).attr('text-anchor', 'end').text('distance, km');
+  c.g.append('text').attr('x', -38).attr('y', -3).text('min/km');
+  c.g.append('line').attr('x1', 0).attr('x2', c.w).attr('y1', c.h).attr('y2', c.h).attr('stroke', 'var(--axis)');
+  const isRace = d => d.d === R.date || d.d === D.prev.date;
+  c.g.selectAll('circle').data(data.slice().sort((a, b) => (isRace(a) - isRace(b)) || (a.hr - b.hr))).join('circle')
+    .attr('cx', d => x(d.km)).attr('cy', d => y(d.pace)).attr('r', d => isRace(d) ? 7 : 5).attr('fill', col)
+    .attr('stroke', d => isRace(d) ? 'var(--fg)' : 'var(--panel)').attr('stroke-width', d => isRace(d) ? 2 : 1.5)
+    .on('pointermove', (ev, d) => c.show(`<b>${F.date(d.d)}</b> · ${esc(d.place)}<br>${d.km.toFixed(1)} km at ${F.pace(d.pace)}<br>Avg HR ${d.hr} bpm<br>${chip(d.cat)}`, x(d.km), y(d.pace)))
+    .on('pointerleave', c.hide);
+  c.g.append('g').selectAll('text').data(data.filter(isRace)).join('text').attr('class', 'val').attr('x', d => x(d.km))
+    .attr('y', d => y(d.pace) + (d.d === R.date ? 20 : -12)).attr('text-anchor', 'middle').attr('pointer-events', 'none').text(d => 'Lisbon Half ' + d.d.slice(0, 4));
+}
+
+/* ---------- side by side with the previous edition ---------- */
+const P = D.prev, S2 = [{laps: D.laps, color: 'var(--s1)', name: 'Lisbon Half ' + R.date.slice(0, 4)}, {laps: P.laps, color: 'var(--s2)', name: 'Lisbon Half ' + P.date.slice(0, 4)}];
+const sum = (a, k) => d3.sum(a, d => d[k]), rng = (a, lo, hi) => a.filter(d => d.km >= lo && d.km <= hi);
+(function () {
+  const A = D.laps, B = P.laps, set = (id, t) => document.querySelectorAll('[data-c="' + id + '"]').forEach(e => e.textContent = t);
+  const mean = (a, lo, hi, k) => d3.mean(rng(a, lo, hi), d => d[k]);
+  const g10 = sum(rng(A, 1, 10), 'secs') - sum(rng(B, 1, 10), 'secs');
+  const t2 = a => sum(rng(a, 11, 21), 'secs');
+  set('g10', Math.abs(Math.round(g10)) + ' s ' + (g10 < 0 ? 'ahead' : 'behind'));
+  set('gap2', F.mmss(t2(A) - t2(B)));
+  set('fin-a', F.time(R.secs)); set('fin-b', F.time(P.secs)); set('fin-gap', F.mmss(R.secs - P.secs));
+  set('t10-a', F.pace(sum(rng(A, 1, 10), 'secs'))); set('t10-b', F.pace(sum(rng(B, 1, 10), 'secs')));
+  set('t2-a', F.pace(t2(A))); set('t2-b', F.pace(t2(B)));
+  set('pct', Math.round(100 * D.cap / D.vo2.hr_max));
+  const mid = rng(B, 3, 20).map(d => d.secs);
+  set('lo', F.pace(d3.min(mid))); set('hi', F.pace(d3.max(mid)));
+  set('4k', Math.round(sum(rng(B, 1, 4), 'secs') - sum(rng(A, 1, 4), 'secs')));
+  set('open-b', F.pace(mean(B, 1, 4, 'secs')));
+  set('dh', Math.round(mean(A, 11, 20, 'avg_hr') - mean(B, 11, 20, 'avg_hr')));
+  set('pw-gap', Math.round(mean(B, 11, 20, 'power_w') - mean(A, 11, 20, 'power_w')));
+  let ca = 0, cb = 0;
+  set('cross', A.find((d, i) => (ca += d.secs) - (cb += B[i].secs) > 0).km - 1);
+  const hh = D.halves.map(d => d.hr);
+  set('hh-lo', d3.min(hh)); set('hh-hi', d3.max(hh));
+  const lg = (id, f) => document.getElementById(id).innerHTML = S2.map((s, i) =>
+    '<span><i style="background:' + s.color + '"></i><b>' + s.name + '</b> · ' + f(s.laps, i ? P : R) + '</span>').join('');
+  lg('lg-pace', (a, r) => F.time(r.secs) + ' · km 1–10 at ' + F.pace(mean(a, 1, 10, 'secs')) + ' · km 11–21 at ' + F.pace(mean(a, 11, 21, 'secs')));
+  lg('lg-hr', (a, r) => 'average ' + r.hr + ' · km 1–10 ' + Math.round(mean(a, 1, 10, 'avg_hr')) + ' · km 11–20 ' + Math.round(mean(a, 11, 20, 'avg_hr')) + ' · max ' + r.maxhr);
+  lg('lg-pw', a => 'km 1–10 ' + Math.round(mean(a, 1, 10, 'power_w')) + ' W · km 11–20 ' + Math.round(mean(a, 11, 20, 'power_w')) + ' W');
+})();
+
+/* One pictogram per type of run: flat bar = road training, mountain = trail, oval = track, runner = race. */
+const ICON = {
+  bar: '<rect x="2" y="6.6" width="12" height="2.8" rx="1.4" fill="currentColor"/>',
+  mountain: '<path d="M1 13.2 6 4.2l2.9 4.9 1.9-2.6 4.2 6.7Z" fill="currentColor"/>',
+  oval: '<ellipse cx="8" cy="8" rx="6" ry="3.7" fill="none" stroke="currentColor" stroke-width="2"/>',
+  runner: '<circle cx="10.4" cy="2.9" r="1.7" fill="currentColor"/><path d="M9.2 5.9 7.2 9.6l2.6 1.6-1 3.4M7.2 9.6 4.4 12.6M9.2 5.9l2.4 2.2 2.2-.9M9.2 5.9 6.2 6.3 4.6 8.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const CATICON = {'Training': ['bar'], 'Training trail': ['mountain'], 'Track training': ['oval'], 'Race': ['runner'], 'Trail race': ['runner', 'mountain']};
+const iconSvg = (name, color) => `<svg viewBox="0 0 16 16" style="color:${color}" aria-hidden="true">${ICON[name]}</svg>`;
+const chip = (cat, extra = '') => `<span class="chip">${CATICON[cat].map(n => iconSvg(n, CATCOL[cat])).join('')}${cat}${extra}</span>`;
+const CATCOL = {'Training': 'var(--s1)', 'Training trail': 'var(--s3)', 'Track training': 'var(--ctx)', 'Race': 'var(--s2)', 'Trail race': 'var(--s4)'};
+function catChart() {
+  const data = D.cat_years, keys = D.cats, el = document.getElementById('c-years'), c = frame(el, 260, {l: 40, r: 8, t: 18, b: 24});
+  c.svg.attr('aria-label', 'Kilometres run per year, split into training, trail training, track training, races and trail races');
+  document.getElementById('lg-cat').innerHTML = keys.map(k => chip(k, ` <span class="sub">${D.cat_n[k]}</span>`)).join('');
+  const tot = d => d3.sum(keys, k => d[k]);
+  const x = d3.scaleBand(data.map(d => d.year), [0, c.w]).padding(0.18), y = d3.scaleLinear([0, d3.max(data, tot) * 1.08], [c.h, 0]).nice();
+  yGrid(c, y, d3.format(','));
+  d3.stack().keys(keys)(data).forEach(layer => c.g.append('g').selectAll('rect').data(layer.filter(s => s[1] > s[0])).join('rect')
+    .attr('x', s => x(s.data.year)).attr('width', x.bandwidth()).attr('y', s => y(s[1]) + 1).attr('height', s => Math.max(1, y(s[0]) - y(s[1]) - 1)).attr('rx', 2).attr('fill', CATCOL[layer.key]));
+  c.g.append('line').attr('x1', 0).attr('x2', c.w).attr('y1', c.h).attr('y2', c.h).attr('stroke', 'var(--axis)');
+  c.g.append('g').selectAll('text').data(data).join('text').attr('x', d => x(d.year) + x.bandwidth() / 2).attr('y', c.h + 15).attr('text-anchor', 'middle').text(d => "'" + String(d.year).slice(2));
+  if (x.bandwidth() > 26) c.g.append('g').selectAll('text').data(data).join('text').attr('class', 'val').attr('x', d => x(d.year) + x.bandwidth() / 2).attr('y', d => y(tot(d)) - 4).attr('text-anchor', 'middle').text(d => F.num(tot(d)));
+  c.g.selectAll('rect.hit').data(data).join('rect').attr('class', 'hit').attr('x', d => x(d.year) - x.step() * 0.09).attr('width', x.step()).attr('height', c.h).attr('fill', 'transparent')
+    .on('pointermove', (ev, d) => c.show(`<b>${d.year}</b> · ${F.num(tot(d))} km<br>` + keys.filter(k => d[k]).map(k => `${chip(k)} ${F.num(d[k])} km`).join('<br>'), x(d.year) + x.bandwidth() / 2, y(tot(d))))
+    .on('pointerleave', c.hide);
+  const share = d => Math.round(100 * (d['Training trail'] + d['Trail race']) / tot(d)), last = data[data.length - 1], pre = data.filter(d => d.year <= 2023);
+  document.getElementById('cat-take').textContent =
+    `Trail is ${share(last)}% of your ${last.year} distance, against ${Math.round(100 * d3.sum(pre, d => d['Training trail'] + d['Trail race']) / d3.sum(pre, tot))}% up to 2023. Track work peaked in ${data.reduce((a, b) => b['Track training'] > a['Track training'] ? b : a).year}.`;
+}
+
+function racesChart() {
+  const rows = D.races, el = document.getElementById('c-races'), wide = el.clientWidth > 560;
+  const c = frame(el, rows.length * 24 + 30, {l: wide ? 226 : 156, r: wide ? 170 : 110, t: 6, b: 24});
+  c.svg.attr('aria-label', 'Distance of every race of a half marathon or more, longest first');
+  const x = d3.scaleLinear([0, d3.max(rows, d => d.km)], [0, c.w]);
+  const y = d3.scaleBand(rows.map((d, i) => i), [0, c.h]).padding(0.28);
+  const xt = x.ticks(5), col = d => d.cat === 'Trail race' ? 'var(--s4)' : 'var(--s2)';
+  c.g.append('g').selectAll('line').data(xt).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', c.h).attr('stroke', 'var(--line)');
+  c.g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', c.h + 15).attr('text-anchor', 'middle').text(String);
+  c.g.selectAll('rect.b').data(rows).join('rect').attr('class', 'b').attr('x', 0).attr('y', (d, i) => y(i)).attr('height', y.bandwidth())
+    .attr('width', d => x(d.km)).attr('rx', 3).attr('fill', col).attr('fill-opacity', d => d.kind === 'DNF' ? .4 : 1);
+  const bold = d => d.d === R.date ? 700 : 400, mid = (d, i) => y(i) + y.bandwidth() / 2;
+  document.getElementById('lg-races').innerHTML = chip('Race') + chip('Trail race') + '<span class="chip" style="opacity:.55">' + iconSvg('runner', CATCOL.Race) + 'Marathon abandoned</span>';
+  c.g.append('g').selectAll('g').data(rows.flatMap((d, i) => CATICON[d.cat].map((n, j) => ({d, i, n, j})))).join('g')
+    .attr('transform', o => `translate(${-40 + o.j * 17},${mid(o.d, o.i) - 8})`).attr('color', o => col(o.d)).attr('opacity', o => o.d.kind === 'DNF' ? .45 : 1).html(o => ICON[o.n]);
+  c.g.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('x', -46).attr('y', mid).attr('dy', '.32em').attr('text-anchor', 'end')
+    .attr('font-weight', bold).text(d => wide ? `${F.date(d.d)} · ${d.place.slice(0, 16)}` : `${d.place.slice(0, 10)} ${d.d.slice(2, 4)}`);
+  c.g.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('x', d => x(d.km) + 7).attr('y', mid).attr('dy', '.32em')
+    .attr('font-weight', bold).text(d => wide ? `${d.km.toFixed(1)} km · ${F.time(d.secs)} · ${F.pace(d.pace)} /km${d.kind === 'DNF' ? ' · marathon abandoned' : ''}` : `${d.km.toFixed(1)} · ${F.time(d.secs)}`);
+  c.g.selectAll('rect.hit').data(rows).join('rect').attr('class', 'hit').attr('x', -c.w).attr('width', c.w * 3).attr('y', (d, i) => y(i) - 3).attr('height', y.step()).attr('fill', 'transparent')
+    .on('pointermove', (ev, d) => c.show(`<b>${F.date(d.d)} · ${esc(d.place)}</b><br>${d.kind === 'DNF' ? 'Marathon abandoned after ' : ''}${d.km.toFixed(2)} km in ${F.time(d.secs)}<br>${F.pace(d.pace)} /km` + (d.hr ? ` · avg HR ${d.hr}` : '') + `<br>${chip(d.cat)}`, x(d.km), mid(d, rows.indexOf(d))))
+    .on('pointerleave', c.hide);
+  const fin = rows.filter(d => d.kind !== 'DNF'), k = n => n === 'DNF' ? rows.filter(d => d.kind === 'DNF') : n === 'Ultra' ? fin.filter(d => d.km > 43) : [];
+  const fast = a => a.reduce((b, r) => r.pace < b.pace ? r : b), M = fin.filter(d => d.km >= 42 && d.km <= 43 && d.cat === 'Race'), H = fin.filter(d => d.km < 42);
+  document.getElementById('races-take').textContent =
+    `${rows.length - k('DNF').length} races finished since ${D.totals.first.slice(0, 4)}: ${k('Ultra').length} ultras up to ${Math.round(rows[0].km)} km, ` +
+    `${M.length} road marathons (best ${F.time(fast(M).secs)}, ${fast(M).place} ${fast(M).d.slice(0, 4)}) and ` +
+    `${H.length} half marathons (best ${F.time(fast(H).secs)}, ${fast(H).place} ${fast(H).d.slice(0, 4)}). ${fin.filter(d => d.cat === 'Trail race').length} of the ${fin.length} are trail races. ${k('DNF').length} more marathons were abandoned after 23 km.`;
+}
+
+function raceHrChart() {
+  const rows = D.halves.map(d => ({...d, half: 1})).concat(D.marathons.map(d => ({...d, half: 0}))).sort((a, b) => a.d < b.d ? 1 : -1);
+  const el = document.getElementById('c-racehr'), wide = el.clientWidth > 560;
+  const c = frame(el, rows.length * 24 + 44, {l: wide ? 235 : 150, r: 30, t: 22, b: 22});
+  c.svg.attr('aria-label', 'Average heart rate in the six fastest half marathons and in every marathon');
+  const x = d3.scaleLinear([d3.min(rows, d => d.hr) - 5, D.cap + 4], [0, c.w]);
+  const y = d3.scalePoint(rows.map(d => d.d), [0, c.h]).padding(0.5);
+  const xt = x.ticks(6);
+  c.g.append('g').selectAll('line').data(xt).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', c.h).attr('stroke', 'var(--line)');
+  c.g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', c.h + 15).attr('text-anchor', 'middle').text(String);
+  c.g.append('line').attr('x1', x(D.cap)).attr('x2', x(D.cap)).attr('y1', -6).attr('y2', c.h).attr('stroke', 'var(--axis)').attr('stroke-dasharray', '4 3');
+  c.g.append('text').attr('x', x(D.cap)).attr('y', -10).attr('text-anchor', 'end').text('the ' + D.cap + ' where you eased off');
+  const col = d => d.half ? 'var(--s1)' : 'var(--s3)';
+  c.g.append('g').selectAll('line').data(rows).join('line').attr('x1', 0).attr('x2', d => x(d.hr)).attr('y1', d => y(d.d)).attr('y2', d => y(d.d)).attr('stroke', col).attr('stroke-opacity', .35).attr('stroke-width', 2);
+  c.g.selectAll('circle').data(rows).join('circle').attr('cx', d => x(d.hr)).attr('cy', d => y(d.d)).attr('r', d => d.d === R.date ? 7 : 5.5)
+    .attr('fill', col).attr('stroke', 'var(--panel)').attr('stroke-width', 2);
+  c.g.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('x', d => x(d.hr) + 11).attr('y', d => y(d.d)).attr('dy', '.32em').text(d => d.hr);
+  c.g.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('x', -10).attr('y', d => y(d.d)).attr('dy', '.32em').attr('text-anchor', 'end')
+    .attr('font-weight', d => d.d === R.date ? 700 : 400)
+    .text(d => wide ? `${F.date(d.d)} · ${d.place} · ${F.time(d.secs)}` : `${d.place.slice(0, 10)} ${d.d.slice(2, 4)} · ${F.time(d.secs)}`);
+  c.g.selectAll('rect.hit').data(rows).join('rect').attr('class', 'hit').attr('x', -c.w).attr('width', c.w * 2).attr('y', d => y(d.d) - 12).attr('height', 24).attr('fill', 'transparent')
+    .on('pointermove', (ev, d) => c.show(`<b>${F.date(d.d)} · ${esc(d.place)}</b><br>${d.half ? 'Half marathon' : 'Marathon'} in ${F.time(d.secs)}, ${F.pace(d.pace)} /km<br>Avg HR ${d.hr} bpm` + (d.maxhr ? `, max ${d.maxhr}` : ''), x(d.hr), y(d.d)))
+    .on('pointerleave', c.hide);
+}
+
+function kmAxis(c, x, n) {
+  const t = d3.range(1, n + 1).filter(k => c.w > 520 ? true : k % 2 === 1);
+  c.g.append('g').selectAll('text').data(t).join('text').attr('x', x).attr('y', c.h + 16).attr('text-anchor', 'middle').text(String);
+  c.g.append('text').attr('x', c.w).attr('y', c.h + 29).attr('text-anchor', 'end').text('km');
+}
+function cmpPanel(id, key, fmt, o = {}) {
+  const el = document.getElementById(id), c = frame(el, o.h || 150, {l: 44, r: 16, t: 10, b: o.axis ? 30 : 8});
+  c.svg.attr('aria-label', o.aria);
+  const n = D.laps.length, x = d3.scaleLinear([0.5, n + 0.5], [0, c.w]);
+  const vals = S2.flatMap(s => s.laps.map(d => d[key])).concat((o.refs || []).map(r => r.v)), pad = (d3.max(vals) - d3.min(vals)) * 0.1;
+  const y = d3.scaleLinear([d3.min(vals) - pad, d3.max(vals) + pad], o.invert ? [0, c.h] : [c.h, 0]);
+  c.g.append('rect').attr('x', x(10.5)).attr('width', x(17.5) - x(10.5)).attr('y', 0).attr('height', c.h).attr('fill', 'var(--band)');
+  yGrid(c, y, fmt, 3);
+  (o.refs || []).forEach(r => {
+    c.g.append('line').attr('x1', 0).attr('x2', c.w).attr('y1', y(r.v)).attr('y2', y(r.v)).attr('stroke', 'var(--axis)').attr('stroke-dasharray', '4 3');
+    c.g.append('text').attr('x', 4).attr('y', y(r.v) + 13).text(r.label);
+  });
+  S2.slice().reverse().forEach(s => {
+    c.g.append('path').datum(s.laps).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2).attr('d', d3.line().x(d => x(d.km)).y(d => y(d[key])));
+    c.g.append('g').selectAll('circle').data(s.laps).join('circle').attr('cx', d => x(d.km)).attr('cy', d => y(d[key])).attr('r', 3).attr('fill', s.color).attr('stroke', 'var(--panel)').attr('stroke-width', 1.5);
+  });
+  if (o.axis) kmAxis(c, x, n);
+  const cross = c.g.append('line').attr('y1', 0).attr('y2', c.h).attr('stroke', 'var(--axis)').attr('hidden', '');
+  c.g.append('rect').attr('width', c.w).attr('height', c.h).attr('fill', 'transparent')
+    .on('pointermove', ev => {
+      const i = Math.max(0, Math.min(n - 1, Math.round(x.invert(d3.pointer(ev)[0])) - 1)), a = S2[0].laps[i], b = S2[1].laps[i];
+      cross.attr('hidden', null).attr('x1', x(a.km)).attr('x2', x(a.km));
+      c.show(`<b>km ${a.km}</b> · ${S2[0].name} / ${S2[1].name}<br>Pace ${F.pace(a.secs)} / ${F.pace(b.secs)}<br>HR ${a.avg_hr} / ${b.avg_hr} bpm<br>Power ${a.power_w} / ${b.power_w} W`, x(a.km), Math.min(y(a[key]), y(b[key])));
+    })
+    .on('pointerleave', () => { cross.attr('hidden', ''); c.hide(); });
+}
+function gapChart() {
+  let ca = 0, cb = 0;
+  const data = D.laps.map((d, i) => ({km: d.km, gap: (ca += d.secs) - (cb += P.laps[i].secs)}));
+  const el = document.getElementById('k-gap'), c = frame(el, 190, {l: 44, r: 16, t: 14, b: 30});
+  c.svg.attr('aria-label', 'Cumulative time gap to the 2024 race at each kilometre');
+  const n = data.length, x = d3.scaleLinear([0.5, n + 0.5], [0, c.w]), bw = Math.max(4, c.w / n * 0.62);
+  const y = d3.scaleLinear([Math.min(-10, d3.min(data, d => d.gap) - 14), d3.max(data, d => d.gap) + 14], [c.h, 0]);
+  yGrid(c, y, v => (v > 0 ? '+' : '') + v, 4);
+  c.g.selectAll('rect.b').data(data).join('rect').attr('class', 'b').attr('x', d => x(d.km) - bw / 2).attr('width', bw)
+    .attr('y', d => Math.min(y(0), y(d.gap))).attr('height', d => Math.max(1, Math.abs(y(d.gap) - y(0)))).attr('rx', 2).attr('fill', 'var(--s1)');
+  c.g.append('line').attr('x1', 0).attr('x2', c.w).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--axis)');
+  const last = data[n - 1], lo = data.reduce((a, b) => b.gap < a.gap ? b : a);
+  c.g.append('text').attr('class', 'val').attr('x', x(last.km) + bw / 2).attr('y', y(last.gap) - 5).attr('text-anchor', 'end').text('+' + Math.round(last.gap) + ' s');
+  c.g.append('text').attr('class', 'val').attr('x', x(lo.km)).attr('y', y(lo.gap) + 13).attr('text-anchor', 'middle').text(Math.round(lo.gap) + ' s');
+  kmAxis(c, x, n);
+  c.g.selectAll('rect.hit').data(data).join('rect').attr('class', 'hit').attr('x', d => x(d.km - 0.5)).attr('width', c.w / n).attr('height', c.h).attr('fill', 'transparent')
+    .on('pointermove', (ev, d) => c.show(`<b>After km ${d.km}</b><br>${Math.abs(Math.round(d.gap))} s ${d.gap < 0 ? 'ahead of' : 'behind'} Lisbon Half 2024`, x(d.km), y(Math.max(0, d.gap))))
+    .on('pointerleave', c.hide);
+}
+
+function draw() {
+  cmpPanel('k-pace', 'secs', F.pace, {invert: true, axis: true, h: 190, aria: 'Pace per kilometre, 2026 against 2024'});
+  cmpPanel('k-hr', 'avg_hr', String, {axis: true, h: 190, refs: [{v: D.cap, label: 'your ' + D.cap + ' ceiling'}], aria: 'Heart rate per kilometre, 2026 against 2024'});
+  cmpPanel('k-power', 'power_w', String, {axis: true, h: 190, aria: 'Power per kilometre, 2026 against 2024'});
+  gapChart();
+  raceHrChart();
+  peakChart();
+  catChart();
+  bars('c-months', D.months, 'month', 'km', {tick: d => d.month.endsWith('-01') || d.month.endsWith('-07'), aria: 'Kilometres run per month',
+    tickFmt: v => MON[+v.slice(5) - 1] + " '" + v.slice(2, 4), tip: d => `<b>${MON[+d.month.slice(5) - 1]} ${d.month.slice(0, 4)}</b><br>${F.num(d.km)} km`});
+  racesChart();
+  vo2Chart();
+  flatChart();
+  distPaceChart();
+}
+draw();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
+</script>
+</body>
+</html>
