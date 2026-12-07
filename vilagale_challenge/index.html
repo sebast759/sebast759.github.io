@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Challenge S.A. Trails: Summer and Winter, pricing and participation</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --surface-1:#ffffff; --page:#f9f9f9;
+  --text-primary:#191919; --text-secondary:#666666;
+  --grid:#e7e7e7; --baseline:#c2c2c2; --border:rgba(11,11,11,0.10);
+  --longo:#257de0; --curto:#f47230; --cam:#00b894; --neutral:#c2c2c2;
+  --bad:#dc3c3d; --good-text:#006c10; --accent:#257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-1:#191919; --page:#0b0b0b;
+    --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#303030; --baseline:#474747; --border:rgba(255,255,255,0.10);
+    --longo:#338ced; --curto:#e76624; --cam:#00a888; --neutral:#5a5a5a;
+    --bad:#eb6263; --good-text:#53c556; --accent:#338ced;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text-primary);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:15px; line-height:1.5; }
+.wrap { max-width:1060px; margin:0 auto; padding:32px 20px 60px; }
+h1 { font-size:24px; margin:0 0 4px; }
+.sub { color:var(--text-secondary); margin:0 0 20px; font-size:14px; }
+h2 { font-size:17px; margin:36px 0 10px; }
+.tabs { display:flex; gap:6px; border-bottom:1px solid var(--grid); margin-bottom:22px; }
+.tabs button { background:none; border:none; border-bottom:2px solid transparent;
+  padding:8px 14px; font:inherit; font-weight:600; color:var(--text-secondary); cursor:pointer; }
+.tabs button.active { color:var(--text-primary); border-bottom-color:var(--accent); }
+.panel { display:none; } .panel.active { display:block; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.tile { background:var(--surface-1); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.tile .label { font-size:13px; color:var(--text-secondary); }
+.tile .value { font-size:28px; font-weight:600; margin:2px 0; }
+.tile .delta { font-size:13px; }
+.delta.down { color:var(--bad); } .delta.up { color:var(--good-text); }
+.card { background:var(--surface-1); border:1px solid var(--border); border-radius:10px; padding:18px 18px 10px; margin-top:10px; }
+.card .note { color:var(--text-secondary); font-size:12.5px; margin:8px 0 6px; }
+canvas { max-height:340px; }
+table { border-collapse:collapse; width:100%; font-size:13px; margin-top:8px; background:var(--surface-1); }
+th, td { border:1px solid var(--grid); padding:5px 8px; text-align:center; font-variant-numeric:tabular-nums; }
+th { color:var(--text-secondary); font-weight:600; }
+td.l { text-align:left; }
+.findings p { margin:8px 0; }
+.src { color:var(--text-secondary); font-size:12.5px; margin-top:28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Challenge S.A. Trails, Ericeira: Summer and Winter</h1>
+<p class="sub">Pricing, participation and implied entry revenue. Data scraped from trilhoperdido.com event pages, 07 Dec 2026.</p>
+
+<div class="tabs" role="tablist">
+  <button id="tb-summer" class="active" onclick="showTab('summer')">Summer Challenge</button>
+  <button id="tb-winter" onclick="showTab('winter')">Winter Challenge</button>
+  <button id="tb-bench" onclick="showTab('bench')">Benchmark</button>
+</div>
+
+<!-- ============ SUMMER ============ -->
+<section id="panel-summer" class="panel active">
+
+<div class="kpis">
+  <div class="tile"><div class="label">Registered 2026</div><div class="value">334</div>
+    <div class="delta down">&minus;33% vs 2024 peak (500)</div></div>
+  <div class="tile"><div class="label">Avg Longo price 2026</div><div class="value">&euro;22.50</div>
+    <div class="delta down">+29% vs 2024 (&euro;17.50)</div></div>
+  <div class="tile"><div class="label">Implied entry revenue 2026</div><div class="value">&euro;6,347</div>
+    <div class="delta down">&minus;10% vs 2024 (&euro;7,049)</div></div>
+  <div class="tile"><div class="label">Capacity filled 2026</div><div class="value">56%</div>
+    <div class="delta down">vs 93% in 2022, 83% in 2024</div></div>
+</div>
+
+<h2>Entry prices vs inflation</h2>
+<div class="card">
+  <canvas id="s-prices"></canvas>
+  <p class="note">Solid = early bird tier, dashed = last minute tier. Gray dotted = where the 2017 Longo prices would sit if raised only with Portuguese HICP inflation (2025-26 estimated). Prices frozen 2017-2024, then two hikes: the last minute Longo tier is now ~25% above its inflation path. Hover for change vs previous edition.</p>
+</div>
+
+<h2>Registrations by distance</h2>
+<div class="card">
+  <canvas id="s-regs"></canvas>
+  <p class="note">Gray = editions where the site publishes no per-distance split (2023: trail portion unsplit). No events 2020-2021 (COVID). Cap was 600 in most years (400 in 2017, 500 in 2022, 650 in 2023).</p>
+</div>
+
+<h2>Implied entry revenue by segment</h2>
+<div class="card">
+  <canvas id="s-rev"></canvas>
+  <p class="note">Registrations &times; mean of early and last minute tier per distance. Gray bars 2017-2022 are estimates: totals are real, but the distance mix is assumed equal to 2024 since no split was published. 2023 trail portion uses the curto/longo price midpoint.</p>
+</div>
+
+<h2>All editions</h2>
+<table>
+<tr><th>Ed</th><th>Year</th><th>Venue</th><th class="l">Curto / Longo km</th>
+<th>Curto early/last &euro;</th><th>Longo early/last &euro;</th><th>Cap</th><th>Registered</th><th>Fill</th>
+<th>Cam / Curto / Longo</th></tr>
+<tr><td>1</td><td>2017</td><td>Ribeira d'Ilhas</td><td class="l">14 / 22</td><td>12 / 14</td><td>14 / 16</td><td>400</td><td>287</td><td>72%</td><td>&ndash;</td></tr>
+<tr><td>2</td><td>2018</td><td>Foz do Lizandro</td><td class="l">17 / 30</td><td>15 / 17</td><td>17 / 19</td><td>600</td><td>360</td><td>60%</td><td>&ndash;</td></tr>
+<tr><td>3</td><td>2019</td><td>Ribeira d'Ilhas</td><td class="l">15 / 22</td><td>13 / 16</td><td>15 / 18</td><td>600</td><td>438</td><td>73%</td><td>&ndash;</td></tr>
+<tr><td>4</td><td>2022</td><td>Foz do Lizandro</td><td class="l">15 / 25</td><td>12 / 15</td><td>14 / 17</td><td>500</td><td>467</td><td>93%</td><td>&ndash;</td></tr>
+<tr><td>5</td><td>2023</td><td>Ribeira d'Ilhas</td><td class="l">14 / 22</td><td>13 / 17</td><td>15 / 19</td><td>650</td><td>431</td><td>66%</td><td>82 / &ndash; / &ndash;</td></tr>
+<tr><td>6</td><td>2024</td><td>Foz do Lizandro</td><td class="l">16 / 24</td><td>13 / 17</td><td>15 / 20</td><td>600</td><td>500</td><td>83%</td><td>158 / 238 / 104</td></tr>
+<tr><td>7</td><td>2025</td><td>Foz do Lizandro</td><td class="l">14 / 24</td><td>16 / 19</td><td>18 / 25</td><td>600</td><td>374</td><td>62%</td><td>80 / 216 / 78</td></tr>
+<tr><td>8</td><td>2026</td><td>Foz do Lizandro</td><td class="l">15 / 24</td><td>17 / 20</td><td>20 / 25</td><td>600</td><td>334</td><td>56%</td><td>54 / 184 / 96</td></tr>
+</table>
+
+<h2>Is it too expensive?</h2>
+<div class="findings">
+<p><b>Yes, relative to its substitutes.</b> Within the same organizer's circuit, a 35 km trail (Cabe&ccedil;os de S&atilde;o Miguel, 2025) sold at 13 to 18 EUR and a 12 km at 11 to 16, meal and t-shirt included; large Lisbon road halves with far higher production value sell at comparable prices to the 24 km Longo. At 20 to 25 EUR, TSC now sits at the top of its peer set while the package has thinned: early editions included a meal or lunch, a technical t-shirt and a beach party, where 2026 includes bread with chouri&ccedil;o, a beer and sponsor vouchers. Only against the inflation path of its own frozen 2017-2024 prices does the early bird tier look moderate, and that is the frame least relevant to a runner choosing between races.</p>
+<p><b>The 2025 repricing broke the demand trend.</b> Registrations had climbed from 287 (2017) to a near sellout 467/500 (2022) and 500/600 (2024). The two hikes that followed coincide with 374 (2025, &minus;25%) and 334 (2026, &minus;11%), venue held constant. Implied point elasticity 2024 to 2025 is roughly &minus;1.2 to &minus;1.4: past the revenue maximizing price.</p>
+<p><b>The damage is concentrated where the hikes were steepest relative to willingness to pay.</b> The caminhada (early price 8&rarr;13 EUR, +63%) collapsed 158&rarr;54, &minus;66%, halving its revenue. Curto lost volume roughly in proportion to its hike. Longo, the least price sensitive segment, is the only one growing revenue (+19% since 2024 despite +29% price).</p>
+<p><b>Caveats.</b> Entry fee is only part of the P&amp;L (the Vila Gal&eacute; sponsorship likely dominates); 2024 may be a partly one-off peak; no control for competing events in the Lisbon trail calendar, which has densified. But the cross sectional pattern (steepest hikes in the most price elastic segments, followed by the sharpest losses there) is the signature of overpricing, not of a market wide decline.</p>
+</div>
+</section>
+
+<!-- ============ WINTER ============ -->
+<section id="panel-winter" class="panel">
+
+<div class="kpis">
+  <div class="tile"><div class="label">Registered 2026 (paid)</div><div class="value">328</div>
+    <div class="delta down">&minus;18% vs 2025 sellout (401)</div></div>
+  <div class="tile"><div class="label">2025 edition</div><div class="value">Sold out</div>
+    <div class="delta up">401 / 400 cap</div></div>
+  <div class="tile"><div class="label">Avg Longo price 2026</div><div class="value">&euro;22.00</div>
+    <div class="delta down">+13% vs 2025 (&euro;19.50)</div></div>
+  <div class="tile"><div class="label">Implied entry revenue 2026</div><div class="value">&euro;6,146</div>
+    <div class="delta down">&minus;10% vs 2025 (&euro;6,794)</div></div>
+</div>
+
+<h2>Entry prices</h2>
+<div class="card">
+  <canvas id="w-prices"></canvas>
+  <p class="note">Solid = early bird tier, dashed = last minute tier. 2024 had a single 18 km trail, plotted on the Longo series; 2024 also had a middle tier (16 EUR) not shown. Hover for change vs previous edition.</p>
+</div>
+
+<h2>Registrations by distance</h2>
+<div class="card">
+  <canvas id="w-regs"></canvas>
+  <p class="note">2024 = single 18 km trail (gray) plus caminhada. 2025 sold out at the 400 cap; the cap was raised to 500 for 2026. 2026 figure is paid registrations read 07 Dec 2026 after the close, before any last minute WhatsApp entries; the event runs 13 Dec.</p>
+</div>
+
+<h2>Implied entry revenue by segment</h2>
+<div class="card">
+  <canvas id="w-rev"></canvas>
+  <p class="note">Registrations &times; mean of early and last minute tier per distance (2024 trail uses mean of first and third tier).</p>
+</div>
+
+<h2>All editions</h2>
+<table>
+<tr><th>Ed</th><th>Year</th><th>Venue</th><th class="l">Curto / Longo km</th>
+<th>Cam early/last &euro;</th><th>Curto early/last &euro;</th><th>Longo early/last &euro;</th><th>Cap</th><th>Registered</th><th>Fill</th>
+<th>Cam / Curto / Longo</th></tr>
+<tr><td>1</td><td>2024</td><td>Vila Gal&eacute; Ericeira</td><td class="l">&ndash; / 18 (single)</td><td>8 / 13</td><td>&ndash;</td><td>14 / 19</td><td>400</td><td>251</td><td>63%</td><td>43 / &ndash; / 208</td></tr>
+<tr><td>2</td><td>2025</td><td>Vila Gal&eacute; Ericeira</td><td class="l">12 / 20</td><td>11 / 15</td><td>15 / 18</td><td>17 / 22</td><td>400</td><td>401</td><td>100%</td><td>72 / 186 / 143</td></tr>
+<tr><td>3</td><td>2026</td><td>Vila Gal&eacute; (Praia da Baleia)</td><td class="l">12 / 20</td><td>13 / 16</td><td>17 / 20</td><td>20 / 24</td><td>500</td><td>328</td><td>66%</td><td>61 / 175 / 92</td></tr>
+</table>
+
+<h2>Same playbook, faster</h2>
+<div class="findings">
+<p><b>The Winter edition compressed the Summer story into three years.</b> Launch at low prices (2024), strong growth into a hard sellout (2025: 401 registrations against a 400 cap, turning demand away), then a simultaneous price hike (+12 to +18% across tiers) and cap raise to 500 for 2026, and paid registrations fell 18% to 328. When a sellout year is followed by a volume drop despite more capacity, price is the variable that moved.</p>
+<p><b>Segment pattern matches Summer.</b> The Longo lost most (143&rarr;92, &minus;36%, its last minute tier went 22&rarr;24 after 17&rarr;22 the year before, +41% in two years). The caminhada held up better than Summer's (&minus;15% vs &minus;66%), consistent with its milder hike. Revenue is implied down ~10% year over year, the same magnitude as Summer 2025.</p>
+<p><b>Caveats.</b> One fewer data point than Summer; the 2026 event (13 Dec) has not run yet, and last minute WhatsApp entries could add a handful; December weather shifts year to year; and the 2025 sellout at a 400 cap means true 2025 demand was &gt;401, so the measured &minus;18% understates the demand loss at the new prices.</p>
+</div>
+</section>
+
+<!-- ============ BENCHMARK ============ -->
+<section id="panel-bench" class="panel">
+
+<div class="kpis">
+  <div class="tile"><div class="label">Events benchmarked</div><div class="value">24</div>
+    <div class="delta">longest course of each, same platform</div></div>
+  <div class="tile"><div class="label">Median price per km</div><div class="value">&euro;0.81</div>
+    <div class="delta">mean of early and last tier</div></div>
+  <div class="tile"><div class="label">Winter / Spring Challenge</div><div class="value">&euro;1.10</div>
+    <div class="delta down">#1 and #2 most expensive per km</div></div>
+  <div class="tile"><div class="label">Summer Challenge</div><div class="value">&euro;0.94</div>
+    <div class="delta down">#10, +16% vs median</div></div>
+</div>
+
+<h2>Price vs distance, longest course per event</h2>
+<div class="card">
+  <canvas id="b-scatter"></canvas>
+  <p class="note">Mean of early and last minute tiers. Blue = Challenge S.A. events; gray = other events timed by Trilho Perdido (2025-27 editions, mostly Lisbon region and Ribatejo). The Challenge events price at or above every peer of similar distance; longer races are structurally cheaper per km.</p>
+</div>
+
+<h2>EUR per km, sorted</h2>
+<div class="card">
+  <div style="height:560px"><canvas id="b-bars"></canvas></div>
+  <p class="note">Mean tier price divided by longest course distance. Many of the cheaper events also include a t-shirt, meal or lunch in the fee, which none of the Challenge S.A. events do (see table). Ultras (Abrantes K50, Cabe&ccedil;os 35k) are naturally cheapest per km.</p>
+</div>
+
+<h2>Benchmark table</h2>
+<table>
+<tr><th class="l">Event</th><th>Longest km</th><th>Early &euro;</th><th>Last &euro;</th><th>&euro;/km (mean)</th><th class="l">Extras in fee</th></tr>
+<tr><td class="l"><b>3&ordm; Trail Winter Challenge (Dec 26)</b></td><td>20</td><td>20</td><td>24</td><td><b>1.10</b></td><td class="l">&ndash;</td></tr>
+<tr><td class="l"><b>2&ordm; Trail Spring Challenge (Mar 26)</b></td><td>20</td><td>20</td><td>24</td><td><b>1.10</b></td><td class="l">&ndash;</td></tr>
+<tr><td class="l">Trilhos Noturnos Templ&aacute;rios (Jan 27)</td><td>20</td><td>22</td><td>22</td><td>1.10</td><td class="l">meal, buff</td></tr>
+<tr><td class="l">5&ordf; Trail dos Flamingos (Sep 26)</td><td>16</td><td>16</td><td>18</td><td>1.06</td><td class="l">t-shirt</td></tr>
+<tr><td class="l">V Belas Cross Trail (Jun 26)</td><td>16</td><td>16</td><td>18</td><td>1.06</td><td class="l">&ndash;</td></tr>
+<tr><td class="l">Trail do Canteiro (Feb 27)</td><td>16</td><td>16</td><td>16</td><td>1.00</td><td class="l">t-shirt</td></tr>
+<tr><td class="l">Atlantic Cliff Adventure (Nov 26)</td><td>20</td><td>17</td><td>21</td><td>0.95</td><td class="l">t-shirt</td></tr>
+<tr><td class="l">Vulcan Trail (Jan 27)</td><td>20</td><td>17</td><td>21</td><td>0.95</td><td class="l">&ndash;</td></tr>
+<tr><td class="l">Carcavelos X-Mas Trail (Dec 26)</td><td>19</td><td>16</td><td>20</td><td>0.95</td><td class="l">t-shirt</td></tr>
+<tr><td class="l"><b>8&ordm; Trail Summer Challenge (Jul 26)</b></td><td>24</td><td>20</td><td>25</td><td><b>0.94</b></td><td class="l">&ndash;</td></tr>
+<tr><td class="l">TNT Toledo (Jul 26)</td><td>16</td><td>14</td><td>16</td><td>0.94</td><td class="l">t-shirt</td></tr>
+<tr><td class="l">2&ordm; Trail das Vindimas (Oct 26)</td><td>22</td><td>19</td><td>21</td><td>0.91</td><td class="l">&ndash;</td></tr>
+<tr><td class="l">15&ordf; Trilhos dos Templ&aacute;rios (Sep 26)</td><td>32</td><td>22</td><td>24</td><td>0.72</td><td class="l">&ndash;</td></tr>
+<tr><td class="l">21&ordm; Trail do Mirante (Jun 26)</td><td>20</td><td>12</td><td>15</td><td>0.68</td><td class="l">lunch</td></tr>
+<tr><td class="l">4&ordm; Iron Trail (Jul 26)</td><td>30</td><td>15</td><td>25</td><td>0.67</td><td class="l">&ndash;</td></tr>
+<tr><td class="l">Trail do Gavi&atilde;o (Nov 26)</td><td>27</td><td>18</td><td>18</td><td>0.67</td><td class="l">t-shirt early</td></tr>
+<tr><td class="l">XII Gl&oacute;ria do Ribatejo (Nov 26)</td><td>30</td><td>17</td><td>22</td><td>0.65</td><td class="l">t-shirt</td></tr>
+<tr><td class="l">10&ordm; Almourol &agrave; Vista (Feb 27)</td><td>31</td><td>19</td><td>21</td><td>0.65</td><td class="l">t-shirt (first 300)</td></tr>
+<tr><td class="l">Trilho dos Arneiros (Oct 26)</td><td>21</td><td>11</td><td>16</td><td>0.64</td><td class="l">&ndash;</td></tr>
+<tr><td class="l">Trail BVA Alcoentre (Oct 26)</td><td>23</td><td>14</td><td>15.5</td><td>0.64</td><td class="l">&ndash;</td></tr>
+<tr><td class="l">II Trail Hiper-Activo (Oct 26)</td><td>25</td><td>14</td><td>18</td><td>0.64</td><td class="l">&ndash;</td></tr>
+<tr><td class="l">Trail Abrantes 100 K50 (Oct 26)</td><td>50</td><td>30</td><td>30</td><td>0.60</td><td class="l">meal</td></tr>
+<tr><td class="l">2&ordm; Cabe&ccedil;os S. Miguel (Feb 25)</td><td>35</td><td>13</td><td>18</td><td>0.44</td><td class="l">meal, t-shirt</td></tr>
+<tr><td class="l">Trail CTR Santar&eacute;m (Sep 26)</td><td>31</td><td>12</td><td>12</td><td>0.39</td><td class="l">pool ticket</td></tr>
+</table>
+
+<h2>Reading the benchmark</h2>
+<div class="findings">
+<p><b>The Challenge S.A. circuit is the most expensive trail product on its own timing platform.</b> Winter and Spring top the EUR/km ranking of 24 events at 1.10, and Summer is highest among all events of 22 km or more (0.94 vs 0.60 to 0.72 for every other 22k+ race). The only non-Challenge event at 1.10, the Trilhos Noturnos, includes a post race meal and a buff; the Challenge fee includes neither a t-shirt nor a meal.</p>
+<p><b>Iron Trail is the natural experiment.</b> Same day (05 Jul 2026), same region, 30 km for a mean 20 EUR (0.67/km) vs Summer's 24 km at 22.50 (0.94/km), and it drew 482 registrations to Summer's 334 with no cap. The substitution your half marathon point implies is visible in the data.</p>
+<p><b>What justifies a premium, and its limit.</b> Beach venue, Vila Gal&eacute; prize draws and circuit medals are real differentiation, worth something above the 0.65 to 0.75 utility tier. But the 2025-26 hikes pushed the premium to 40 to 70% over the median while stripping the tangible extras, and the registration series on the other two tabs shows the demand response. A price around 0.80 to 0.85 EUR/km (17 to 20 EUR for the Summer Longo, matching the market with its venue premium) is where this benchmark says the revenue maximum sits.</p>
+<p><b>Caveats.</b> Longest course only; tier mix unknown (mean of early and last used); extras valued qualitatively; event dates span 2025 to 2027 price lists; one platform, so events timed by competitors (where big-brand trails sell at 25 to 35 EUR) are absent, and adding them would raise the median somewhat.</p>
+</div>
+</section>
+
+<p class="src">Sources: trilhoperdido.com event pages (Summer editions 1-8, Winter editions 1-3, and 21 other events for the benchmark), registration widgets read 07 Dec 2026. Inflation: Portugal HICP annual rates, 2025-2026 estimated. Revenue figures are estimates from public registration counts and published price tiers; actual tier mix unknown.</p>
+</div>
+
+<script>
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const C = { longo:css('--longo'), curto:css('--curto'), cam:css('--cam'), neutral:css('--neutral'),
+  grid:css('--grid'), text:css('--text-secondary'), surface:css('--surface-1'), baseline:css('--baseline') };
+Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",sans-serif';
+Chart.defaults.color = C.text;
+Chart.defaults.borderColor = C.grid;
+Chart.defaults.plugins.legend.labels.boxWidth = 12;
+Chart.defaults.plugins.legend.labels.boxHeight = 12;
+
+const pricePct = { callbacks: { label: ctx => {
+  let s = ctx.dataset.label + ': ' + ctx.formattedValue + ' EUR';
+  if (!ctx.dataset.label.includes('CPI') && ctx.dataIndex > 0) {
+    const prev = ctx.dataset.data[ctx.dataIndex - 1];
+    if (prev != null && ctx.raw != null) {
+      const ch = (ctx.raw / prev - 1) * 100;
+      s += ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + '% vs prev edition)';
+    }
+  }
+  return s; } } };
+const stackTotal = { callbacks: { footer: items => {
+  const t = items.reduce((a,i)=>a+(i.raw||0),0);
+  return 'Total: ' + Math.round(t).toLocaleString(); } } };
+const line = (label,data,color,dash) => ({ label, data, borderColor:color, backgroundColor:color,
+  borderWidth:2, borderDash:dash||[], pointRadius:4, pointBorderColor:C.surface, pointBorderWidth:2 });
+const bar = (label,data,color) => ({ label, data, backgroundColor:color, stack:'s',
+  borderColor:C.surface, borderWidth:1 });
+const axes = extra => ({
+  y: Object.assign({ grid:{color:C.grid}, border:{color:C.baseline} }, extra||{}),
+  x: { grid:{display:false}, border:{color:C.baseline} } });
+
+// ---------- Summer ----------
+function buildSummer() {
+  const years = ['2017','2018','2019','2022','2023','2024','2025','2026'];
+  const cpiIdx = {2017:1.0,2018:1.012,2019:1.015,2022:1.106,2023:1.165,2024:1.196,2025:1.222,2026:1.247};
+  new Chart(document.getElementById('s-prices'), { type:'line',
+    data:{ labels:years, datasets:[
+      line('Longo early',[14,17,15,14,15,15,18,20],C.longo),
+      line('Longo last minute',[16,19,18,17,19,20,25,25],C.longo,[6,4]),
+      line('Curto early',[12,15,13,12,13,13,16,17],C.curto),
+      line('Curto last minute',[14,17,16,15,17,17,19,20],C.curto,[6,4]),
+      { label:'Longo early, CPI path', data:years.map(y=>+(14*cpiIdx[y]).toFixed(2)), borderColor:C.neutral, borderWidth:1.5, borderDash:[2,3], pointRadius:0 },
+      { label:'Longo last, CPI path', data:years.map(y=>+(16*cpiIdx[y]).toFixed(2)), borderColor:C.neutral, borderWidth:1.5, borderDash:[2,3], pointRadius:0 },
+    ]},
+    options:{ aspectRatio:2.4, interaction:{mode:'index',intersect:false},
+      scales:axes({ title:{display:true,text:'EUR'} }), plugins:{ tooltip:pricePct } } });
+  new Chart(document.getElementById('s-regs'), { type:'bar',
+    data:{ labels:years, datasets:[
+      bar('Caminhada',[null,null,null,null,82,158,80,54],C.cam),
+      bar('Trail Curto',[null,null,null,null,null,238,216,184],C.curto),
+      bar('Trail Longo',[null,null,null,null,null,104,78,96],C.longo),
+      bar('No split published',[287,360,438,467,349,null,null,null],C.neutral),
+    ]},
+    options:{ aspectRatio:2.4,
+      scales:{ y:Object.assign(axes().y,{stacked:true}), x:Object.assign(axes().x,{stacked:true}) },
+      plugins:{ tooltip:stackTotal } } });
+  new Chart(document.getElementById('s-rev'), { type:'bar',
+    data:{ labels:years, datasets:[
+      bar('Caminhada',[null,null,null,null,902,1659,1120,783],C.cam),
+      bar('Trail Curto',[null,null,null,null,null,3570,3780,3404],C.curto),
+      bar('Trail Longo',[null,null,null,null,null,1820,1677,2160],C.longo),
+      bar('Trail, no split (2023)',[null,null,null,null,5584,null,null,null],C.curto+'66'),
+      bar('Estimated (mix assumed)',[3533,5227,5841,6056,null,null,null,null],C.neutral),
+    ]},
+    options:{ aspectRatio:2.4,
+      scales:{ y:Object.assign(axes({title:{display:true,text:'EUR'}}).y,{stacked:true}), x:Object.assign(axes().x,{stacked:true}) },
+      plugins:{ tooltip:{ callbacks:{ footer: items => {
+        const t = items.reduce((a,i)=>a+(i.raw||0),0); return 'Total: '+Math.round(t).toLocaleString()+' EUR'; } } } } } });
+}
+
+// ---------- Winter ----------
+let winterBuilt = false;
+function buildWinter() {
+  if (winterBuilt) return; winterBuilt = true;
+  const years = ['2024','2025','2026'];
+  new Chart(document.getElementById('w-prices'), { type:'line',
+    data:{ labels:years, datasets:[
+      line('Longo early',[14,17,20],C.longo),
+      line('Longo last minute',[19,22,24],C.longo,[6,4]),
+      line('Curto early',[null,15,17],C.curto),
+      line('Curto last minute',[null,18,20],C.curto,[6,4]),
+      line('Caminhada early',[8,11,13],C.cam),
+      line('Caminhada last minute',[13,15,16],C.cam,[6,4]),
+    ]},
+    options:{ aspectRatio:2.4, interaction:{mode:'index',intersect:false},
+      scales:axes({ title:{display:true,text:'EUR'} }), plugins:{ tooltip:pricePct } } });
+  new Chart(document.getElementById('w-regs'), { type:'bar',
+    data:{ labels:years, datasets:[
+      bar('Caminhada',[43,72,61],C.cam),
+      bar('Trail Curto',[null,186,175],C.curto),
+      bar('Trail Longo',[null,143,92],C.longo),
+      bar('Trail single 18 km (2024)',[208,null,null],C.neutral),
+    ]},
+    options:{ aspectRatio:2.4,
+      scales:{ y:Object.assign(axes().y,{stacked:true}), x:Object.assign(axes().x,{stacked:true}) },
+      plugins:{ tooltip:stackTotal } } });
+  new Chart(document.getElementById('w-rev'), { type:'bar',
+    data:{ labels:years, datasets:[
+      bar('Caminhada',[452,936,885],C.cam),
+      bar('Trail Curto',[null,3069,3238],C.curto),
+      bar('Trail Longo',[null,2789,2024],C.longo),
+      bar('Trail single 18 km (2024)',[3432,null,null],C.neutral),
+    ]},
+    options:{ aspectRatio:2.4,
+      scales:{ y:Object.assign(axes({title:{display:true,text:'EUR'}}).y,{stacked:true}), x:Object.assign(axes().x,{stacked:true}) },
+      plugins:{ tooltip:{ callbacks:{ footer: items => {
+        const t = items.reduce((a,i)=>a+(i.raw||0),0); return 'Total: '+Math.round(t).toLocaleString()+' EUR'; } } } } } });
+}
+
+// ---------- Benchmark ----------
+let benchBuilt = false;
+function buildBench() {
+  if (benchBuilt) return; benchBuilt = true;
+  const chPts = [
+    {x:24,y:22.5,n:'8º Trail Summer Challenge'},
+    {x:20,y:22.0,n:'3º Trail Winter Challenge'},
+    {x:20,y:22.0,n:'2º Trail Spring Challenge'}];
+  const oPts = [
+    {x:30,y:20.0,n:'4º Iron Trail'},{x:20,y:19.0,n:'Atlantic Cliff Adventure'},
+    {x:19,y:18.0,n:'Carcavelos X-Mas Trail'},{x:20,y:19.0,n:'Vulcan Trail'},
+    {x:20,y:22.0,n:'Trilhos Noturnos Templários'},{x:16,y:16.0,n:'Trail do Canteiro'},
+    {x:31,y:20.0,n:'10º Almourol à Vista'},{x:27,y:18.0,n:'Trail do Gavião'},
+    {x:30,y:19.5,n:'XII Glória do Ribatejo'},{x:23,y:14.75,n:'Trail BVA Alcoentre'},
+    {x:25,y:16.0,n:'II Trail Hiper-Activo'},{x:22,y:20.0,n:'2º Trail das Vindimas'},
+    {x:21,y:13.5,n:'Trilho dos Arneiros'},{x:32,y:23.0,n:'15ª Trilhos dos Templários'},
+    {x:31,y:12.0,n:'Trail CTR Santarém'},{x:16,y:17.0,n:'5ª Trail dos Flamingos'},
+    {x:16,y:15.0,n:'TNT Toledo'},{x:16,y:17.0,n:'V Belas Cross Trail'},
+    {x:20,y:13.5,n:'21º Trail do Mirante'},{x:50,y:30.0,n:'Trail Abrantes 100 K50'},
+    {x:35,y:15.5,n:'2º Cabeços S. Miguel'}];
+  const ptTip = { callbacks: { label: ctx =>
+    ctx.raw.n + ': ' + ctx.raw.x + ' km, ' + ctx.raw.y + ' EUR (' + (ctx.raw.y/ctx.raw.x).toFixed(2) + ' EUR/km)' } };
+  new Chart(document.getElementById('b-scatter'), { type:'scatter',
+    data:{ datasets:[
+      { label:'Challenge S.A.', data:chPts, backgroundColor:C.longo, pointRadius:6, pointBorderColor:C.surface, pointBorderWidth:2 },
+      { label:'Other events (same platform)', data:oPts, backgroundColor:C.neutral, pointRadius:5, pointBorderColor:C.surface, pointBorderWidth:2 },
+    ]},
+    options:{ aspectRatio:2.2,
+      scales:{ y:Object.assign(axes({title:{display:true,text:'Mean price (EUR)'}}).y,{}),
+               x:{ title:{display:true,text:'Longest course (km)'}, grid:{color:C.grid}, border:{color:C.baseline} } },
+      plugins:{ tooltip:ptTip } } });
+  const labels = ['3º Winter Challenge','2º Spring Challenge','Trilhos Noturnos Templários','5ª Trail dos Flamingos','V Belas Cross Trail','Trail do Canteiro','Atlantic Cliff Adventure','Vulcan Trail','Carcavelos X-Mas Trail','8º Summer Challenge','TNT Toledo','2º Trail das Vindimas','15ª Trilhos dos Templários','21º Trail do Mirante','4º Iron Trail','Trail do Gavião','XII Glória do Ribatejo','10º Almourol à Vista','Trilho dos Arneiros','Trail BVA Alcoentre','II Trail Hiper-Activo','Trail Abrantes 100 K50','2º Cabeços S. Miguel','Trail CTR Santarém'];
+  const vals = [1.10,1.10,1.10,1.06,1.06,1.00,0.95,0.95,0.95,0.94,0.94,0.91,0.72,0.68,0.67,0.67,0.65,0.65,0.64,0.64,0.64,0.60,0.44,0.39];
+  const ch = [1,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  new Chart(document.getElementById('b-bars'), { type:'bar',
+    data:{ labels, datasets:[{ label:'EUR per km', data:vals,
+      backgroundColor: ch.map(c => c ? C.longo : C.neutral),
+      borderColor:C.surface, borderWidth:1 }]},
+    options:{ indexAxis:'y', maintainAspectRatio:false,
+      scales:{ x:{ title:{display:true,text:'EUR per km'}, grid:{color:C.grid}, border:{color:C.baseline} },
+               y:{ grid:{display:false}, border:{color:C.baseline}, ticks:{autoSkip:false, font:{size:11}} } },
+      plugins:{ legend:{display:false},
+        tooltip:{ callbacks:{ label: ctx => ctx.formattedValue + ' EUR/km' } } } } });
+}
+
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('tb-'+name).classList.add('active');
+  if (name === 'winter') buildWinter();
+  if (name === 'bench') buildBench();
+}
+buildSummer();
+</script>
+</body>
+</html>
