@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top Marathons: pricing analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --surface-1:#ffffff; --page:#f9f9f9;
+  --text-primary:#191919; --text-secondary:#666666;
+  --grid:#e7e7e7; --baseline:#c2c2c2; --border:rgba(11,11,11,0.10);
+  --s1:#257de0; --s2:#f47230; --part:#0e9f6e; --rev:#8b5cf6; --neutral:#c2c2c2;
+  --bad:#dc3c3d; --good-text:#006c10; --accent:#257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-1:#191919; --page:#0b0b0b;
+    --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#303030; --baseline:#474747; --border:rgba(255,255,255,0.10);
+    --s1:#338ced; --s2:#e76624; --part:#17b47f; --rev:#9d74f7; --neutral:#5a5a5a;
+    --bad:#eb6263; --good-text:#53c556; --accent:#338ced;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text-primary);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:15px; line-height:1.5; }
+.wrap { max-width:1060px; margin:0 auto; padding:32px 20px 60px; }
+h1 { font-size:24px; margin:0 0 4px; }
+.sub { color:var(--text-secondary); margin:0 0 20px; font-size:14px; }
+h2 { font-size:17px; margin:36px 0 10px; }
+.tabs { display:flex; gap:6px; border-bottom:1px solid var(--grid); margin-bottom:22px; }
+.tabs button { background:none; border:none; border-bottom:2px solid transparent;
+  padding:8px 14px; font:inherit; font-weight:600; color:var(--text-secondary); cursor:pointer; }
+.tabs button.active { color:var(--text-primary); border-bottom-color:var(--accent); }
+.panel { display:none; } .panel.active { display:block; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.tile { background:var(--surface-1); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.tile .label { font-size:13px; color:var(--text-secondary); }
+.tile .value { font-size:28px; font-weight:600; margin:2px 0; }
+.tile .delta { font-size:13px; }
+.delta.down { color:var(--bad); } .delta.up { color:var(--good-text); }
+.card { background:var(--surface-1); border:1px solid var(--border); border-radius:10px; padding:18px 18px 10px; margin-top:10px; }
+.card .note { color:var(--text-secondary); font-size:12.5px; margin:8px 0 6px; }
+canvas { max-height:340px; }
+#c-map { height:460px; border-radius:8px; }
+.tall canvas { max-height:none !important; }
+.leaflet-popup-content { font-size:13px; line-height:1.4; }
+table { border-collapse:collapse; width:100%; font-size:13px; margin-top:8px; background:var(--surface-1); }
+th, td { border:1px solid var(--grid); padding:5px 8px; text-align:center; font-variant-numeric:tabular-nums; }
+th { color:var(--text-secondary); font-weight:600; }
+td.l { text-align:left; }
+.findings p { margin:8px 0; }
+.src { color:var(--text-secondary); font-size:12.5px; margin-top:28px; }
+  .sources { font-size:12.5px; line-height:1.55; padding-left:18px; }
+  .sources a { word-break:break-all; color:var(--s1); }
+  .lvleg { font-size:12.5px; margin:0 0 8px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 0; }
+  .panel h3 { font-size:14px; margin:18px 0 4px; }
+</style>
+</head>
+<body>
+<p style="margin:10px 16px 0;font-size:13px"><a href="./">&larr; All running notes</a></p>
+<div class="wrap">
+<h1>Top Marathons: pricing analysis</h1>
+<p class="sub">Entry fee history and cross-marathon comparison. First race covered: Paris. Data compiled 08 Dec 2026 from press and organizer sources.</p>
+
+<p class="sub" style="margin-top:-8px">Colour key used throughout: <span style="color:var(--s1);font-weight:600">&#9632; price (resident / domestic)</span> &nbsp; <span style="color:var(--s2);font-weight:600">&#9632; price (international)</span> &nbsp; <span style="color:var(--part);font-weight:600">&#9632; participants</span> &nbsp; <span style="color:var(--rev);font-weight:600">&#9632; revenue</span></p>
+<div class="tabs" role="tablist">
+  <button id="tb-caps" class="active" onclick="showTab('caps')">All big marathons</button>
+  <button id="tb-majors" onclick="showTab('majors')">The 8 Majors + Paris</button>
+  <button id="tb-paris" onclick="showTab('paris')">Paris since 2015</button>
+  <button id="tb-london" onclick="showTab('london')">London since 1981</button>
+  <button id="tb-lvp" onclick="showTab('lvp')">London vs Paris</button>
+  <button id="tb-method" onclick="showTab('method')">Method and sources</button>
+</div>
+
+<!-- ============ PARIS ============ -->
+<section id="panel-paris" class="panel active">
+
+<div class="kpis">
+  <div class="tile"><div class="label">2027 entry fee (single price, lottery)</div><div class="value">&euro;169</div>
+    <div class="delta">tiered 135 to 179 in 2026</div></div>
+  <div class="tile"><div class="label">Average fee, 2015 to 2027</div><div class="value">+93%</div>
+    <div class="delta down">87.5 to 169 EUR, vs ~+27% French inflation</div></div>
+  <div class="tile"><div class="label">2026 participants</div><div class="value">58,853</div>
+    <div class="delta up">sells out every year; ballot from 2027</div></div>
+  <div class="tile"><div class="label">Money from entry fees 2026 (est.)</div><div class="value">9.2 M&euro;</div>
+    <div class="delta up">x2.6 vs 2015 (3.5 M&euro;); mean price 157 &euro;</div></div>
+</div>
+
+<h2>Paris: average entry fee vs inflation</h2>
+<div class="card">
+  <canvas id="p-prices"></canvas>
+  <p class="note">Bold blue = average entry fee, taken as the middle of the first and last tier, the same figure used for revenue. Thin blue solid = first tier (earliest registrants), thin blue dashed = last tier (final wave). Grey dashed = the 2015 average (87.5 EUR) raised only with French HICP inflation. Hover for the last/first ratio and the gap to inflation. 2019 and 2027 are single flat fees (119 and 169 EUR). 2020 (cancelled) and 2021 left out. The midpoint is not weighted by how many bibs sold in each tier: organisers do not publish that split.</p>
+</div>
+
+<h2>Paris: number of runners per year</h2>
+<div class="card">
+  <canvas id="p-part"></canvas>
+  <p class="note">Starters where published, otherwise finishers (2015, 2016, 2018, lighter bars), which understates paid entries by 2 to 4%. 2020 cancelled; 2021 (autumn, ~30,000 starters) omitted for lack of matching price data.</p>
+</div>
+
+<h2>Did the 2023 price cut bring runners back? Runners vs average entry fee</h2>
+<div class="card">
+  <canvas id="p-elast"></canvas>
+  <p class="note">Each dot is one edition, joined in date order. After 2022 (about 45,000 bibs sold, 8% fewer than 2019, and 35,757 finishers), the organiser cut the first tier from 125 to 110 EUR for 2023 (only one 2022 price was found, so the cut may be smaller if 2022 also had a cheaper early tier) and runners rose to 50,780. But read it with care: 2022 was held in April, only six months after the October 2021 edition, with travel still disrupted by COVID, so the dip was mostly the calendar, not the price. From 2023 to 2026 the average fee rose 31% (120 to 157 EUR) and runners still grew 16%: the race sells out, so the number of runners is set by the cap and the organiser, not by price. Hard to read any price elasticity from this.</p>
+</div>
+
+<h2>Paris: money collected from entry fees per year (estimate, M&euro;)</h2>
+<div class="card">
+  <canvas id="p-rev"></canvas>
+  <p class="note">Participants &times; mean price, where mean price = midpoint of first and last tier (2019 and 2022: only one price sourced, used as is). Entry fees only: excludes sponsorship, city fees, expo, packs and charity bibs. Coloured % above each bar = change vs the previous edition shown (2022 is vs 2019: 2020 cancelled, 2021 not covered). <b>Over 22 years:</b> 2004 had about 34,500 starters at a 42 to 62 EUR fee (midpoint 52), so about 1.8 M&euro;; 2026 is 9.2 M&euro;, <b>x5.2</b>, of which price x3.0 and runners x1.7.</p>
+</div>
+
+<h2>Paris: fee, runners and entry-fee money per year</h2>
+<table>
+<tr><th>Year</th><th>First tier &euro;</th><th>Last tier &euro;</th><th>Mean price used &euro;</th><th>&euro;/km (mean)</th><th>Participants</th><th>Revenue (M&euro;)</th><th class="l">Notes</th></tr>
+<tr><td>2015</td><td>65</td><td>110</td><td>87.5</td><td>2.07</td><td>40,172*</td><td>3.52</td><td class="l">*finishers; one price source says base was 80</td></tr>
+<tr><td>2016</td><td>80</td><td>109</td><td>94.5</td><td>2.24</td><td>41,708*</td><td>3.94</td><td class="l">*finishers; tiers 80 / 99 / 109, first sold out in 90 min</td></tr>
+<tr><td>2017</td><td>80</td><td>115</td><td>97.5</td><td>2.31</td><td>42,483</td><td>4.14</td><td class="l">starters</td></tr>
+<tr><td>2018</td><td>89</td><td>119</td><td>104.0</td><td>2.46</td><td>42,095*</td><td>4.38</td><td class="l">*finishers</td></tr>
+<tr><td>2019</td><td colspan="2">~119 (single source)</td><td>119.0</td><td>2.82</td><td>49,155</td><td>5.85</td><td class="l">starters; tiers not sourced</td></tr>
+<tr><td>2020</td><td>90</td><td>135</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td class="l">cancelled (COVID)</td></tr>
+<tr><td>2022</td><td colspan="2">125 (base only)</td><td>125.0</td><td>2.96</td><td>45,000</td><td>5.63</td><td class="l">approx. bibs sold; 35,757 finishers; 6 months after the October 2021 edition</td></tr>
+<tr><td>2023</td><td>110</td><td>130</td><td>120.0</td><td>2.84</td><td>50,780</td><td>6.09</td><td class="l">participants; sources conflict on tiers</td></tr>
+<tr><td>2024</td><td>110</td><td>150</td><td>130.0</td><td>3.08</td><td>55,922</td><td>7.27</td><td class="l">registered; 54,175 finishers</td></tr>
+<tr><td>2025</td><td>130</td><td>170</td><td>150.0</td><td>3.55</td><td>56,950</td><td>8.54</td><td class="l">starters, world record number of runners; 55,499 finishers</td></tr>
+<tr><td>2026</td><td>135</td><td>179</td><td>157.0</td><td>3.72</td><td>58,853</td><td>9.24</td><td class="l">runners; last Schneider Electric edition</td></tr>
+<tr><td>2027</td><td colspan="2">169 flat</td><td>169.0</td><td>4.01</td><td>ballot</td><td>&ndash;</td><td class="l">ASICS, Cadence; charity bib 85 + 420 fundraise; FFA licence 160.55</td></tr>
+</table>
+
+<h2>Reading it</h2>
+<div class="findings">
+<p><b>The average fee nearly doubled since 2015 (87.5 to 169 EUR, +93%) against ~27% French inflation.</b> In real terms that is about 52% more than in 2015. The gap between tiers was largest in 2015 (last tier 1.7x the first) and disappears in 2027 with a single price. Organizer ASO attributed the acceleration to event logistics costs; press coverage attributes about 60% of the 2024 budget to logistics.</p>
+<p><b>Revenue x2.6 since 2015, split between price and volume.</b> Implied entry revenue rose from 3.5 M&euro; (2015) to 9.2 M&euro; (2026): the mean price contributed x1.8 (87.5 to 157 EUR) and participation x1.5 (40k to 59k). After 2022 revenue grew every year: +8% (2023), +19% (2024) and +17% (2025), as the tiers moved from 110 to 130 EUR up to 130 to 170 EUR.</p>
+<p><b>Unlike a local trail, Paris has faced no demand penalty.</b> Every recent edition sold out, participation kept climbing (42k starters 2017, 50.8k 2023, 53.9k finishers 2024, 58.9k runners 2026), and from 2027 entry moves to a lottery, the clearest possible signal of excess demand. The hikes moved money from runners to the organizer without losing volume: the textbook case for raising price, and the mirror image of the Ericeira Challenge data where volume broke on the first big hike.</p>
+<p><b>The 2027 reset is a structural change, not a price cut.</b> New rights holder (Cadence Running United, paying the city a reported 3.5M EUR per year minimum, about double the old fee), new title sponsor (ASICS replacing Schneider Electric), flat 169 instead of 135 to 179 tiers, ballot allocation. Flat pricing kills the early bird discount: the median runner likely pays more than under tiers, while headline max drops.</p>
+<p><b>Caveats.</b> Press-sourced series with conflicts in 2015, 2022, 2023 and 2025 (flagged in the table); tier definitions shifted across years (packs, options and "First" offers blur the base fee); participant figures mix starters, finishers and registrants.</p>
+</div>
+<h2>Sources</h2>
+<ul class="sources">
+<li><b>2004, 2015</b>: 40 to 60 € (2004), 65 to 110 € (2015). <a href="https://fr.wikipedia.org/wiki/Marathon_de_Paris" target="_blank" rel="noopener">https://fr.wikipedia.org/wiki/Marathon_de_Paris</a></li>
+<li><b>2004 runners</b>: 34,500 starters. <a href="https://worldathletics.org/news/preview/34500-line-up-for-paris-marathon-preview" target="_blank" rel="noopener">https://worldathletics.org/news/preview/34500-line-up-for-paris-marathon-preview</a></li>
+<li><b>2015 to 2018</b>: tier ranges. <a href="https://athleexplique.fr/prix-des-dossards-des-grands-marathons-paris-new-york-londres-berlin-justifie/" target="_blank" rel="noopener">https://athleexplique.fr/prix-des-dossards-des-grands-marathons-paris-new-york-londres-berlin-justifie/</a></li>
+<li><b>2016</b>: about 80 €. <a href="https://www.ecoreseau.fr/chronique-editorial/sport-business/comment-le-marathon-est-devenu-un-veritable-business-2026-04-19-122017" target="_blank" rel="noopener">https://www.ecoreseau.fr/chronique-editorial/sport-business/comment-le-marathon-est-devenu-un-veritable-business-2026-04-19-122017</a></li>
+<li><b>2017, 2023 to 2025</b>: 80 to 115 (2017), 110 to 130 (2023), 110 to 150 (2024), up to 170 (2025). <a href="https://allmarathon.fr/actualite-marathon-172-tarifs-du-marathon-de-paris-les-coureurs-en-colere.html" target="_blank" rel="noopener">https://allmarathon.fr/actualite-marathon-172-tarifs-du-marathon-de-paris-les-coureurs-en-colere.html</a></li>
+<li><b>2026</b>: 135 / 155 € and 2025 first tier 130 €. <a href="https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/" target="_blank" rel="noopener">https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/</a></li>
+<li><b>2026</b>: 135 to 179 €. <a href="https://reference-trail.fr/prix-moyen-marathon/" target="_blank" rel="noopener">https://reference-trail.fr/prix-moyen-marathon/</a></li>
+<li><b>2019</b>: fee passes 100 €. <a href="https://exterieursport.fr/marathon-de-paris-2025-170-euros-dossard-course-a-pied-reste-t-vraiment-populaire/" target="_blank" rel="noopener">https://exterieursport.fr/marathon-de-paris-2025-170-euros-dossard-course-a-pied-reste-t-vraiment-populaire/</a></li>
+<li><b>2020, 2022</b>: 90 to 135 € (2020) and 125 € (2022) come from earlier research whose page addresses were not kept: to re-verify</li>
+<li><b>2027</b>: 169 € single fee, lottery. <a href="https://www.redbull.com/fr-fr/marathon-paris-2027" target="_blank" rel="noopener">https://www.redbull.com/fr-fr/marathon-paris-2027</a></li>
+<li><b>Runners</b>: participants by year. <a href="https://en.wikipedia.org/wiki/Paris_Marathon" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/Paris_Marathon</a></li>
+<li><b>2022 runners</b>: about 45,000 bibs sold, 35,757 finishers. <a href="https://www2.u-trail.com/marathon-de-paris-decouvrez-le-nombre-dabandons-cette-annee" target="_blank" rel="noopener">https://www2.u-trail.com/marathon-de-paris-decouvrez-le-nombre-dabandons-cette-annee</a></li>
+<li><b>2026 runners</b>: 58,853 participants. <a href="https://paris.fr/dossiers/marathon-de-paris-tout-ce-qu-il-faut-savoir-289" target="_blank" rel="noopener">https://paris.fr/dossiers/marathon-de-paris-tout-ce-qu-il-faut-savoir-289</a></li>
+<li><b>Tiers sold</b>: no tier volumes published. <a href="https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/" target="_blank" rel="noopener">https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/</a></li>
+</ul>
+<p class="note">Sources checked on 8 Dec 2026. Exchange rates are fixed approximations; the full dataset is linked in the Method and sources tab.</p>
+</section>
+
+<!-- ============ LONDON VS PARIS ============ -->
+<section id="panel-lvp" class="panel">
+
+<div class="kpis">
+  <div class="tile"><div class="label"><img src="https://flagcdn.com/w40/fr.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd">Paris average fee 2026</div><div class="value">157 &euro;</div><div class="delta">169 &euro; flat in 2027</div></div>
+  <div class="tile"><div class="label"><img src="https://flagcdn.com/w40/gb.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd">London average fee 2026</div><div class="value">144 &euro;</div><div class="delta">UK 93 &euro;, foreign 262 &euro; (30% foreign)</div></div>
+  <div class="tile"><div class="label">Runners 2026</div><div class="value">59,830 vs 58,853</div><div class="delta"><img src="https://flagcdn.com/w40/gb.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd">London vs <img src="https://flagcdn.com/w40/fr.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd">Paris</div></div>
+  <div class="tile"><div class="label">Money from entry fees 2026</div><div class="value">8.6 vs 9.2 M&euro;</div><div class="delta"><img src="https://flagcdn.com/w40/gb.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd">London vs <img src="https://flagcdn.com/w40/fr.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd">Paris</div></div>
+</div>
+
+<h2>Entry fee in EUR: London vs Paris</h2>
+<div class="card">
+  <div class="lvleg"><img src="https://flagcdn.com/w40/fr.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd"><span style="display:inline-block;width:22px;height:0;border-top:4px solid var(--s1);vertical-align:middle;margin-right:5px"></span>Paris average fee<img src="https://flagcdn.com/w40/gb.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd"><span style="display:inline-block;width:22px;height:0;border-top:2px dashed var(--s1);vertical-align:middle;margin-right:5px"></span>London UK fee<img src="https://flagcdn.com/w40/gb.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd"><span style="display:inline-block;width:22px;height:0;border-top:2px dashed var(--s2);vertical-align:middle;margin-right:5px"></span>London foreign fee<img src="https://flagcdn.com/w40/gb.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd"><span style="display:inline-block;width:22px;height:0;border-top:4px solid #666;vertical-align:middle;margin-right:5px"></span>London average (30% foreign)</div>
+  <canvas id="lv-fees"></canvas>
+  <p class="note">London fees converted at each year&#39;s average GBP/EUR rate. Paris average = middle of first and last tier. No published fee found for either race from 2005 to 2012 (Paris 2004: 40 to 60 &euro;), nor for London 2014 to 2017 and 2020 to 2021. Paris 2020 (cancelled) and 2021 left out.</p>
+</div>
+
+<h2>Number of runners per year: London vs Paris</h2>
+<div class="card">
+  <div class="lvleg"><img src="https://flagcdn.com/w40/gb.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd"><span style="display:inline-block;width:22px;height:0;border-top:8px solid var(--part);vertical-align:middle;margin-right:5px"></span>London (starters; 2026 finishers)<img src="https://flagcdn.com/w40/fr.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd"><span style="display:inline-block;width:22px;height:0;border-top:8px solid #8fd3b9;vertical-align:middle;margin-right:5px"></span>Paris (finishers to 2016, then starters or participants)</div>
+  <canvas id="lv-part"></canvas>
+  <p class="note">The two series are not counted the same way, so compare trends rather than exact gaps. Paris 2005 to 2012: finishers (ARRS); 2013: 38,690 finishers; 2014: 39,115 finishers; 2015 onward: as on the Paris tab. 2020 cancelled (London held an elite-only race); Paris 2021 not covered.</p>
+</div>
+
+<h2>Money collected from entry fees per year (estimate, M&euro;)</h2>
+<div class="card">
+  <div class="lvleg"><img src="https://flagcdn.com/w40/gb.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd"><span style="display:inline-block;width:22px;height:0;border-top:8px solid var(--rev);vertical-align:middle;margin-right:5px"></span>London<img src="https://flagcdn.com/w40/fr.png" style="width:22px;height:15px;vertical-align:middle;margin:0 4px 0 10px;border:1px solid #ddd"><span style="display:inline-block;width:22px;height:0;border-top:8px solid #c4b0fb;vertical-align:middle;margin-right:5px"></span>Paris</div>
+  <canvas id="lv-rev"></canvas>
+  <p class="note">Runners &times; average fee. Only years where both a fee and a runner count are sourced. London assumes 30% foreign runners; charity, club and Good for Age places counted at the standard UK fee.</p>
+</div>
+
+<h2>London vs Paris: data by year</h2>
+<table>
+<tr><th class="l">Year</th><th>Paris avg &euro;</th><th>London UK &euro;</th><th>London foreign &euro;</th><th>London avg &euro;</th><th>Paris runners</th><th>London runners</th><th>Paris M&euro;</th><th>London M&euro;</th><th>GBP/EUR</th></tr>
+<tr><td>2005</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>28,857</td><td>35,600</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>2006</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>30,669</td><td>33,578</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>2007</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>26,880</td><td>36,396</td><td>&ndash;</td><td>&ndash;</td><td>1.4621</td></tr><tr><td>2008</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>28,846</td><td>35,037</td><td>&ndash;</td><td>&ndash;</td><td>1.2589</td></tr><tr><td>2009</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>30,334</td><td>35,884</td><td>&ndash;</td><td>&ndash;</td><td>1.1232</td></tr><tr><td>2010</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>30,815</td><td>36,956</td><td>&ndash;</td><td>&ndash;</td><td>1.1667</td></tr><tr><td>2011</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>31,133</td><td>35,303</td><td>&ndash;</td><td>&ndash;</td><td>1.1527</td></tr><tr><td>2012</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>32,980</td><td>37,227</td><td>&ndash;</td><td>&ndash;</td><td>1.2338</td></tr><tr><td>2013</td><td>&ndash;</td><td>37.7</td><td>&ndash;</td><td>&ndash;</td><td>38,690</td><td>34,631</td><td>&ndash;</td><td>&ndash;</td><td>1.1777</td></tr><tr><td>2014</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>39,115</td><td>36,337</td><td>&ndash;</td><td>&ndash;</td><td>1.2411</td></tr><tr><td>2015</td><td>87.5</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>40,172</td><td>38,020</td><td>3.52</td><td>&ndash;</td><td>1.3785</td></tr><tr><td>2016</td><td>94.5</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>41,708</td><td>39,523</td><td>3.94</td><td>&ndash;</td><td>1.2239</td></tr><tr><td>2017</td><td>97.5</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>42,483</td><td>40,048</td><td>4.14</td><td>&ndash;</td><td>1.1413</td></tr><tr><td>2018</td><td>104</td><td>44.1</td><td>90.4</td><td>58.0</td><td>42,095</td><td>40,926</td><td>4.38</td><td>2.37</td><td>1.1304</td></tr><tr><td>2019</td><td>119</td><td>44.5</td><td>91.2</td><td>58.5</td><td>49,155</td><td>42,906</td><td>5.85</td><td>2.51</td><td>1.1399</td></tr><tr><td>2020</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>1.1248</td></tr><tr><td>2021</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>36,401</td><td>&ndash;</td><td>&ndash;</td><td>1.1636</td></tr><tr><td>2022</td><td>125</td><td>57.5</td><td>&ndash;</td><td>&ndash;</td><td>45,000</td><td>42,000</td><td>4.62</td><td>&ndash;</td><td>1.1731</td></tr><tr><td>2023</td><td>120</td><td>57.5</td><td>143.7</td><td>83.4</td><td>50,780</td><td>49,272</td><td>6.09</td><td>4.11</td><td>1.1499</td></tr><tr><td>2024</td><td>130</td><td>82.7</td><td>172.5</td><td>109.6</td><td>55,922</td><td>54,218</td><td>7.27</td><td>5.94</td><td>1.1814</td></tr><tr><td>2025</td><td>150</td><td>81.7</td><td>262.7</td><td>136.0</td><td>56,950</td><td>57,449</td><td>8.54</td><td>7.81</td><td>1.1676</td></tr><tr><td>2026</td><td>157</td><td>93.1</td><td>262.0</td><td>143.8</td><td>58,853</td><td>59,830</td><td>9.24</td><td>8.6</td><td>1.1645</td></tr><tr><td>2027</td><td>169</td><td>93.1</td><td>320.2</td><td>161.3</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>1.1645</td></tr>
+</table>
+
+<h2>Reading it</h2>
+<div class="findings">
+<p><b>Paris charges its home runners 1.5 to 1.9 times what London charges UK runners.</b> In 2026 a French runner paid 135 to 179 &euro;; a UK runner paid about 93 &euro;. The gap is closed by foreigners: London&#39;s foreign fee (about 262 &euro; in 2026, 320 &euro; in 2027) is above anything Paris charges.</p>
+<p><b>On average the two are now close.</b> With 30% foreign runners, London&#39;s average fee rose from about 58 &euro; (2019) to 144 &euro; (2026), against 119 to 157 &euro; for Paris. In 2018 and 2019 Paris cost 1.8 to 2 times London on average.</p>
+<p><b>Same size, similar money.</b> Paris grew from about 29,000 runners in 2005 and London from about 36,000 to roughly 59,000 each in 2026. Entry money in 2026: about 8.6 M&euro; for London and 9.2 M&euro; for Paris.</p>
+<p><b>Currency matters for London.</b> The pound fell from about 1.46 &euro; (2007) to 1.12 to 1.18 &euro; since 2016, which keeps London&#39;s euro fees lower than its pound increases suggest.</p>
+</div>
+
+<h2>Sources</h2>
+<ul class="sources">
+<li><b>GBP/EUR annual averages 2007 to 2026</b>: <a href="https://moneyswapp.com/average-rates/gbpeur/" target="_blank" rel="noopener">https://moneyswapp.com/average-rates/gbpeur/</a></li>
+<li><b>London runners</b>: edition table. <a href="https://en.wikipedia.org/wiki/London_Marathon" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/London_Marathon</a></li>
+<li><b>London fees</b>: see the London tab sources.</li>
+<li><b>Paris finishers 2005 to 2012</b>: ARRS. <a href="https://arrs.run/HP_ParMa.htm" target="_blank" rel="noopener">https://arrs.run/HP_ParMa.htm</a></li>
+<li><b>Paris 2013 finishers</b>: <a href="https://news.germanroadraces.de/?p=72154" target="_blank" rel="noopener">https://news.germanroadraces.de/?p=72154</a> (ARRS shows 32,690, a conflict to check)</li>
+<li><b>Paris 2014 finishers</b>: <a href="https://www.ahotu.com/fr/news/paris-marathon-2014" target="_blank" rel="noopener">https://www.ahotu.com/fr/news/paris-marathon-2014</a></li>
+<li><b>Paris 2004 fee and later fees</b>: see the Paris tab sources.</li>
+</ul>
+</section>
+
+<!-- ============ LONDON ============ -->
+<section id="panel-london" class="panel">
+
+<div class="kpis">
+  <div class="tile"><div class="label">UK ballot fee 2026</div><div class="value">&pound;79.99</div>
+    <div class="delta">&pound;32 in 2013, +150% vs ~+45% UK inflation</div></div>
+  <div class="tile"><div class="label">International fee 2027</div><div class="value">&pound;275</div>
+    <div class="delta">&pound;80 in 2019, x3.4 in 8 years</div></div>
+  <div class="tile"><div class="label">Runners 2026</div><div class="value">59,830</div>
+    <div class="delta up">finishers, world record; 7,055 starters in 1981</div></div>
+  <div class="tile"><div class="label">Ballot applicants 2027</div><div class="value">1.34 M</div>
+    <div class="delta up">x7.7 since 2015; 100,000 places over two days in 2027</div></div>
+</div>
+
+<h2>London: entry fee vs inflation (&pound;)</h2>
+<div class="card">
+  <canvas id="l-fees"></canvas>
+  <p class="note">Blue = UK ballot fee (standard, not the club or &quot;double your chances&quot; rate). Orange = international ballot fee (includes a &pound;26 carbon levy since 2023). Bold black = average fee paid, assuming 30% international runners. Grey dashed = the 2013 UK fee raised only with UK CPI inflation. Only years with a sourced fee are shown. The 2013 fee (&pound;32) comes from a runners&#39; forum and is less reliable. No fee found before 2013, nor for 2014 to 2017 and 2020 to 2021, and the 2022 international fee is missing.</p>
+</div>
+
+<h2>London: number of runners per year since 1981</h2>
+<div class="card">
+  <canvas id="l-part"></canvas>
+  <p class="note">Starters from the official edition table; 2026 is finishers (59,830, Guinness world record, lighter bar). 2020 left out: only 77 elite runners started, the mass race was virtual. 2021 was held in October.</p>
+</div>
+
+<h2>London: ballot applicants per year (demand)</h2>
+<div class="card">
+  <canvas id="l-apps"></canvas>
+  <p class="note">All applications for a place. 2023 is approximate (&gt;410,000 reported). 2027 is for the first two-day edition (100,000 places). Demand rose x3.2 between 2019 and 2027 while the UK fee doubled.</p>
+</div>
+
+<h2>Did higher fees cool demand? Applicants vs UK entry fee</h2>
+<div class="card">
+  <canvas id="l-elast"></canvas>
+  <p class="note">Each dot is one edition with a sourced fee, joined in date order. Every fee increase was followed by more applicants, not fewer. Entering the ballot is free and the fee is only charged if drawn, so the fee barely reaches the decision to apply: this is not a demand curve. It does show London is priced far below what the market would bear.</p>
+</div>
+
+<h2>London: money collected from entry fees per year (estimate, M&euro;)</h2>
+<div class="card">
+  <canvas id="l-rev"></canvas>
+  <p class="note">Runners &times; average fee (0.7 &times; UK + 0.3 &times; international) at 1 GBP = 1.16 EUR. Only years with both fees sourced. Coloured % = change vs previous year shown. Charity, club and Good for Age places are all counted at the standard fee. The Majors tab shows 9.6 M&euro; for 2026 because it uses the 2027 international fee (&pound;275) for every race.</p>
+</div>
+
+<h2>London: data by year</h2>
+<table>
+<tr><th class="l">Year</th><th>UK fee &pound;</th><th>Intl fee &pound;</th><th>Average &pound; (30% intl)</th><th>2013 fee + inflation &pound;</th><th>Runners</th><th>Applicants</th><th>Entry money M&euro;</th></tr>
+<tr><td>2013</td><td>32</td><td>&ndash;</td><td>&ndash;</td><td>32.0</td><td>34,631</td><td>167,449</td><td>&ndash;</td></tr><tr><td>2018</td><td>39</td><td>80</td><td>51.3</td><td>34.4</td><td>40,926</td><td>386,050</td><td>2.44</td></tr><tr><td>2019</td><td>39</td><td>80</td><td>51.3</td><td>35.1</td><td>42,906</td><td>414,168</td><td>2.55</td></tr><tr><td>2022</td><td>49</td><td>&ndash;</td><td>&ndash;</td><td>39.6</td><td>42,000</td><td>350,000</td><td>&ndash;</td></tr><tr><td>2023</td><td>49.99</td><td>125</td><td>72.5</td><td>42.5</td><td>49,272</td><td>410,000</td><td>4.14</td></tr><tr><td>2024</td><td>69.99</td><td>146</td><td>92.8</td><td>43.5</td><td>54,218</td><td>578,304</td><td>5.84</td></tr><tr><td>2025</td><td>69.99</td><td>225</td><td>116.5</td><td>45.0</td><td>57,449</td><td>840,318</td><td>7.76</td></tr><tr><td>2026</td><td>79.99</td><td>225</td><td>123.5</td><td>46.4</td><td>59,830</td><td>1,133,813</td><td>8.57</td></tr><tr><td>2027</td><td>79.99</td><td>275</td><td>138.5</td><td>47.4</td><td>&ndash;</td><td>1,338,544</td><td>&ndash;</td></tr>
+</table>
+
+<h2>Reading it</h2>
+<div class="findings">
+<p><b>The UK fee rose much faster than inflation, but stays cheap.</b> &pound;32 in 2013 to &pound;79.99 in 2026 (+150%), against about +45% UK inflation. Most of the jump came after COVID: &pound;39 in 2019, &pound;49.99 in 2023, &pound;69.99 in 2024, &pound;79.99 in 2026. Even so it is about 93 EUR, one of the lowest local fees of the Majors (only Cape Town is cheaper).</p>
+<p><b>The real increase is on foreigners.</b> International entry went from &pound;80 (2019) to &pound;275 (2027): x3.4 in eight years. Foreigners now pay 3.4 times the UK fee, against about 2 times before COVID.</p>
+<p><b>Demand ignores price.</b> Applicants went from 173,000 (2015) to 1.34 million (2027) while every fee rose. Places, not price, limit the race: London answers demand by adding places (100,000 over two days in 2027), not by charging what the market would pay.</p>
+<p><b>Entry money roughly tripled since 2019</b> (about 2.6 to 8.6 M&euro;), driven by the international fee and more runners. It is a small part of the event&#39;s economics: runners raised about &pound;63 M for charity in 2023 alone.</p>
+</div>
+<h2>Sources</h2>
+<ul class="sources">
+<li><b>Runners, applicants</b>: edition table 1981 to 2026. <a href="https://en.wikipedia.org/wiki/London_Marathon" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/London_Marathon</a></li>
+<li><b>2026 finishers</b>: 59,830 (London 2026). <a href="https://marathonhandbook.com/nyc-marathon-61146-finishers-record/" target="_blank" rel="noopener">https://marathonhandbook.com/nyc-marathon-61146-finishers-record/</a></li>
+<li><b>2027 applicants</b>: 1,338,544. <a href="https://www.marathonballot.com/races/london" target="_blank" rel="noopener">https://www.marathonballot.com/races/london</a></li>
+<li><b>2013 fee</b>: £32 (forum, less reliable). <a href="https://forums.runnersworld.co.uk/discussion/192037/london-marathon-2013/p2" target="_blank" rel="noopener">https://forums.runnersworld.co.uk/discussion/192037/london-marathon-2013/p2</a></li>
+<li><b>2018, 2019 fees</b>: £39 UK, £80 overseas. <a href="https://www.fastrunning.com/?p=15382" target="_blank" rel="noopener">https://www.fastrunning.com/?p=15382</a></li>
+<li><b>2019 fees</b>: £39 / £35 club / £80 overseas. <a href="https://www.getsweatgo.com/running/guides/the-london-marathon-ballot-guide-alternative-races-240" target="_blank" rel="noopener">https://www.getsweatgo.com/running/guides/the-london-marathon-ballot-guide-alternative-races-240</a></li>
+<li><b>2022 fee</b>: £49. <a href="https://tomsguide.com/news/how-to-enter-the-ballot-for-the-london-marathon-2022" target="_blank" rel="noopener">https://tomsguide.com/news/how-to-enter-the-ballot-for-the-london-marathon-2022</a></li>
+<li><b>2023 fees</b>: £49.99 UK, £99 + £26 international. <a href="https://www.edinburghnews.scotsman.com/sport/london-marathon-2023-how-to-enter-the-ballot-to-run-in-next-years-race-and-how-much-it-costs-3854612" target="_blank" rel="noopener">https://www.edinburghnews.scotsman.com/sport/london-marathon-2023-how-to-enter-the-ballot-to-run-in-next-years-race-and-how-much-it-costs-3854612</a></li>
+<li><b>2024 fees</b>: £69.99 UK, £120 + £26 international. <a href="https://www.nationalworld.com/sport/other-sport/london-marathon-2024-how-to-enter-ballot-for-next-year-dates-prices-4112651" target="_blank" rel="noopener">https://www.nationalworld.com/sport/other-sport/london-marathon-2024-how-to-enter-ballot-for-next-year-dates-prices-4112651</a></li>
+<li><b>2025 fees</b>: £225 international. <a href="https://tcslondonmarathon.com/enter/how-to-enter/international-entry" target="_blank" rel="noopener">https://tcslondonmarathon.com/enter/how-to-enter/international-entry</a></li>
+<li><b>2026 fee</b>: £79.99, up from £69.99. <a href="https://www.timeout.com/london/news/how-to-enter-the-london-marathon-2026-ballot-deadline-cost-and-everything-you-need-to-know-042425" target="_blank" rel="noopener">https://www.timeout.com/london/news/how-to-enter-the-london-marathon-2026-ballot-deadline-cost-and-everything-you-need-to-know-042425</a></li>
+<li><b>2027 fees</b>: £79.99 UK, £275 international. <a href="https://www.londonmarathonevents.co.uk/london-marathon/enter-ballot" target="_blank" rel="noopener">https://www.londonmarathonevents.co.uk/london-marathon/enter-ballot</a></li>
+<li><b>Charity 2023</b>: £63 M raised. <a href="https://www.pressreader.com/uk/edinburgh-evening-news/20240420/283072714333256" target="_blank" rel="noopener">https://www.pressreader.com/uk/edinburgh-evening-news/20240420/283072714333256</a></li>
+<li><b>UK CPI</b>: approximate annual CPI index. <a href="https://www.ons.gov.uk/economy/inflationandpriceindices" target="_blank" rel="noopener">https://www.ons.gov.uk/economy/inflationandpriceindices</a></li>
+</ul>
+<p class="note">Sources checked on 8 Dec 2026. Exchange rates are fixed approximations; the full dataset is linked in the Method and sources tab.</p>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section id="panel-method" class="panel">
+
+<h2>How the numbers are built</h2>
+<div class="findings">
+<p><b>Entry fee per race.</b> The latest published fee for one individual marathon entry: 2027 where already announced, otherwise 2026. Charity places, tour packages, VIP and bundle offers are ignored.</p>
+<p><b>Tiered prices.</b> When a race raises its price in steps (by date or by number of bibs sold), the fee used is the middle of the first and the last tier: (first + last) / 2. Organisers do not publish how many bibs sell at each tier, so this midpoint is not weighted; with last/first ratios of 1.3 to 1.7, the error is at most about 15%. Waiting list and race-week prices are not counted as tiers.</p>
+<p><b>Local vs foreign price.</b> Where a race charges two prices (London, Tokyo, Sydney, Cape Town, New York, Chicago, Honolulu, Athens, Seville), the average fee assumes 30% of runners pay the foreign price: average = 0.7 &times; local + 0.3 &times; foreign. For Seville, &quot;local&quot; is the Seville-province fee, so the average is understated. Known real foreign shares differ: Chicago about 35% (2024), Cape Town about 46%, Rome about 70%, Lisbon up to 80% (the last two charge one price, so no effect).</p>
+<p><b>Money from entry fees.</b> Runners &times; average fee. Entry fees only: excludes sponsorship, city fees, charity fundraising, merchandise, expo and travel packages. Order of magnitude, not organiser revenue.</p>
+<p><b>Runner counts.</b> The latest edition found, but the type of count differs by race: finishers, starters, registered runners, entries or places sold (each row says which). Places sold and entries run 15 to 25% above finishers because of no-shows and drop-outs; for money from entry fees, places sold is the better base because no-shows have paid.</p>
+<p><b>Inclusion rule.</b> The eight Majors, every Western capital with a marathon, and the other Western city marathons with about 10,000 runners or more. Brussels left out (discontinued after 2025).</p>
+<p><b>Currencies (big marathons and Majors tabs).</b> Fixed approximate rates: 1 GBP = 1.16 EUR, 1 USD = 0.92, 1 CAD = 0.68, 1 AUD = 0.60, 100 ZAR = 5.15, 100 DKK = 13.4, 100 NOK = 8.5, 100 PLN = 23.4, 1 EUR = 170 JPY. London tab revenue also uses 1 GBP = 1.16 EUR.</p>
+<p><b>Currencies (London vs Paris tab).</b> Each year&#39;s average GBP/EUR rate (2007 to 2026, 2027 = 2026 rate).</p>
+<p><b>Inflation.</b> Paris: approximate French HICP path from 2015 (cumulative 2016 1.003, 2017 1.015, 2018 1.036, 2019 1.049, 2022 1.13, 2023 1.19, 2024 1.22, 2025 1.235, 2026 1.253, 2027 1.27). London: approximate UK CPI index (2015 = 100) built from yearly inflation rates. Both are approximations to be replaced by official INSEE and ONS series.</p>
+<p><b>Paris history.</b> Fees by year from press sources (see below); 2020 (cancelled) and 2021 (October, no matching price) left out; 2019, 2022 and 2027 are single prices. Paris runners: finishers to 2016, then starters or participants; 2022 = about 45,000 bibs sold.</p>
+<p><b>London history.</b> Runners = starters from the official edition table (2026 = finishers). Fees: standard UK ballot fee (not club or &quot;double your chances&quot; rates) and international ballot fee including the &pound;26 carbon levy from 2023. Charity, club and Good for Age places counted at the standard UK fee.</p>
+</div>
+
+<h2>Still to check</h2>
+<div class="findings">
+<p>Paris fees 2020 (90 to 135 &euro;) and 2022 (125 &euro;): page addresses not kept. Paris finisher counts by year: sources disagree (2022: 35,757 vs 33,599 to 34,365; 2013: 38,690 vs 32,690). Los Angeles fee (about 220 USD) is an estimate. London fees 2014 to 2017 and 2020 to 2021 missing; 2013 fee from a forum. London 2023 finishers (43,965) look low against 49,272 starters. Inflation paths and fixed exchange rates are approximations. The 30% foreign share is a hypothesis, not data.</p>
+</div>
+
+<h2>Data files</h2>
+<div class="findings">
+<p>The full dataset can be downloaded here: <a href="data/marathon-prices/big_marathons_2026-12-08.csv">big_marathons_2026-12-08.csv</a>, <a href="data/marathon-prices/paris_marathon_history_2026-12-08.csv">paris_marathon_history_2026-12-08.csv</a>, <a href="data/marathon-prices/marathons_data_2026-12-08.json">marathons_data_2026-12-08.json</a> (with assumptions and exchange rates) and <a href="data/marathon-prices/sources_2026-12-08.md">sources_2026-12-08.md</a>.</p>
+</div>
+
+<h2>All sources</h2>
+<p class="note">Checked on 8 Dec 2026.</p>
+<h3>All big marathons</h3><ul class="sources"><li><b>New York</b>: 61,146 finishers 2026. <a href="https://marathonhandbook.com/nyc-marathon-61146-finishers-record/" target="_blank" rel="noopener">https://marathonhandbook.com/nyc-marathon-61146-finishers-record/</a></li><li><b>New York</b>: fees $255 / $315 / $358. <a href="https://www.legit.ng/sports/athletics/1734064-everything-running-boroughs-york-city-marathon-2026-know/" target="_blank" rel="noopener">https://www.legit.ng/sports/athletics/1734064-everything-running-boroughs-york-city-marathon-2026-know/</a></li><li><b>London</b>: starters and applicants by year. <a href="https://en.wikipedia.org/wiki/London_Marathon" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/London_Marathon</a></li><li><b>London</b>: £79.99 UK, £275 international (2027). <a href="https://www.londonmarathonevents.co.uk/london-marathon/enter-ballot" target="_blank" rel="noopener">https://www.londonmarathonevents.co.uk/london-marathon/enter-ballot</a></li><li><b>Paris</b>: 169 € single fee 2027. <a href="https://www.redbull.com/fr-fr/marathon-paris-2027" target="_blank" rel="noopener">https://www.redbull.com/fr-fr/marathon-paris-2027</a></li><li><b>Paris</b>: 2026 tiers. <a href="https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/" target="_blank" rel="noopener">https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/</a></li><li><b>Berlin</b>: 205 € (2026). <a href="https://www.berlin.de/events/10337131-2229501-berlinmarathon.html" target="_blank" rel="noopener">https://www.berlin.de/events/10337131-2229501-berlinmarathon.html</a></li><li><b>Berlin</b>: 215 € (2027). <a href="https://marathonhandbook.com/berlin-marathon-2027-lottery/" target="_blank" rel="noopener">https://marathonhandbook.com/berlin-marathon-2027-lottery/</a></li><li><b>Chicago</b>: 54,581 finishers 2026. <a href="https://marathonhandbook.com/chicago-marathon/" target="_blank" rel="noopener">https://marathonhandbook.com/chicago-marathon/</a></li><li><b>Chicago</b>: $250 / $260. <a href="https://marathonhandbook.com/chicago-marathon-2027-lottery-open/" target="_blank" rel="noopener">https://marathonhandbook.com/chicago-marathon-2027-lottery-open/</a></li><li><b>Boston</b>: $260 fee. <a href="https://www.marathonballot.com/news/how-many-runners-boston-marathon" target="_blank" rel="noopener">https://www.marathonballot.com/news/how-many-runners-boston-marathon</a></li><li><b>Tokyo</b>: 19,800 JPY / 230 USD. <a href="https://www.marathon.tokyo/en/about/outline/" target="_blank" rel="noopener">https://www.marathon.tokyo/en/about/outline/</a></li><li><b>Tokyo</b>: 38,773 runners 2026. <a href="https://www.marathon.tokyo/en/" target="_blank" rel="noopener">https://www.marathon.tokyo/en/</a></li><li><b>Sydney</b>: AUD 280 / 330. <a href="https://www.tcssydneymarathon.com/frequently-asked-questions" target="_blank" rel="noopener">https://www.tcssydneymarathon.com/frequently-asked-questions</a></li><li><b>Sydney</b>: 36,296 finishers. <a href="https://www.destinationnsw.com.au/newsroom/record-crowds-put-sydney-in-marathon-mode" target="_blank" rel="noopener">https://www.destinationnsw.com.au/newsroom/record-crowds-put-sydney-in-marathon-mode</a></li><li><b>Cape Town</b>: 800 / 3,900 ZAR. <a href="https://www.marathons.com/en/save-the-date/how-to-register-for-the-cape-town-marathon_gddm" target="_blank" rel="noopener">https://www.marathons.com/en/save-the-date/how-to-register-for-the-cape-town-marathon_gddm</a></li><li><b>Cape Town</b>: ~18,500 marathon finishers 2026. <a href="https://runningcalendar.co.za/events/cape-town-marathon" target="_blank" rel="noopener">https://runningcalendar.co.za/events/cape-town-marathon</a></li><li><b>Manchester</b>: £95.84. <a href="https://secretmanchester.com/manchester-marathon-2026-entry-open/" target="_blank" rel="noopener">https://secretmanchester.com/manchester-marathon-2026-entry-open/</a></li><li><b>Manchester</b>: 39,950 places taken. <a href="https://www.manchestermarathon.co.uk/?p=7556" target="_blank" rel="noopener">https://www.manchestermarathon.co.uk/?p=7556</a></li><li><b>Valencia</b>: 80 / 120 / 180 € tiers. <a href="https://www.finishers.com/es/evento/marathon-de-valence" target="_blank" rel="noopener">https://www.finishers.com/es/evento/marathon-de-valence</a></li><li><b>Valencia</b>: 36,000 entries. <a href="https://www.visitvalencia.com/agenda-valencia/maraton-de-valencia-trinidad-alfonso-zurich" target="_blank" rel="noopener">https://www.visitvalencia.com/agenda-valencia/maraton-de-valencia-trinidad-alfonso-zurich</a></li><li><b>Rome</b>: fee tiers 2026. <a href="https://www.runromethemarathon.com/wp-content/uploads/2026/02/RRTM26-regolamento-inglese-26-02-2026-1.pdf" target="_blank" rel="noopener">https://www.runromethemarathon.com/wp-content/uploads/2026/02/RRTM26-regolamento-inglese-26-02-2026-1.pdf</a></li><li><b>Rome</b>: 36,000 marathon runners. <a href="https://www.runromethemarathon.com/wp-content/uploads/2026/03/MARATONA-2026_ENG-INTERATTIVO.pdf" target="_blank" rel="noopener">https://www.runromethemarathon.com/wp-content/uploads/2026/03/MARATONA-2026_ENG-INTERATTIVO.pdf</a></li><li><b>Barcelona</b>: 32,000 registered. <a href="https://www.barcelona.cat/infobarcelona/en/all-bibs-for-the-zurich-marato-barcelona-have-now-sold-out-with-32000-registered-participants-for-the-2026-edition_1588947.html" target="_blank" rel="noopener">https://www.barcelona.cat/infobarcelona/en/all-bibs-for-the-zurich-marato-barcelona-have-now-sold-out-with-32000-registered-participants-for-the-2026-edition_1588947.html</a></li><li><b>Barcelona</b>: 70 / 80 / 90 / 100 € tiers. <a href="https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-barcelona_2883" target="_blank" rel="noopener">https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-barcelona_2883</a></li><li><b>Amsterdam</b>: €145, 32,000 places. <a href="https://runrepublic.com/latest/marathons/2026-amsterdam-marathon-opens-for-entries-today" target="_blank" rel="noopener">https://runrepublic.com/latest/marathons/2026-amsterdam-marathon-opens-for-entries-today</a></li><li><b>Copenhagen</b>: DKK 995 + 20. <a href="https://copenhagenmarathon.dk/en/entries-for-copenhagen-marathon-2027-will-be-allocated-through-a-lottery/" target="_blank" rel="noopener">https://copenhagenmarathon.dk/en/entries-for-copenhagen-marathon-2027-will-be-allocated-through-a-lottery/</a></li><li><b>Copenhagen</b>: 30,000 runners. <a href="https://realbuzz.com/events/copenhagen-marathon-2027" target="_blank" rel="noopener">https://realbuzz.com/events/copenhagen-marathon-2027</a></li><li><b>Washington DC</b>: $240 standard. <a href="https://marinemarathon.com/event/marine-corps-marathon/" target="_blank" rel="noopener">https://marinemarathon.com/event/marine-corps-marathon/</a></li><li><b>Washington DC</b>: 30,191 finishers 2025. <a href="https://rrm.com/2025/news/usmc-marine-corps-marathon-weekend-celebrates-50th-anniversary-and-250th-birthday-of-the-united-states-marine-corps/" target="_blank" rel="noopener">https://rrm.com/2025/news/usmc-marine-corps-marathon-weekend-celebrates-50th-anniversary-and-250th-birthday-of-the-united-states-marine-corps/</a></li><li><b>Honolulu</b>: 2026 fee table. <a href="https://www.honolulumarathon.org/key-information/how-to-enter" target="_blank" rel="noopener">https://www.honolulumarathon.org/key-information/how-to-enter</a></li><li><b>Honolulu</b>: 28,746 marathon entrants. <a href="https://spectrumlocalnews.com/hi/hawaii/sports/2025/12/14/hawaii-honolulu-marathon-tsegay-weldlibanos-calli-hauger-thackery-2025" target="_blank" rel="noopener">https://spectrumlocalnews.com/hi/hawaii/sports/2025/12/14/hawaii-honolulu-marathon-tsegay-weldlibanos-calli-hauger-thackery-2025</a></li><li><b>Los Angeles</b>: ~27,000 runners. <a href="https://lacity.gov/news/thousands-participate-2026-la-marathon" target="_blank" rel="noopener">https://lacity.gov/news/thousands-participate-2026-la-marathon</a></li><li><b>Los Angeles fee</b>: about 220 USD with fees is an estimate: no official fee page found</li><li><b>Athens</b>: €75 EU / €165, 25,000 places. <a href="https://grandpl.com/en/greece/article/athens-marathon-registration-when-it-opens-and-why-bibs-sell-out-in-36-hours/" target="_blank" rel="noopener">https://grandpl.com/en/greece/article/athens-marathon-registration-when-it-opens-and-why-bibs-sell-out-in-36-hours/</a></li><li><b>Stockholm</b>: 24,722 accepted. <a href="https://hurbra.se/stockholm-marathon-idag-trafik-ny-bana-2026/" target="_blank" rel="noopener">https://hurbra.se/stockholm-marathon-idag-trafik-ny-bana-2026/</a></li><li><b>Stockholm</b>: SEK tiers. <a href="https://www.marathons.com/en/save-the-date/how-to-register-for-the-stockholm-marathon_q09p" target="_blank" rel="noopener">https://www.marathons.com/en/save-the-date/how-to-register-for-the-stockholm-marathon_q09p</a></li><li><b>Dublin</b>: €130, 22,500 cap. <a href="https://irishtimes.com/sport/athletics/2026/09/29/dublin-marathon-entry-fee-rises-to-130-as-organisers-also-make-change-to-ballot-system/" target="_blank" rel="noopener">https://irishtimes.com/sport/athletics/2026/09/29/dublin-marathon-entry-fee-rises-to-130-as-organisers-also-make-change-to-ballot-system/</a></li><li><b>Hamburg</b>: 99 to 159 €. <a href="https://www.festivalsindeutschland.de/fr/festival/haspa-marathon-hamburg" target="_blank" rel="noopener">https://www.festivalsindeutschland.de/fr/festival/haspa-marathon-hamburg</a></li><li><b>Hamburg</b>: 15,523 finishers 2026. <a href="https://www.hdsports.org/marathon/marathon-rekordwelle-2026-so-viele-finisher-gab-es-in-deutschland-noch-nie" target="_blank" rel="noopener">https://www.hdsports.org/marathon/marathon-rekordwelle-2026-so-viele-finisher-gab-es-in-deutschland-noch-nie</a></li><li><b>Frankfurt</b>: 111 to 176 € tiers. <a href="https://www.frankfurt-marathon.com/en/yourrun/marathon/startfee/" target="_blank" rel="noopener">https://www.frankfurt-marathon.com/en/yourrun/marathon/startfee/</a></li><li><b>Frankfurt</b>: 19,676 registered. <a href="https://www.kurier.de/inhalt.klassiker-am-main-teilnehmerrekord-beim-frankfurt-marathon.f281c579-50ff-4801-82ed-2c54db46a278.html" target="_blank" rel="noopener">https://www.kurier.de/inhalt.klassiker-am-main-teilnehmerrekord-beim-frankfurt-marathon.f281c579-50ff-4801-82ed-2c54db46a278.html</a></li><li><b>Rotterdam</b>: €155, 18,000 runners. <a href="https://nos.nl/l/2609845" target="_blank" rel="noopener">https://nos.nl/l/2609845</a></li><li><b>Seville</b>: ~17,000 participants. <a href="https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-sevilla_e99d" target="_blank" rel="noopener">https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-sevilla_e99d</a></li><li><b>Seville</b>: 2027 fees, 20,000 cap. <a href="https://www.zurichmaratonsevilla.es/en/zms-regulations" target="_blank" rel="noopener">https://www.zurichmaratonsevilla.es/en/zms-regulations</a></li><li><b>Madrid</b>: 95 / 100 €. <a href="https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-madrid_pxxy" target="_blank" rel="noopener">https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-madrid_pxxy</a></li><li><b>Madrid</b>: ~15,000 marathon runners. <a href="https://www.correrjuntos.com/carreras/maraton-madrid" target="_blank" rel="noopener">https://www.correrjuntos.com/carreras/maraton-madrid</a></li><li><b>Vienna</b>: 15,000 marathon places. <a href="https://wien.orf.at/stories/3375544/" target="_blank" rel="noopener">https://wien.orf.at/stories/3375544/</a></li><li><b>Vienna</b>: €155. <a href="https://www.finishers.com/en/event/vienna-marathon" target="_blank" rel="noopener">https://www.finishers.com/en/event/vienna-marathon</a></li><li><b>Lisbon</b>: 70 to 134 €. <a href="https://www.nit.pt/fit/ginasios-e-outdoor/afinal-porque-e-que-as-inscricoes-para-a-maratona-de-lisboa-estao-cada-vez-mais-caras" target="_blank" rel="noopener">https://www.nit.pt/fit/ginasios-e-outdoor/afinal-porque-e-que-as-inscricoes-para-a-maratona-de-lisboa-estao-cada-vez-mais-caras</a></li><li><b>Lisbon</b>: 15,000 participants. <a href="https://maratonaclubedeportugal.com/en/?p=9749" target="_blank" rel="noopener">https://maratonaclubedeportugal.com/en/?p=9749</a></li><li><b>Brighton</b>: 14,000+ runners. <a href="https://www.londonmarathonevents.co.uk/brighton-marathon-weekend/article/2026-brighton-marathon-record-breaker" target="_blank" rel="noopener">https://www.londonmarathonevents.co.uk/brighton-marathon-weekend/article/2026-brighton-marathon-record-breaker</a></li><li><b>Brighton</b>: £74.99 early bird, £79.99 standard. <a href="https://marathonhandbook.com/brighton-marathon-london-alternative/" target="_blank" rel="noopener">https://marathonhandbook.com/brighton-marathon-london-alternative/</a></li><li><b>Warsaw</b>: 75 / 90 / 105 / 120 €. <a href="https://maratonwarszawski.com/en/info-marathon/" target="_blank" rel="noopener">https://maratonwarszawski.com/en/info-marathon/</a></li><li><b>Warsaw</b>: 14,000 limit. <a href="https://www.tvp.info/95259806/48-maraton-warszawski-27-wrzesnia-2026-limit-14-tysiecy-uczestnikow-niemal-wyczerpany" target="_blank" rel="noopener">https://www.tvp.info/95259806/48-maraton-warszawski-27-wrzesnia-2026-limit-14-tysiecy-uczestnikow-niemal-wyczerpany</a></li><li><b>Prague</b>: 70 / 95 / 120 €. <a href="https://www.runczech.com/?p=17191" target="_blank" rel="noopener">https://www.runczech.com/?p=17191</a></li><li><b>Toronto</b>: 190 CAD + processing fee. <a href="https://raceroster.com/111134?aff=6MHHS" target="_blank" rel="noopener">https://raceroster.com/111134?aff=6MHHS</a></li><li><b>Toronto</b>: 190 CAD standard; 9,500 marathon places. <a href="https://www.marathons.com/en/save-the-date/how-to-register-for-the-toronto-marathon_4ee8" target="_blank" rel="noopener">https://www.marathons.com/en/save-the-date/how-to-register-for-the-toronto-marathon_4ee8</a></li><li><b>Budapest</b>: 105 to 130 €. <a href="https://worldsmarathons.com/marathon/budapest-marathon" target="_blank" rel="noopener">https://worldsmarathons.com/marathon/budapest-marathon</a></li><li><b>Ottawa</b>: 3,862 finishers. <a href="https://www.marathonguide.com/weekend-marathon-results-may-23-24-2026/" target="_blank" rel="noopener">https://www.marathonguide.com/weekend-marathon-results-may-23-24-2026/</a></li><li><b>Ottawa</b>: $110 to $180 CAD. <a href="https://app.irun.ca/events/ottawa-marathon" target="_blank" rel="noopener">https://app.irun.ca/events/ottawa-marathon</a></li><li><b>Oslo</b>: 1,200 NOK. <a href="https://oslomaraton.no/en/deltagerinfo/" target="_blank" rel="noopener">https://oslomaraton.no/en/deltagerinfo/</a></li><li><b>Oslo</b>: ~4,180 runners. <a href="https://rundida.com/marathon/oslo/" target="_blank" rel="noopener">https://rundida.com/marathon/oslo/</a></li><li><b>Helsinki</b>: 75 to 115 €. <a href="https://worldsmarathons.com/marathon/helsinki-city-marathon" target="_blank" rel="noopener">https://worldsmarathons.com/marathon/helsinki-city-marathon</a></li></ul><h3>The 8 Majors + Paris</h3><ul class="sources"><li><b>All Majors</b>: Sydney 7th Major (2025), Cape Town 8th (2026). <a href="https://marathonhandbook.com/sydney-marathon/" target="_blank" rel="noopener">https://marathonhandbook.com/sydney-marathon/</a></li><li><b>Fees and runners</b>: same sources as the All big marathons tab, listed there race by race</li></ul><h3>Paris since 2015</h3><ul class="sources"><li><b>2004, 2015</b>: 40 to 60 € (2004), 65 to 110 € (2015). <a href="https://fr.wikipedia.org/wiki/Marathon_de_Paris" target="_blank" rel="noopener">https://fr.wikipedia.org/wiki/Marathon_de_Paris</a></li><li><b>2004 runners</b>: 34,500 starters. <a href="https://worldathletics.org/news/preview/34500-line-up-for-paris-marathon-preview" target="_blank" rel="noopener">https://worldathletics.org/news/preview/34500-line-up-for-paris-marathon-preview</a></li><li><b>2015 to 2018</b>: tier ranges. <a href="https://athleexplique.fr/prix-des-dossards-des-grands-marathons-paris-new-york-londres-berlin-justifie/" target="_blank" rel="noopener">https://athleexplique.fr/prix-des-dossards-des-grands-marathons-paris-new-york-londres-berlin-justifie/</a></li><li><b>2016</b>: about 80 €. <a href="https://www.ecoreseau.fr/chronique-editorial/sport-business/comment-le-marathon-est-devenu-un-veritable-business-2026-04-19-122017" target="_blank" rel="noopener">https://www.ecoreseau.fr/chronique-editorial/sport-business/comment-le-marathon-est-devenu-un-veritable-business-2026-04-19-122017</a></li><li><b>2017, 2023 to 2025</b>: 80 to 115 (2017), 110 to 130 (2023), 110 to 150 (2024), up to 170 (2025). <a href="https://allmarathon.fr/actualite-marathon-172-tarifs-du-marathon-de-paris-les-coureurs-en-colere.html" target="_blank" rel="noopener">https://allmarathon.fr/actualite-marathon-172-tarifs-du-marathon-de-paris-les-coureurs-en-colere.html</a></li><li><b>2026</b>: 135 / 155 € and 2025 first tier 130 €. <a href="https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/" target="_blank" rel="noopener">https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/</a></li><li><b>2026</b>: 135 to 179 €. <a href="https://reference-trail.fr/prix-moyen-marathon/" target="_blank" rel="noopener">https://reference-trail.fr/prix-moyen-marathon/</a></li><li><b>2019</b>: fee passes 100 €. <a href="https://exterieursport.fr/marathon-de-paris-2025-170-euros-dossard-course-a-pied-reste-t-vraiment-populaire/" target="_blank" rel="noopener">https://exterieursport.fr/marathon-de-paris-2025-170-euros-dossard-course-a-pied-reste-t-vraiment-populaire/</a></li><li><b>2020, 2022</b>: 90 to 135 € (2020) and 125 € (2022) come from earlier research whose page addresses were not kept: to re-verify</li><li><b>2027</b>: 169 € single fee, lottery. <a href="https://www.redbull.com/fr-fr/marathon-paris-2027" target="_blank" rel="noopener">https://www.redbull.com/fr-fr/marathon-paris-2027</a></li><li><b>Runners</b>: participants by year. <a href="https://en.wikipedia.org/wiki/Paris_Marathon" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/Paris_Marathon</a></li><li><b>2022 runners</b>: about 45,000 bibs sold, 35,757 finishers. <a href="https://www2.u-trail.com/marathon-de-paris-decouvrez-le-nombre-dabandons-cette-annee" target="_blank" rel="noopener">https://www2.u-trail.com/marathon-de-paris-decouvrez-le-nombre-dabandons-cette-annee</a></li><li><b>2026 runners</b>: 58,853 participants. <a href="https://paris.fr/dossiers/marathon-de-paris-tout-ce-qu-il-faut-savoir-289" target="_blank" rel="noopener">https://paris.fr/dossiers/marathon-de-paris-tout-ce-qu-il-faut-savoir-289</a></li><li><b>Tiers sold</b>: no tier volumes published. <a href="https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/" target="_blank" rel="noopener">https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/</a></li></ul><h3>London since 1981</h3><ul class="sources"><li><b>Runners, applicants</b>: edition table 1981 to 2026. <a href="https://en.wikipedia.org/wiki/London_Marathon" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/London_Marathon</a></li><li><b>2026 finishers</b>: 59,830 (London 2026). <a href="https://marathonhandbook.com/nyc-marathon-61146-finishers-record/" target="_blank" rel="noopener">https://marathonhandbook.com/nyc-marathon-61146-finishers-record/</a></li><li><b>2027 applicants</b>: 1,338,544. <a href="https://www.marathonballot.com/races/london" target="_blank" rel="noopener">https://www.marathonballot.com/races/london</a></li><li><b>2013 fee</b>: £32 (forum, less reliable). <a href="https://forums.runnersworld.co.uk/discussion/192037/london-marathon-2013/p2" target="_blank" rel="noopener">https://forums.runnersworld.co.uk/discussion/192037/london-marathon-2013/p2</a></li><li><b>2018, 2019 fees</b>: £39 UK, £80 overseas. <a href="https://www.fastrunning.com/?p=15382" target="_blank" rel="noopener">https://www.fastrunning.com/?p=15382</a></li><li><b>2019 fees</b>: £39 / £35 club / £80 overseas. <a href="https://www.getsweatgo.com/running/guides/the-london-marathon-ballot-guide-alternative-races-240" target="_blank" rel="noopener">https://www.getsweatgo.com/running/guides/the-london-marathon-ballot-guide-alternative-races-240</a></li><li><b>2022 fee</b>: £49. <a href="https://tomsguide.com/news/how-to-enter-the-ballot-for-the-london-marathon-2022" target="_blank" rel="noopener">https://tomsguide.com/news/how-to-enter-the-ballot-for-the-london-marathon-2022</a></li><li><b>2023 fees</b>: £49.99 UK, £99 + £26 international. <a href="https://www.edinburghnews.scotsman.com/sport/london-marathon-2023-how-to-enter-the-ballot-to-run-in-next-years-race-and-how-much-it-costs-3854612" target="_blank" rel="noopener">https://www.edinburghnews.scotsman.com/sport/london-marathon-2023-how-to-enter-the-ballot-to-run-in-next-years-race-and-how-much-it-costs-3854612</a></li><li><b>2024 fees</b>: £69.99 UK, £120 + £26 international. <a href="https://www.nationalworld.com/sport/other-sport/london-marathon-2024-how-to-enter-ballot-for-next-year-dates-prices-4112651" target="_blank" rel="noopener">https://www.nationalworld.com/sport/other-sport/london-marathon-2024-how-to-enter-ballot-for-next-year-dates-prices-4112651</a></li><li><b>2025 fees</b>: £225 international. <a href="https://tcslondonmarathon.com/enter/how-to-enter/international-entry" target="_blank" rel="noopener">https://tcslondonmarathon.com/enter/how-to-enter/international-entry</a></li><li><b>2026 fee</b>: £79.99, up from £69.99. <a href="https://www.timeout.com/london/news/how-to-enter-the-london-marathon-2026-ballot-deadline-cost-and-everything-you-need-to-know-042425" target="_blank" rel="noopener">https://www.timeout.com/london/news/how-to-enter-the-london-marathon-2026-ballot-deadline-cost-and-everything-you-need-to-know-042425</a></li><li><b>2027 fees</b>: £79.99 UK, £275 international. <a href="https://www.londonmarathonevents.co.uk/london-marathon/enter-ballot" target="_blank" rel="noopener">https://www.londonmarathonevents.co.uk/london-marathon/enter-ballot</a></li><li><b>Charity 2023</b>: £63 M raised. <a href="https://www.pressreader.com/uk/edinburgh-evening-news/20240420/283072714333256" target="_blank" rel="noopener">https://www.pressreader.com/uk/edinburgh-evening-news/20240420/283072714333256</a></li><li><b>UK CPI</b>: approximate annual CPI index. <a href="https://www.ons.gov.uk/economy/inflationandpriceindices" target="_blank" rel="noopener">https://www.ons.gov.uk/economy/inflationandpriceindices</a></li></ul><h3>London vs Paris</h3><ul class="sources"><li><b>GBP/EUR annual averages 2007 to 2026</b>: used for London fees in euros. <a href="https://moneyswapp.com/average-rates/gbpeur/" target="_blank" rel="noopener">https://moneyswapp.com/average-rates/gbpeur/</a></li><li><b>Paris finishers 2005 to 2012</b>: ARRS. <a href="https://arrs.run/HP_ParMa.htm" target="_blank" rel="noopener">https://arrs.run/HP_ParMa.htm</a></li><li><b>Paris 2013 finishers</b>: 38,690 (ARRS shows 32,690: conflict). <a href="https://news.germanroadraces.de/?p=72154" target="_blank" rel="noopener">https://news.germanroadraces.de/?p=72154</a></li><li><b>Paris 2014 finishers</b>: 39,115. <a href="https://www.ahotu.com/fr/news/paris-marathon-2014" target="_blank" rel="noopener">https://www.ahotu.com/fr/news/paris-marathon-2014</a></li><li><b>Seville 2027 rules</b>: fees and 20,000 cap. <a href="https://www.zurichmaratonsevilla.es/en/zms-regulations" target="_blank" rel="noopener">https://www.zurichmaratonsevilla.es/en/zms-regulations</a></li></ul>
+</section>
+
+<!-- ============ MAJORS ============ -->
+<section id="panel-majors" class="panel">
+
+<div class="kpis">
+  <div class="tile"><div class="label">Most runners 2026</div><div class="value">61,146</div><div class="delta">New York finishers, first race over 60,000</div></div>
+  <div class="tile"><div class="label">Most money from entry fees (est.)</div><div class="value">18.5 M&euro;</div><div class="delta">New York; Chicago 12.7, Berlin 11.5</div></div>
+  <div class="tile"><div class="label">8 Majors + Paris combined</div><div class="value">~82 M&euro;</div><div class="delta">entry fees only, 413k runners, 30% foreign runners assumed</div></div>
+  <div class="tile"><div class="label">Biggest extra charge for foreigners</div><div class="value">4.9x</div><div class="delta">Cape Town (800 vs 3,900 ZAR); London 3.4x</div></div>
+</div>
+
+<h2>Entry fee in EUR: local runners vs foreign runners</h2>
+<div class="card">
+  <canvas id="m-fees"></canvas>
+  <p class="note">Latest published fee for an individual entry (2027 where announced, otherwise 2026). Where a marathon charges one price to everyone (Paris, Berlin, Boston), both bars are equal. FX: 1 GBP = 1.16 EUR, 1 USD = 0.92 EUR, 1 AUD = 0.60 EUR, 100 ZAR = 5.15 EUR, 1 EUR = 170 JPY (approximate). Hover for the local-currency fee.</p>
+</div>
+
+<h2>Number of runners in 2026</h2>
+<div class="card">
+  <canvas id="m-part"></canvas>
+  <p class="note">Finishers where published (London, Chicago, Boston, New York, Sydney, Cape Town), runners or entrants otherwise (Tokyo, Paris, Berlin). Cape Town: about 18,500 marathon finishers in 2026, the year it became the 8th Major. Boston is capped by qualifying standards at about 30,000 runners.</p>
+</div>
+
+<h2>Money collected from entry fees in 2026 (estimate, M&euro;)</h2>
+<div class="card">
+  <canvas id="m-rev"></canvas>
+  <p class="note">Participants &times; average fee paid. Assumption: 30% of runners pay the international fee in every marathon, so average fee = 0.7 &times; resident + 0.3 &times; international. This only changes the dual-priced races (Tokyo, London, Chicago, New York, Sydney, Cape Town); single-price races use their 2026 fee (Paris 157 tier mean, Berlin 205, Boston 260 USD). Excludes charity fundraising, tour-operator markups, sponsorship and city fees.</p>
+</div>
+
+<h2>Entry fee per km run (EUR)</h2>
+<div class="card">
+  <canvas id="m-eurkm"></canvas>
+  <p class="note">Entry fee divided by 42.195 km. The Lisbon-region trail benchmark in the companion report has a median of 0.81 EUR/km.</p>
+</div>
+
+<h2>The 8 Majors + Paris: fees, runners and entry-fee money</h2>
+<table id="m-table"></table>
+
+<h2>Reading it</h2>
+<div class="findings">
+<p><b>Paris is not a Major.</b> The Abbott World Marathon Majors are Tokyo, Boston, London, Sydney (since 2025), Berlin, Chicago, New York and Cape Town (since 2026). Paris is shown alongside them because it is the same size as London and Berlin.</p>
+<p><b>Two pricing models.</b> Paris, Berlin and Boston charge everyone the same. Cape Town, London and Tokyo charge foreigners far more (4.9x, 3.4x and 1.8x). Sydney, Chicago and New York add a smaller surcharge.</p>
+<p><b>Revenue tracks number of runners and price together.</b> New York leads at an estimated 18.5 M&euro; because it combines the most runners with the highest fees. Chicago (12.7) and Berlin (11.5) follow, then London (9.6), where the 30% paying 275 GBP lift the average fee to about 161 EUR. Among the original Majors, Tokyo (5.6) and Boston (6.9) generate the least: Tokyo because its domestic fee is low, Boston because it caps runners at about 30,000. Sydney (6.4) is close to Boston. Cape Town (1.7) is the smallest: most of its runners pay the 41 EUR local fee.</p>
+<p><b>Every Major is supply constrained.</b> All allocate by lottery, qualification or both, so no listed fee clears the market. The clearing price shows up in charity minimums (420 EUR for Paris, around 2,500 GBP for London, 2,500 USD for Chicago) and tour packages.</p>
+</div>
+<h2>Sources</h2>
+<ul class="sources">
+<li><b>All Majors</b>: Sydney 7th Major (2025), Cape Town 8th (2026). <a href="https://marathonhandbook.com/sydney-marathon/" target="_blank" rel="noopener">https://marathonhandbook.com/sydney-marathon/</a></li>
+<li><b>Fees and runners</b>: same sources as the All big marathons tab, listed there race by race</li>
+</ul>
+<p class="note">Sources checked on 8 Dec 2026. Exchange rates are fixed approximations; the full dataset is linked in the Method and sources tab.</p>
+</section>
+
+<!-- ============ CAPITALS ============ -->
+<section id="panel-caps" class="panel">
+
+<div class="kpis">
+  <div class="tile"><div class="label">Marathons covered</div><div class="value">36</div>
+    <div class="delta">Majors, Western capitals and every other race with ~10,000+ runners found</div></div>
+  <div class="tile"><div class="label">Median average entry fee</div><div class="value">&euro;133</div>
+    <div class="delta">range 54 to 302 EUR</div></div>
+  <div class="tile"><div class="label">Runners counted</div><div class="value">0.95 M</div>
+    <div class="delta">latest edition of each race</div></div>
+  <div class="tile"><div class="label">Money from entry fees (est.)</div><div class="value">155 M&euro;</div>
+    <div class="delta">top 4: New York, Chicago, Berlin, London</div></div>
+</div>
+
+<h2>Map: number of runners (circle size) and entry fee (circle colour)</h2>
+<div class="card">
+  <div id="c-map"></div>
+  <p class="note">Bigger circle = more runners in the marathon. Darker blue = more expensive entry. Click a circle for details. Grey = a figure is missing (Helsinki: runners). The map opens on Europe and North America; zoom out for Honolulu, Tokyo and Sydney. Brussels is not shown: the city stopped hosting its marathon after the November 2025 edition.</p>
+</div>
+
+<h2>Entry fee in EUR: local runners vs foreign runners</h2>
+<div class="card">
+  <div class="tall" style="height:760px"><canvas id="c-fees"></canvas></div>
+  <p class="note">Latest published fee (2027 where announced, else 2026). Tiered races shown at the mean of first and last tier. Revenue charts assume 30% international runners where two fees exist. Races charging foreigners more: London, Athens, Tokyo, Sydney, Cape Town, Honolulu, New York, Chicago. Seville charges Seville-province residents less (shown as the local fee). FX: 1 GBP = 1.16, 1 USD = 0.92, 1 CAD = 0.68, 1 AUD = 0.60, 100 ZAR = 5.15, 100 DKK = 13.4, 100 NOK = 8.5, 100 PLN = 23.4 EUR, 1 EUR = 170 JPY (approximate).</p>
+</div>
+
+<h2>Does a higher entry fee mean fewer runners? (bubble size = money collected from entry fees)</h2>
+<div class="card">
+  <canvas id="c-bubble"></canvas>
+  <p class="note">Each bubble is one marathon. Left to right: entry fee. Bottom to top: number of runners. Bigger bubble = more money collected (runners &times; fee). The bubbles are scattered with no pattern: expensive marathons are not smaller. Runners choose on the city and the race&rsquo;s status, not on price.</p>
+</div>
+
+<h2>Money collected from entry fees (estimate, M&euro;)</h2>
+<div class="card">
+  <div class="tall" style="height:560px"><canvas id="c-rev"></canvas></div>
+  <p class="note">Runners &times; average fee. Where a race charges foreigners more, the average fee assumes 30% foreign runners (0.7 &times; local + 0.3 &times; foreign). Entry fees only: excludes sponsorship, city fees, charity fundraising, packs and expo. Order of magnitude, not reported accounts.</p>
+</div>
+
+<h2>All big marathons: fees, runners and entry-fee money</h2>
+<table id="c-table"></table>
+
+<h2>Reading it</h2>
+<div class="findings">
+<p><b>Scope.</b> 36 marathons: the eight Majors (including Sydney and Cape Town), every Western capital with a marathon, and the other big city races (Valencia, Barcelona, Seville, Rotterdam, Hamburg, Frankfurt, Manchester, Brighton, Los Angeles, Honolulu, Toronto). Not included: races under ~10,000 runners (for example Philadelphia, Houston, Munich, Milan, Florence) and Brussels (discontinued).</p>
+<p><b>Price does not decide size.</b> The races with the most runners (New York, London, Paris, Berlin, Chicago, all above 54,000) span 134 to 302 EUR average fee, while some of the cheapest races (Barcelona 85, Rome 109) are also among the biggest in Europe. Almost every race in the list sells out or uses a lottery.</p>
+<p><b>Money is concentrated.</b> The top 4 (New York, Chicago, Berlin, London) collect about 52 M&euro; in entry fees, 34% of the 155 M&euro; total across the 35 races with both a fee and a runner count.</p>
+<p><b>Assumptions.</b> Average fee = 0.7 &times; local fee + 0.3 &times; foreign fee where two fees exist; tiered races at the middle of their tiers. Runner counts mix finishers, starters, registrations and places sold (see table). Order of magnitude only: excludes sponsorship, charity fundraising and city fees.</p>
+</div>
+<h2>Sources</h2>
+<ul class="sources">
+<li><b>New York</b>: 61,146 finishers 2026. <a href="https://marathonhandbook.com/nyc-marathon-61146-finishers-record/" target="_blank" rel="noopener">https://marathonhandbook.com/nyc-marathon-61146-finishers-record/</a></li>
+<li><b>New York</b>: fees $255 / $315 / $358. <a href="https://www.legit.ng/sports/athletics/1734064-everything-running-boroughs-york-city-marathon-2026-know/" target="_blank" rel="noopener">https://www.legit.ng/sports/athletics/1734064-everything-running-boroughs-york-city-marathon-2026-know/</a></li>
+<li><b>London</b>: starters and applicants by year. <a href="https://en.wikipedia.org/wiki/London_Marathon" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/London_Marathon</a></li>
+<li><b>London</b>: £79.99 UK, £275 international (2027). <a href="https://www.londonmarathonevents.co.uk/london-marathon/enter-ballot" target="_blank" rel="noopener">https://www.londonmarathonevents.co.uk/london-marathon/enter-ballot</a></li>
+<li><b>Paris</b>: 169 € single fee 2027. <a href="https://www.redbull.com/fr-fr/marathon-paris-2027" target="_blank" rel="noopener">https://www.redbull.com/fr-fr/marathon-paris-2027</a></li>
+<li><b>Paris</b>: 2026 tiers. <a href="https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/" target="_blank" rel="noopener">https://reference-trail.fr/marathon-de-paris-2026-les-inscriptions-sont-ouvertes-avec-un-prix-encore-plus-consequent-compare-a-2025/</a></li>
+<li><b>Berlin</b>: 205 € (2026). <a href="https://www.berlin.de/events/10337131-2229501-berlinmarathon.html" target="_blank" rel="noopener">https://www.berlin.de/events/10337131-2229501-berlinmarathon.html</a></li>
+<li><b>Berlin</b>: 215 € (2027). <a href="https://marathonhandbook.com/berlin-marathon-2027-lottery/" target="_blank" rel="noopener">https://marathonhandbook.com/berlin-marathon-2027-lottery/</a></li>
+<li><b>Chicago</b>: 54,581 finishers 2026. <a href="https://marathonhandbook.com/chicago-marathon/" target="_blank" rel="noopener">https://marathonhandbook.com/chicago-marathon/</a></li>
+<li><b>Chicago</b>: $250 / $260. <a href="https://marathonhandbook.com/chicago-marathon-2027-lottery-open/" target="_blank" rel="noopener">https://marathonhandbook.com/chicago-marathon-2027-lottery-open/</a></li>
+<li><b>Boston</b>: $260 fee. <a href="https://www.marathonballot.com/news/how-many-runners-boston-marathon" target="_blank" rel="noopener">https://www.marathonballot.com/news/how-many-runners-boston-marathon</a></li>
+<li><b>Tokyo</b>: 19,800 JPY / 230 USD. <a href="https://www.marathon.tokyo/en/about/outline/" target="_blank" rel="noopener">https://www.marathon.tokyo/en/about/outline/</a></li>
+<li><b>Tokyo</b>: 38,773 runners 2026. <a href="https://www.marathon.tokyo/en/" target="_blank" rel="noopener">https://www.marathon.tokyo/en/</a></li>
+<li><b>Sydney</b>: AUD 280 / 330. <a href="https://www.tcssydneymarathon.com/frequently-asked-questions" target="_blank" rel="noopener">https://www.tcssydneymarathon.com/frequently-asked-questions</a></li>
+<li><b>Sydney</b>: 36,296 finishers. <a href="https://www.destinationnsw.com.au/newsroom/record-crowds-put-sydney-in-marathon-mode" target="_blank" rel="noopener">https://www.destinationnsw.com.au/newsroom/record-crowds-put-sydney-in-marathon-mode</a></li>
+<li><b>Cape Town</b>: 800 / 3,900 ZAR. <a href="https://www.marathons.com/en/save-the-date/how-to-register-for-the-cape-town-marathon_gddm" target="_blank" rel="noopener">https://www.marathons.com/en/save-the-date/how-to-register-for-the-cape-town-marathon_gddm</a></li>
+<li><b>Cape Town</b>: ~18,500 marathon finishers 2026. <a href="https://runningcalendar.co.za/events/cape-town-marathon" target="_blank" rel="noopener">https://runningcalendar.co.za/events/cape-town-marathon</a></li>
+<li><b>Manchester</b>: £95.84. <a href="https://secretmanchester.com/manchester-marathon-2026-entry-open/" target="_blank" rel="noopener">https://secretmanchester.com/manchester-marathon-2026-entry-open/</a></li>
+<li><b>Manchester</b>: 39,950 places taken. <a href="https://www.manchestermarathon.co.uk/?p=7556" target="_blank" rel="noopener">https://www.manchestermarathon.co.uk/?p=7556</a></li>
+<li><b>Valencia</b>: 80 / 120 / 180 € tiers. <a href="https://www.finishers.com/es/evento/marathon-de-valence" target="_blank" rel="noopener">https://www.finishers.com/es/evento/marathon-de-valence</a></li>
+<li><b>Valencia</b>: 36,000 entries. <a href="https://www.visitvalencia.com/agenda-valencia/maraton-de-valencia-trinidad-alfonso-zurich" target="_blank" rel="noopener">https://www.visitvalencia.com/agenda-valencia/maraton-de-valencia-trinidad-alfonso-zurich</a></li>
+<li><b>Rome</b>: fee tiers 2026. <a href="https://www.runromethemarathon.com/wp-content/uploads/2026/02/RRTM26-regolamento-inglese-26-02-2026-1.pdf" target="_blank" rel="noopener">https://www.runromethemarathon.com/wp-content/uploads/2026/02/RRTM26-regolamento-inglese-26-02-2026-1.pdf</a></li>
+<li><b>Rome</b>: 36,000 marathon runners. <a href="https://www.runromethemarathon.com/wp-content/uploads/2026/03/MARATONA-2026_ENG-INTERATTIVO.pdf" target="_blank" rel="noopener">https://www.runromethemarathon.com/wp-content/uploads/2026/03/MARATONA-2026_ENG-INTERATTIVO.pdf</a></li>
+<li><b>Barcelona</b>: 32,000 registered. <a href="https://www.barcelona.cat/infobarcelona/en/all-bibs-for-the-zurich-marato-barcelona-have-now-sold-out-with-32000-registered-participants-for-the-2026-edition_1588947.html" target="_blank" rel="noopener">https://www.barcelona.cat/infobarcelona/en/all-bibs-for-the-zurich-marato-barcelona-have-now-sold-out-with-32000-registered-participants-for-the-2026-edition_1588947.html</a></li>
+<li><b>Barcelona</b>: 70 / 80 / 90 / 100 € tiers. <a href="https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-barcelona_2883" target="_blank" rel="noopener">https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-barcelona_2883</a></li>
+<li><b>Amsterdam</b>: €145, 32,000 places. <a href="https://runrepublic.com/latest/marathons/2026-amsterdam-marathon-opens-for-entries-today" target="_blank" rel="noopener">https://runrepublic.com/latest/marathons/2026-amsterdam-marathon-opens-for-entries-today</a></li>
+<li><b>Copenhagen</b>: DKK 995 + 20. <a href="https://copenhagenmarathon.dk/en/entries-for-copenhagen-marathon-2027-will-be-allocated-through-a-lottery/" target="_blank" rel="noopener">https://copenhagenmarathon.dk/en/entries-for-copenhagen-marathon-2027-will-be-allocated-through-a-lottery/</a></li>
+<li><b>Copenhagen</b>: 30,000 runners. <a href="https://realbuzz.com/events/copenhagen-marathon-2027" target="_blank" rel="noopener">https://realbuzz.com/events/copenhagen-marathon-2027</a></li>
+<li><b>Washington DC</b>: $240 standard. <a href="https://marinemarathon.com/event/marine-corps-marathon/" target="_blank" rel="noopener">https://marinemarathon.com/event/marine-corps-marathon/</a></li>
+<li><b>Washington DC</b>: 30,191 finishers 2025. <a href="https://rrm.com/2025/news/usmc-marine-corps-marathon-weekend-celebrates-50th-anniversary-and-250th-birthday-of-the-united-states-marine-corps/" target="_blank" rel="noopener">https://rrm.com/2025/news/usmc-marine-corps-marathon-weekend-celebrates-50th-anniversary-and-250th-birthday-of-the-united-states-marine-corps/</a></li>
+<li><b>Honolulu</b>: 2026 fee table. <a href="https://www.honolulumarathon.org/key-information/how-to-enter" target="_blank" rel="noopener">https://www.honolulumarathon.org/key-information/how-to-enter</a></li>
+<li><b>Honolulu</b>: 28,746 marathon entrants. <a href="https://spectrumlocalnews.com/hi/hawaii/sports/2025/12/14/hawaii-honolulu-marathon-tsegay-weldlibanos-calli-hauger-thackery-2025" target="_blank" rel="noopener">https://spectrumlocalnews.com/hi/hawaii/sports/2025/12/14/hawaii-honolulu-marathon-tsegay-weldlibanos-calli-hauger-thackery-2025</a></li>
+<li><b>Los Angeles</b>: ~27,000 runners. <a href="https://lacity.gov/news/thousands-participate-2026-la-marathon" target="_blank" rel="noopener">https://lacity.gov/news/thousands-participate-2026-la-marathon</a></li>
+<li><b>Los Angeles fee</b>: about 220 USD with fees is an estimate: no official fee page found</li>
+<li><b>Athens</b>: €75 EU / €165, 25,000 places. <a href="https://grandpl.com/en/greece/article/athens-marathon-registration-when-it-opens-and-why-bibs-sell-out-in-36-hours/" target="_blank" rel="noopener">https://grandpl.com/en/greece/article/athens-marathon-registration-when-it-opens-and-why-bibs-sell-out-in-36-hours/</a></li>
+<li><b>Stockholm</b>: 24,722 accepted. <a href="https://hurbra.se/stockholm-marathon-idag-trafik-ny-bana-2026/" target="_blank" rel="noopener">https://hurbra.se/stockholm-marathon-idag-trafik-ny-bana-2026/</a></li>
+<li><b>Stockholm</b>: SEK tiers. <a href="https://www.marathons.com/en/save-the-date/how-to-register-for-the-stockholm-marathon_q09p" target="_blank" rel="noopener">https://www.marathons.com/en/save-the-date/how-to-register-for-the-stockholm-marathon_q09p</a></li>
+<li><b>Dublin</b>: €130, 22,500 cap. <a href="https://irishtimes.com/sport/athletics/2026/09/29/dublin-marathon-entry-fee-rises-to-130-as-organisers-also-make-change-to-ballot-system/" target="_blank" rel="noopener">https://irishtimes.com/sport/athletics/2026/09/29/dublin-marathon-entry-fee-rises-to-130-as-organisers-also-make-change-to-ballot-system/</a></li>
+<li><b>Hamburg</b>: 99 to 159 €. <a href="https://www.festivalsindeutschland.de/fr/festival/haspa-marathon-hamburg" target="_blank" rel="noopener">https://www.festivalsindeutschland.de/fr/festival/haspa-marathon-hamburg</a></li>
+<li><b>Hamburg</b>: 15,523 finishers 2026. <a href="https://www.hdsports.org/marathon/marathon-rekordwelle-2026-so-viele-finisher-gab-es-in-deutschland-noch-nie" target="_blank" rel="noopener">https://www.hdsports.org/marathon/marathon-rekordwelle-2026-so-viele-finisher-gab-es-in-deutschland-noch-nie</a></li>
+<li><b>Frankfurt</b>: 111 to 176 € tiers. <a href="https://www.frankfurt-marathon.com/en/yourrun/marathon/startfee/" target="_blank" rel="noopener">https://www.frankfurt-marathon.com/en/yourrun/marathon/startfee/</a></li>
+<li><b>Frankfurt</b>: 19,676 registered. <a href="https://www.kurier.de/inhalt.klassiker-am-main-teilnehmerrekord-beim-frankfurt-marathon.f281c579-50ff-4801-82ed-2c54db46a278.html" target="_blank" rel="noopener">https://www.kurier.de/inhalt.klassiker-am-main-teilnehmerrekord-beim-frankfurt-marathon.f281c579-50ff-4801-82ed-2c54db46a278.html</a></li>
+<li><b>Rotterdam</b>: €155, 18,000 runners. <a href="https://nos.nl/l/2609845" target="_blank" rel="noopener">https://nos.nl/l/2609845</a></li>
+<li><b>Seville</b>: ~17,000 participants. <a href="https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-sevilla_e99d" target="_blank" rel="noopener">https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-sevilla_e99d</a></li>
+<li><b>Seville</b>: 2027 fees, 20,000 cap. <a href="https://www.zurichmaratonsevilla.es/en/zms-regulations" target="_blank" rel="noopener">https://www.zurichmaratonsevilla.es/en/zms-regulations</a></li>
+<li><b>Madrid</b>: 95 / 100 €. <a href="https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-madrid_pxxy" target="_blank" rel="noopener">https://www.marathons.com/es/reserva-la-fecha/como-inscribirse-en-el-maraton-de-madrid_pxxy</a></li>
+<li><b>Madrid</b>: ~15,000 marathon runners. <a href="https://www.correrjuntos.com/carreras/maraton-madrid" target="_blank" rel="noopener">https://www.correrjuntos.com/carreras/maraton-madrid</a></li>
+<li><b>Vienna</b>: 15,000 marathon places. <a href="https://wien.orf.at/stories/3375544/" target="_blank" rel="noopener">https://wien.orf.at/stories/3375544/</a></li>
+<li><b>Vienna</b>: €155. <a href="https://www.finishers.com/en/event/vienna-marathon" target="_blank" rel="noopener">https://www.finishers.com/en/event/vienna-marathon</a></li>
+<li><b>Lisbon</b>: 70 to 134 €. <a href="https://www.nit.pt/fit/ginasios-e-outdoor/afinal-porque-e-que-as-inscricoes-para-a-maratona-de-lisboa-estao-cada-vez-mais-caras" target="_blank" rel="noopener">https://www.nit.pt/fit/ginasios-e-outdoor/afinal-porque-e-que-as-inscricoes-para-a-maratona-de-lisboa-estao-cada-vez-mais-caras</a></li>
+<li><b>Lisbon</b>: 15,000 participants. <a href="https://maratonaclubedeportugal.com/en/?p=9749" target="_blank" rel="noopener">https://maratonaclubedeportugal.com/en/?p=9749</a></li>
+<li><b>Brighton</b>: 14,000+ runners. <a href="https://www.londonmarathonevents.co.uk/brighton-marathon-weekend/article/2026-brighton-marathon-record-breaker" target="_blank" rel="noopener">https://www.londonmarathonevents.co.uk/brighton-marathon-weekend/article/2026-brighton-marathon-record-breaker</a></li>
+<li><b>Brighton</b>: £74.99 early bird, £79.99 standard. <a href="https://marathonhandbook.com/brighton-marathon-london-alternative/" target="_blank" rel="noopener">https://marathonhandbook.com/brighton-marathon-london-alternative/</a></li>
+<li><b>Warsaw</b>: 75 / 90 / 105 / 120 €. <a href="https://maratonwarszawski.com/en/info-marathon/" target="_blank" rel="noopener">https://maratonwarszawski.com/en/info-marathon/</a></li>
+<li><b>Warsaw</b>: 14,000 limit. <a href="https://www.tvp.info/95259806/48-maraton-warszawski-27-wrzesnia-2026-limit-14-tysiecy-uczestnikow-niemal-wyczerpany" target="_blank" rel="noopener">https://www.tvp.info/95259806/48-maraton-warszawski-27-wrzesnia-2026-limit-14-tysiecy-uczestnikow-niemal-wyczerpany</a></li>
+<li><b>Prague</b>: 70 / 95 / 120 €. <a href="https://www.runczech.com/?p=17191" target="_blank" rel="noopener">https://www.runczech.com/?p=17191</a></li>
+<li><b>Toronto</b>: 190 CAD + processing fee. <a href="https://raceroster.com/111134?aff=6MHHS" target="_blank" rel="noopener">https://raceroster.com/111134?aff=6MHHS</a></li>
+<li><b>Toronto</b>: 190 CAD standard; 9,500 marathon places. <a href="https://www.marathons.com/en/save-the-date/how-to-register-for-the-toronto-marathon_4ee8" target="_blank" rel="noopener">https://www.marathons.com/en/save-the-date/how-to-register-for-the-toronto-marathon_4ee8</a></li>
+<li><b>Budapest</b>: 105 to 130 €. <a href="https://worldsmarathons.com/marathon/budapest-marathon" target="_blank" rel="noopener">https://worldsmarathons.com/marathon/budapest-marathon</a></li>
+<li><b>Ottawa</b>: 3,862 finishers. <a href="https://www.marathonguide.com/weekend-marathon-results-may-23-24-2026/" target="_blank" rel="noopener">https://www.marathonguide.com/weekend-marathon-results-may-23-24-2026/</a></li>
+<li><b>Ottawa</b>: $110 to $180 CAD. <a href="https://app.irun.ca/events/ottawa-marathon" target="_blank" rel="noopener">https://app.irun.ca/events/ottawa-marathon</a></li>
+<li><b>Oslo</b>: 1,200 NOK. <a href="https://oslomaraton.no/en/deltagerinfo/" target="_blank" rel="noopener">https://oslomaraton.no/en/deltagerinfo/</a></li>
+<li><b>Oslo</b>: ~4,180 runners. <a href="https://rundida.com/marathon/oslo/" target="_blank" rel="noopener">https://rundida.com/marathon/oslo/</a></li>
+<li><b>Helsinki</b>: 75 to 115 €. <a href="https://worldsmarathons.com/marathon/helsinki-city-marathon" target="_blank" rel="noopener">https://worldsmarathons.com/marathon/helsinki-city-marathon</a></li>
+</ul>
+<p class="note">Sources checked on 8 Dec 2026. Exchange rates are fixed approximations; the full dataset is linked in the Method and sources tab.</p>
+</section>
+
+</div>
+
+<script>
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const C = { s1:css('--s1'), s2:css('--s2'), part:css('--part'), rev:css('--rev'), neutral:css('--neutral'),
+  grid:css('--grid'), text:css('--text-secondary'), surface:css('--surface-1'), baseline:css('--baseline') };
+Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",sans-serif';
+Chart.defaults.color = C.text;
+Chart.defaults.borderColor = C.grid;
+Chart.defaults.plugins.legend.labels.boxWidth = 12;
+Chart.defaults.plugins.legend.labels.boxHeight = 12;
+// value labels on every bar chart
+Chart.register({ id:'barLabels', afterDatasetsDraw(ch) {
+  if (ch.config.type !== 'bar' || (ch.options.plugins && ch.options.plugins.noBarLabels)) return;
+  const ctx = ch.ctx, horiz = ch.options.indexAxis === 'y';
+  ctx.save(); ctx.font = '11px system-ui,-apple-system,"Segoe UI",sans-serif'; ctx.fillStyle = C.text;
+  ch.data.datasets.forEach((ds, di) => {
+    const meta = ch.getDatasetMeta(di); if (meta.hidden) return;
+    meta.data.forEach((el, i) => {
+      const v = ds.data[i]; if (v == null || v === 0) return;
+      const u = ds.unit || '';
+      const txt = (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(Math.abs(v) < 10 ? 2 : 1)) + (u ? (u==='€' ? ' €' : ' '+u) : '');
+      if (horiz) { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, el.x + 4, el.y); }
+      else { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(txt, el.x, el.y - 3); }
+    });
+  });
+  ctx.restore(); } });
+Chart.defaults.layout.padding = { top:18, right:44 };
+
+const axes = extra => ({
+  y: Object.assign({ grid:{color:C.grid}, border:{color:C.baseline} }, extra||{}),
+  x: { grid:{display:false}, border:{color:C.baseline} } });
+
+// Paris
+const years = ['2015','2016','2017','2018','2019','2022','2023','2024','2025','2026','2027'];
+const first = [65,80,80,89,119,125,110,110,130,135,169];
+const last  = [110,109,115,119,119,125,130,150,170,179,169];
+const avgP  = first.map((f,i)=>+((f+last[i])/2).toFixed(1));
+// FR HICP cumulative from 2015 (approx): 2016 1.003, 2017 1.015, 2018 1.036, 2019 1.049, 2022 1.13, 2023 1.19, 2024 1.22, 2025 1.235, 2026 1.253, 2027 1.27
+const hicp = [1,1.003,1.015,1.036,1.049,1.13,1.19,1.22,1.235,1.253,1.27];
+const cpiA = hicp.map(k=>+(avgP[0]*k).toFixed(1));
+new Chart(document.getElementById('p-prices'), { type:'line',
+  data:{ labels:years, datasets:[
+    { label:'Average entry fee (middle of first and last tier)', data:avgP, borderColor:C.s1, backgroundColor:C.s1, borderWidth:3.5, pointRadius:5, pointBorderColor:C.surface, pointBorderWidth:2 },
+    { label:'Last tier (latest registrants)', data:last, borderColor:C.s1+'99', backgroundColor:C.s1+'99', borderWidth:1.5, borderDash:[6,4], pointRadius:3, pointBorderColor:C.surface, pointBorderWidth:1 },
+    { label:'First tier (earliest registrants)', data:first, borderColor:C.s1+'99', backgroundColor:C.s1+'99', borderWidth:1.5, pointRadius:3, pointBorderColor:C.surface, pointBorderWidth:1 },
+    { label:'2015 fee raised with French inflation only', data:cpiA, borderColor:C.neutral, backgroundColor:C.neutral, borderWidth:2, borderDash:[5,4], pointRadius:0 },
+  ]},
+  options:{ aspectRatio:2.4, interaction:{mode:'index',intersect:false}, layout:{padding:{top:22,right:20}},
+    scales:axes({ title:{display:true,text:'EUR'} }),
+    plugins:{ tooltip:{ callbacks:{
+      label: ctx => ctx.dataset.label.startsWith('Average')
+        ? 'Average: '+ctx.raw+' EUR (last/first x'+(last[ctx.dataIndex]/first[ctx.dataIndex]).toFixed(2)+')'
+        : ctx.dataset.label.startsWith('2015') ? 'With inflation only: '+ctx.raw+' EUR'
+        : ctx.dataset.label.split(' (')[0]+': '+ctx.raw+' EUR',
+      afterBody: items => { const i=items[0].dataIndex; return 'Above inflation path: '+((avgP[i]/cpiA[i]-1)*100).toFixed(0)+'%'; } } } } },
+  plugins:[{ id:'avgLabels', afterDatasetsDraw(ch){ const m=ch.getDatasetMeta(0), c=ch.ctx; c.save();
+    c.font='bold 12px system-ui,-apple-system,"Segoe UI",sans-serif'; c.fillStyle=C.text; c.textAlign='center'; c.textBaseline='bottom';
+    m.data.forEach((el,i)=>c.fillText(avgP[i]+' €', el.x, el.y-8)); c.restore(); } }] });
+
+// Participants and revenue
+const ry = ['2015','2016','2017','2018','2019','2022','2023','2024','2025','2026'];
+const part = [40172,41708,42483,42095,49155,45000,50780,55922,56950,58853];
+const finOnly = [1,1,0,1,0,0,0,0,0,0];
+const meanP = [87.5,94.5,97.5,104,119,125,120,130,150,157];
+const rev = part.map((n,i) => +(n*meanP[i]/1e6).toFixed(2));
+new Chart(document.getElementById('p-part'), { type:'bar',
+  data:{ labels:ry, datasets:[{ label:'Participants', data:part,
+    backgroundColor: finOnly.map(f => f ? C.part+'80' : C.part), borderColor:C.surface, borderWidth:1 }]},
+  options:{ aspectRatio:2.4, plugins:{ legend:{display:false},
+    tooltip:{ callbacks:{ label: ctx => {
+      const i = ctx.dataIndex;
+      let s = ctx.raw.toLocaleString() + (finOnly[i] ? ' finishers' : ' participants');
+      if (i > 0) { const ch = (ctx.raw/part[i-1]-1)*100; s += ' (' + (ch>=0?'+':'') + ch.toFixed(1) + '% vs ' + ry[i-1] + ')'; }
+      return s; } } } },
+    scales:axes() } });
+new Chart(document.getElementById('p-elast'), { type:'scatter',
+  data:{ datasets:[{ label:'Edition', data:ry.map((y,i)=>({x:meanP[i], y:part[i], yr:y})),
+    showLine:true, borderColor:C.neutral, borderWidth:1.5, backgroundColor:ry.map(y=>y==='2022'||y==='2023'?C.s2:C.part),
+    pointRadius:7, pointHoverRadius:9, pointBorderColor:C.surface, pointBorderWidth:2 }]},
+  options:{ aspectRatio:2.4, layout:{padding:{top:20,right:30}}, plugins:{ legend:{display:false},
+    tooltip:{ callbacks:{ label: ctx => ctx.raw.yr+': '+ctx.raw.y.toLocaleString()+' runners, average fee '+ctx.raw.x+' EUR' } } },
+    scales:{ x:{ title:{display:true,text:'Average entry fee (EUR)'}, grid:{color:C.grid}, ticks:{color:C.text} },
+             y:{ title:{display:true,text:'Runners'}, grid:{color:C.grid}, ticks:{color:C.text} } } },
+  plugins:[{ id:'yrLabels', afterDatasetsDraw(ch){ const m=ch.getDatasetMeta(0), c=ch.ctx; c.save();
+    c.font='bold 11px system-ui,-apple-system,"Segoe UI",sans-serif'; c.fillStyle=C.text; c.textAlign='left'; c.textBaseline='middle';
+    m.data.forEach((el,i)=>c.fillText(ry[i], el.x+10, el.y-10)); c.restore(); } }] });
+new Chart(document.getElementById('p-rev'), { type:'bar',
+  data:{ labels:ry, datasets:[{ unit:'M€', label:'Money from entry fees (M EUR)', data:rev,
+    backgroundColor:C.rev, borderColor:C.surface, borderWidth:1 }]},
+  options:{ aspectRatio:2.4, plugins:{ legend:{display:false},
+    tooltip:{ callbacks:{ label: ctx => {
+      const i = ctx.dataIndex;
+      let s = ctx.raw.toFixed(2) + ' M EUR (' + part[i].toLocaleString() + ' x ' + meanP[i] + ' EUR mean)';
+      if (i > 0) { const ch = (ctx.raw/rev[i-1]-1)*100; s += ', ' + (ch>=0?'+':'') + ch.toFixed(1) + '% vs ' + ry[i-1]; }
+      return s; } } } },
+    layout:{ padding:{ top:34, right:20 } },
+    scales:axes({ title:{display:true,text:'M EUR'} }) },
+  plugins:[{ id:'yoy', afterDatasetsDraw(ch){ const m=ch.getDatasetMeta(0), c=ch.ctx; c.save();
+    c.font='bold 11px system-ui,-apple-system,"Segoe UI",sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+    m.data.forEach((el,i)=>{ if(!i) return; const ch_=(rev[i]/rev[i-1]-1)*100;
+      c.fillStyle = ch_>=0 ? C.part : '#d23c3c';
+      c.fillText((ch_>=0?'+':'')+ch_.toFixed(0)+'%', el.x, el.y-17); }); c.restore(); } }] });
+
+const FLAGS = {};
+['gb','fr','de','it','nl','us','dk','gr','se','ie','es','at','pt','pl','cz','hu','ca','no','fi','jp','au','za'].forEach(k => { const im = new Image(); im.src = 'https://flagcdn.com/w40/'+k+'.png'; FLAGS[k] = im; });
+function flagPlugin(rows) {
+  return { id:'flags', afterDraw(ch) {
+    const y = ch.scales.y, ctx = ch.ctx; ctx.save();
+    ctx.font = Chart.helpers.toFont(y.options.ticks.font).string;
+    y.ticks.forEach((t,i) => {
+      const im = FLAGS[rows[i][10]]; if (!im || !im.complete || !im.naturalWidth) return;
+      const lbl = y.getLabelForValue(t.value); const w = ctx.measureText(lbl).width;
+      const yy = y.getPixelForTick(i);
+      ctx.drawImage(im, y.right - 8 - w - 26, yy - 7, 20, 14);
+    });
+    ctx.restore(); } };
+}
+const flagAxis = { afterFit: s => { s.width += 28; } };
+
+// Majors
+const MAJ = [
+ // name, res EUR, intl EUR, res local, intl local, participants, type, intl share, revenue fee override, iso
+ ['Tokyo',116,212,'19,800 JPY','230 USD',38773,'runners',0.30,null,'jp'],
+ ['London',93,319,'79.99 GBP','275 GBP',59830,'finishers',0.30,null,'gb'],
+ ['Paris',169,169,'169 EUR','169 EUR',58853,'runners',0.30,157,'fr'],
+ ['Berlin',215,215,'215 EUR','215 EUR',56000,'entrants',0.30,205,'de'],
+ ['Chicago',230,239,'250 USD','260 USD',54581,'finishers',0.30,null,'us'],
+ ['Boston',248,248,'270 USD','270 USD',29033,'finishers',0.30,239,'us'],
+ ['New York',290,329,'315 USD','358 USD',61146,'finishers',0.30,null,'us'],
+ ['Sydney',168,198,'280 AUD','330 AUD',36296,'finishers',0.30,null,'au'],
+ ['Cape Town',41,201,'800 ZAR','3,900 ZAR',18500,'finishers',0.30,null,'za'],
+].map(r => { const a = r.slice(0,9); a[10] = r[9]; return a; });
+const majFee = r => r[8] != null ? r[8] : (r[7] != null ? (1-r[7])*r[1] + r[7]*r[2] : r[1]);
+const majRev = r => +(r[5]*majFee(r)/1e6).toFixed(2);
+let majorsBuilt = false;
+function buildMajors() {
+  if (majorsBuilt) return; majorsBuilt = true;
+  ['jp','au','za'].forEach(k => { if (!FLAGS[k]) { const im = new Image(); im.src='https://flagcdn.com/w40/'+k+'.png'; FLAGS[k]=im; } });
+  const labels = MAJ.map(r=>r[0]);
+  const fx = { afterFit: s => { s.height += 0; } };
+  const vFlag = { id:'vflags', afterDraw(ch) {
+    const x = ch.scales.x, ctx = ch.ctx;
+    MAJ.forEach((r,i) => { const im = FLAGS[r[10]]; if (!im || !im.complete || !im.naturalWidth) return;
+      ctx.drawImage(im, x.getPixelForTick(i) - 10, x.bottom + 2, 20, 14); }); } };
+  const xAxis = { grid:{display:false}, border:{color:C.baseline}, ticks:{padding:20} };
+  const mkFee = (div, unit, dp) => ({ type:'bar',
+    data:{ labels, datasets:[
+      { unit: unit.includes('km')?'€/km':'€', label:'Resident / domestic', data:MAJ.map(r=>+(r[1]/div).toFixed(dp)), backgroundColor:C.s1, borderColor:C.surface, borderWidth:1 },
+      { unit: unit.includes('km')?'€/km':'€', label:'International', data:MAJ.map(r=>+(r[2]/div).toFixed(dp)), backgroundColor:C.s2, borderColor:C.surface, borderWidth:1 },
+    ]},
+    plugins:[vFlag],
+    options:{ aspectRatio:2.4, interaction:{mode:'index',intersect:false},
+      plugins:{ tooltip:{ callbacks:{ label: ctx => ctx.dataset.label+': '+ctx.formattedValue+' '+unit+' ('+(ctx.datasetIndex===0?MAJ[ctx.dataIndex][3]:MAJ[ctx.dataIndex][4])+')' } } },
+      scales:{ y:{ title:{display:true,text:unit}, grid:{color:C.grid}, border:{color:C.baseline} }, x:xAxis } } });
+  new Chart(document.getElementById('m-fees'), mkFee(1,'EUR',0));
+  new Chart(document.getElementById('m-eurkm'), mkFee(42.195,'EUR per km',2));
+  new Chart(document.getElementById('m-part'), { type:'bar',
+    data:{ labels, datasets:[{ label:'Participants', data:MAJ.map(r=>r[5]), backgroundColor:C.part, borderColor:C.surface, borderWidth:1 }]},
+    plugins:[vFlag],
+    options:{ aspectRatio:2.4, plugins:{ legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => ctx.raw.toLocaleString()+' '+MAJ[ctx.dataIndex][6]+' (2026)' } } },
+      scales:{ y:{ title:{display:true,text:'Participants'}, grid:{color:C.grid}, border:{color:C.baseline} }, x:xAxis } } });
+  new Chart(document.getElementById('m-rev'), { type:'bar',
+    data:{ labels, datasets:[{ unit:'M€', label:'Money from entry fees (M EUR)', data:MAJ.map(majRev), backgroundColor:C.rev, borderColor:C.surface, borderWidth:1 }]},
+    plugins:[vFlag],
+    options:{ aspectRatio:2.4, plugins:{ legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => { const r=MAJ[ctx.dataIndex]; return ctx.raw.toFixed(2)+' M EUR = '+r[5].toLocaleString()+' x '+majFee(r).toFixed(0)+' EUR avg fee'; } } } },
+      scales:{ y:{ title:{display:true,text:'M EUR'}, grid:{color:C.grid}, border:{color:C.baseline} }, x:xAxis } } });
+  let rows = '<tr><th class="l">Marathon</th><th>Resident fee</th><th>International fee</th><th>Resident &euro;</th><th>International &euro;</th><th>Intl / resident</th><th>Participants 2026</th><th>Intl share (assumed)</th><th>Avg fee &euro;</th><th>Revenue M&euro;</th></tr>';
+  MAJ.forEach(r => { rows += '<tr><td class="l"><img src="https://flagcdn.com/w20/'+r[10]+'.png" style="vertical-align:middle;margin-right:6px">'+r[0]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[2]/r[1]).toFixed(2)+'x</td><td>'+r[5].toLocaleString()+' '+r[6]+'</td><td>'+(r[7]!=null?Math.round(r[7]*100)+'%':'n/a')+'</td><td>'+majFee(r).toFixed(0)+'</td><td>'+majRev(r).toFixed(2)+'</td></tr>'; });
+  const tot = MAJ.reduce((a,r)=>a+majRev(r),0), totN = MAJ.reduce((a,r)=>a+r[5],0);
+  rows += '<tr><td class="l"><b>Total</b></td><td></td><td></td><td></td><td></td><td></td><td><b>'+totN.toLocaleString()+'</b></td><td></td><td></td><td><b>'+tot.toFixed(1)+'</b></td></tr>';
+  document.getElementById('m-table').innerHTML = rows;
+  setTimeout(() => Object.values(Chart.instances).forEach(c => c.draw()), 600);
+}
+
+// Capitals
+const CAPS = [
+ // city, lat, lon, resident EUR, intl EUR, avg fee EUR (30% intl), participants, type, edition, fee note, iso
+ ["New York",40.713,-74.006,290,329,302,61146,"finishers","2026","315 USD US non-member / 358 USD international","us"],
+ ["London",51.507,-0.128,93,319,161,59830,"finishers","2026","79.99 GBP UK / 275 GBP international (2027)","gb"],
+ ["Paris",48.857,2.352,169,169,157,58853,"runners","2026","135-179 tiers 2026; 169 flat 2027","fr"],
+ ["Berlin",52.52,13.405,215,215,205,56000,"entrants","2026","205 (2026), 215 (2027)","de"],
+ ["Chicago",41.878,-87.63,230,239,233,54581,"finishers","2026","250 USD US / 260 USD international (2027)","us"],
+ ["Manchester",53.481,-2.243,111,111,111,39950,"places sold","2026","95.84 GBP allocation incl. booking fee","gb"],
+ ["Tokyo",35.676,139.65,116,212,145,38773,"runners","2026","19,800 JPY Japan / 230 USD overseas","jp"],
+ ["Sydney",-33.869,151.209,168,198,177,36296,"finishers","2026","280 AUD AU/NZ / 330 AUD international","au"],
+ ["Cape Town",-33.925,18.424,41,201,89,18500,"finishers","2026","800 ZAR South Africa / 3,900 ZAR international","za"],
+ ["Valencia",39.47,-0.376,130,130,130,36000,"bibs","2026","80-180 EUR tiers","es"],
+ ["Rome",41.903,12.496,109,109,109,36000,"entrants","2026","89 / 99 / 119 / 129 EUR tiers (2026)","it"],
+ ["Barcelona",41.385,2.173,85,85,85,32000,"registered","2026","70 / 80 / 90 / 100 EUR tiers","es"],
+ ["Amsterdam",52.37,4.895,145,145,145,32000,"places","2026","145 EUR","nl"],
+ ["Copenhagen",55.676,12.568,136,136,136,30000,"places","2027","995 DKK + 20 admin (2027)","dk"],
+ ["Washington DC",38.907,-77.037,221,221,221,30191,"finishers","2025","240 USD standard (Marine Corps Marathon)","us"],
+ ["Boston",42.36,-71.059,248,248,239,29033,"finishers","2026","260 USD (2026), 270 USD (2027), qualifier only","us"],
+ ["Honolulu",21.307,-157.858,202,235,212,28746,"entrants","2025","2026: US/Canada 185-255 USD, Hawaii 165-255, intl 190-320 USD tiers","us"],
+ ["Los Angeles",34.052,-118.244,202,202,202,27000,"runners","2026","~220 USD incl. fees (approx.)","us"],
+ ["Athens",37.984,23.728,75,165,102,25000,"cap","2026","75 EU Advanced / 165 non-EU","gr"],
+ ["Stockholm",59.329,18.069,151,151,151,24722,"accepted","2026","119-183 EUR (2027)","se"],
+ ["Dublin",53.35,-6.26,130,130,130,22500,"cap","2027","110 (2026), 130 (2027)","ie"],
+ ["Hamburg",53.551,9.994,129,129,129,15523,"finishers","2026","99-159 EUR tiers","de"],
+ ["Frankfurt",50.11,8.682,144,144,144,19676,"registered","2026","111-176 EUR tiers (2027)","de"],
+ ["Rotterdam",51.924,4.478,155,155,155,18000,"starters","2026","155 EUR (2026), 150 (2025), 110 (2024)","nl"],
+ ["Seville",37.389,-5.984,42,82,54,17000,"participants","2026","2027: 82.10 EUR general, 20.85 / 41.74 / 62.61 EUR Seville province residents","es"],
+ ["Madrid",40.417,-3.704,98,98,98,15000,"marathon entrants","2026","95 then 100 EUR (2026); 150 EUR waiting list","es"],
+ ["Vienna",48.208,16.373,155,155,155,15000,"places","2027","from 155 EUR (2027)","at"],
+ ["Lisbon",38.722,-9.139,102,102,102,15000,"participants","2026","70 to 134 EUR tiers (2026)","pt"],
+ ["Brighton",50.823,-0.137,90,90,90,14000,"participants","2026","74.99 GBP early bird, 79.99 GBP standard (2027)","gb"],
+ ["Warsaw",52.23,21.012,98,98,98,14000,"entry limit","2026","75 / 90 / 105 / 120 EUR tiers","pl"],
+ ["Prague",50.075,14.438,95,95,95,9041,"starters","2026","70 / 95 / 120 EUR tiers","cz"],
+ ["Toronto",43.653,-79.383,148,148,148,9500,"places (sold out)","2026","190 CAD + 27.62 processing (2026)","ca"],
+ ["Budapest",47.498,19.04,118,118,118,7500,"finishers","2025","105-130 EUR (foreign)","hu"],
+ ["Ottawa",45.421,-75.697,99,99,99,3862,"finishers","2026","110-180 CAD","ca"],
+ ["Oslo",59.913,10.752,102,102,102,4180,"runners expected","2026","1,200 NOK","no"],
+ ["Helsinki",60.17,24.938,95,95,95,null,"n/a","2027","75 early / 115 standard","fi"]
+];
+
+let capsBuilt = false;
+function buildCaps() {
+  if (capsBuilt) return; capsBuilt = true;
+  const rev = c => (c[6] && c[5]!=null) ? +(c[6]*c[5]/1e6).toFixed(2) : null;
+  const na = v => v==null ? 'n/a' : v;
+
+  // table
+  const t = document.getElementById('c-table');
+  let rows = '<tr><th class="l">City</th><th>Resident &euro;</th><th>International &euro;</th><th>Reference &euro;</th><th>&euro;/km</th><th>Participants</th><th>Type, edition</th><th>Revenue M&euro;</th><th class="l">Fee source</th></tr>';
+  [...CAPS].sort((a,b)=>(rev(b)||0)-(rev(a)||0)).forEach(c => {
+    rows += '<tr><td class="l"><img src="https://flagcdn.com/w20/'+c[10]+'.png" style="vertical-align:middle;margin-right:6px">'+c[0]+'</td><td>'+na(c[3])+'</td><td>'+na(c[4])+'</td><td>'+na(c[5])+'</td><td>'+(c[5]!=null?(c[5]/42.195).toFixed(2):'n/a')+'</td><td>'+(c[6]?c[6].toLocaleString():'n/a')+'</td><td>'+c[7]+', '+c[8]+'</td><td>'+(rev(c)!=null?rev(c).toFixed(2):'n/a')+'</td><td class="l">'+c[9]+'</td></tr>';
+  });
+  t.innerHTML = rows;
+
+  // fees grouped horizontal
+  const byFee = CAPS.filter(c=>c[5]!=null).sort((a,b)=>b[4]-a[4]);
+  document.getElementById('c-fees').parentNode.style.height = (byFee.length*30+90)+'px';
+  new Chart(document.getElementById('c-fees'), { type:'bar',
+    data:{ labels:byFee.map(c=>c[0]), datasets:[
+      { unit:'€', label:'Resident / domestic', data:byFee.map(c=>c[3]), backgroundColor:C.s1, borderColor:C.surface, borderWidth:1, barPercentage:0.92, categoryPercentage:0.82 },
+      { unit:'€', label:'International', data:byFee.map(c=>c[4]), backgroundColor:C.s2, borderColor:C.surface, borderWidth:1, barPercentage:0.92, categoryPercentage:0.82 },
+    ]},
+    plugins:[flagPlugin(byFee)],
+    options:{ indexAxis:'y', maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
+      plugins:{ tooltip:{ callbacks:{ label: ctx => ctx.dataset.label+': '+ctx.formattedValue+' EUR', afterBody: items => byFee[items[0].dataIndex][9] } } },
+      scales:{ x:{ title:{display:true,text:'EUR'}, grid:{color:C.grid}, border:{color:C.baseline} },
+               y:Object.assign({ grid:{display:false}, border:{color:C.baseline}, ticks:{autoSkip:false, font:{size:12}} }, flagAxis) } } });
+
+  // bubble
+  const withN = CAPS.filter(c=>c[6] && c[5]!=null);
+  const maxRev = Math.max(...withN.map(rev));
+  new Chart(document.getElementById('c-bubble'), { type:'bubble',
+    data:{ datasets:[{ label:'Big marathons', data:withN.map(c=>({x:c[5], y:c[6], r:6+22*Math.sqrt(rev(c)/maxRev), n:c[0], rv:rev(c)})),
+      backgroundColor:C.rev+'99', borderColor:C.rev, borderWidth:1 }]},
+    options:{ aspectRatio:2.2, plugins:{ legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => ctx.raw.n+': '+ctx.raw.x+' EUR, '+ctx.raw.y.toLocaleString()+' runners, '+ctx.raw.rv.toFixed(2)+' M EUR from entry fees' } } },
+      scales:{ x:{ title:{display:true,text:'Reference entry fee (EUR)'}, grid:{color:C.grid}, border:{color:C.baseline} },
+               y:{ title:{display:true,text:'Participants'}, grid:{color:C.grid}, border:{color:C.baseline}, beginAtZero:true } } },
+    plugins:[{ id:'lbl', afterDatasetsDraw(ch){ const ctx=ch.ctx; ctx.save(); ctx.font='11px system-ui'; ctx.fillStyle=C.text; ctx.textAlign='center';
+      ch.getDatasetMeta(0).data.forEach((pt,i)=>{ const d=ch.data.datasets[0].data[i]; ctx.fillText(d.n, pt.x, pt.y - d.r - 4); }); ctx.restore(); } }] });
+
+  // revenue bars
+  const byRev = withN.slice().sort((a,b)=>rev(b)-rev(a));
+  document.getElementById('c-rev').parentNode.style.height = (byRev.length*24+80)+'px';
+  document.getElementById('c-rev').parentNode.style.height = (byRev.length*24+80)+'px';
+  document.getElementById('c-rev').parentNode.style.height = (byRev.length*24+80)+'px';
+  document.getElementById('c-rev').parentNode.style.height = (byRev.length*24+80)+'px';
+  const lowerBound = c => false;
+  new Chart(document.getElementById('c-rev'), { type:'bar',
+    data:{ labels:byRev.map(c=>c[0]+(lowerBound(c)?' *':'')), datasets:[{ unit:'M€', label:'Money from entry fees (M EUR)', data:byRev.map(rev),
+      backgroundColor:byRev.map(c=>lowerBound(c)?C.rev+'80':C.rev), borderColor:C.surface, borderWidth:1, barPercentage:0.9, categoryPercentage:0.9 }]},
+    plugins:[flagPlugin(byRev)],
+    options:{ indexAxis:'y', maintainAspectRatio:false, plugins:{ legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => { const c=byRev[ctx.dataIndex]; return ctx.raw.toFixed(2)+' M EUR = '+c[6].toLocaleString()+' x '+c[5]+' EUR'+(lowerBound(c)?' (lower bound, resident fee)':''); } } } },
+      scales:{ x:{ title:{display:true,text:'M EUR'}, grid:{color:C.grid}, border:{color:C.baseline} },
+               y:Object.assign({ grid:{display:false}, border:{color:C.baseline}, ticks:{autoSkip:false, font:{size:12}} }, flagAxis) } } });
+
+  setTimeout(() => Object.values(Chart.instances).forEach(c => c.draw()), 600);
+
+  // map
+  if (typeof L === 'undefined') { document.getElementById('c-map').innerHTML = '<p class="note" style="padding:20px">Map library could not load (offline?). Open the file with an internet connection.</p>'; return; }
+  const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const map = L.map('c-map', { scrollWheelZoom:false, worldCopyJump:true }).setView([45, -30], 2);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/'+(dark?'World_Dark_Gray_Base':'World_Light_Gray_Base')+'/MapServer/tile/{z}/{y}/{x}',
+    { attribution:'Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors', maxZoom:10 }).addTo(map);
+  const fees = CAPS.filter(c=>c[5]!=null).map(c=>c[5]); const fmin=Math.min(...fees), fmax=Math.max(...fees);
+  const ramp = ['#cde2fb','#9ec5f4','#6da7ec','#3f87df','#1f63b8','#0e3f7d'];
+  const col = f => ramp[Math.min(ramp.length-1, Math.floor((f-fmin)/(fmax-fmin+1e-9)*ramp.length))];
+  const nmax = Math.max(...CAPS.filter(c=>c[6]).map(c=>c[6]));
+  const bounds = [];
+  CAPS.forEach(c => {
+    const r = c[6] ? 3 + 13*Math.sqrt(c[6]/nmax) : 4;
+    const m = L.circleMarker([c[1],c[2]], { radius:r, color:'#ffffff', weight:1.5, fillColor:(c[6]&&c[5]!=null)?col(c[5]):'#9c9c9c', fillOpacity:0.85 }).addTo(map);
+    m.bindPopup('<img src="https://flagcdn.com/w20/'+c[10]+'.png" style="vertical-align:middle;margin-right:6px"><b>'+c[0]+'</b><br>Fee: '+c[5]+' EUR ('+(c[5]/42.195).toFixed(2)+' EUR/km)'+(c[3]!==c[4]?'<br>Resident '+c[3]+' / international '+c[4]+' EUR':'')+'<br>Participants: '+(c[6]?c[6].toLocaleString()+' ('+c[7]+', '+c[8]+')':'n/a')+(rev(c)!=null?'<br>Money from entry fees: '+rev(c).toFixed(2)+' M EUR':'')+'<br><span style="opacity:.7">'+c[9]+'</span>');
+    m.bindTooltip(c[0], { direction:'top', offset:[0,-r] });
+    bounds.push([c[1],c[2]]);
+  });
+  map.fitBounds(bounds.filter(b=>b[0]>30 && b[1]>-130 && b[1]<40), { padding:[30,30] });
+  const legend = L.control({ position:'bottomleft' });
+  legend.onAdd = () => { const d=L.DomUtil.create('div'); d.style.cssText='background:rgba(255,255,255,.9);color:#191919;padding:6px 8px;border-radius:6px;font-size:11px';
+    d.innerHTML='Circle size: 60,000 runners <span style="display:inline-block;width:32px;height:32px;border-radius:50%;background:#9ec5f4;vertical-align:middle"></span> 10,000 <span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#9ec5f4;vertical-align:middle"></span><br>Entry fee<br>'+ramp.map((c,i)=>'<span style="display:inline-block;width:14px;height:10px;background:'+c+'"></span>').join('')+'<br>'+fmin+' &rarr; '+fmax+' EUR'; return d; };
+  legend.addTo(map);
+  setTimeout(()=>map.invalidateSize(), 50);
+}
+
+
+// London
+const LD = {"sy": [1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026], "sv": [7055, 16350, 16500, 16992, 17500, 19261, 21485, 22469, 24452, 26500, 24500, 24500, 25000, 26000, 27000, 27134, 29500, 30663, 31582, 32620, 31156, 33297, 32746, 32746, 35600, 33578, 36396, 35037, 35884, 36956, 35303, 37227, 34631, 36337, 38020, 39523, 40048, 40926, 42906, 36401, 42000, 49272, 54218, 57449, 59830], "ay": [1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2022, 2023, 2024, 2025, 2026, 2027], "av": [20000, 90000, 60000, 70000, 83000, 80000, 80000, 73000, 72000, 73000, 79000, 83000, 68000, 72000, 79000, 68000, 78000, 96000, 87000, 93000, 92000, 99000, 111000, 108000, 132000, 119000, 128000, 120000, 155000, 163000, 163926, 170150, 167449, 169682, 172888, 247069, 253930, 386050, 414168, 457861, 350000, 410000, 578304, 840318, 1133813, 1338544], "fy": [2013, 2018, 2019, 2022, 2023, 2024, 2025, 2026, 2027], "uk": [32, 39, 39, 49, 49.99, 69.99, 69.99, 79.99, 79.99], "intl": [null, 80, 80, null, 125, 146, 225, 225, 275], "avg": [null, 51.3, 51.3, null, 72.5, 92.8, 116.5, 123.5, 138.5], "cpi": [32.0, 34.4, 35.1, 39.6, 42.5, 43.5, 45.0, 46.4, 47.4], "ry": [2018, 2019, 2023, 2024, 2025, 2026], "rn": [40926, 42906, 49272, 54218, 57449, 59830], "ra": [51.3, 51.3, 72.5, 92.8, 116.5, 123.5], "rv": [2.44, 2.55, 4.14, 5.84, 7.76, 8.57]};
+let londonBuilt = false;
+function yoyPlugin(vals){ return { id:'yoyL', afterDatasetsDraw(ch){ const m=ch.getDatasetMeta(0), c=ch.ctx; c.save();
+  c.font='bold 11px system-ui,-apple-system,"Segoe UI",sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+  m.data.forEach((el,i)=>{ if(!i) return; const d=(vals[i]/vals[i-1]-1)*100; c.fillStyle = d>=0 ? C.part : '#d23c3c';
+    c.fillText((d>=0?'+':'')+d.toFixed(0)+'%', el.x, el.y-17); }); c.restore(); } }; }
+function buildLondon(){
+  if (londonBuilt) return; londonBuilt = true;
+  const fy = LD.fy.map(String);
+  new Chart(document.getElementById('l-fees'), { type:'line',
+    data:{ labels:fy, datasets:[
+      { label:'Average fee paid (30% international)', data:LD.avg, borderColor:C.text, backgroundColor:C.text, borderWidth:3.5, pointRadius:4, pointBorderColor:C.surface, pointBorderWidth:2, spanGaps:true },
+      { label:'International ballot fee', data:LD.intl, borderColor:C.s2, backgroundColor:C.s2, borderWidth:2, pointRadius:4, pointBorderColor:C.surface, pointBorderWidth:2, spanGaps:true },
+      { label:'UK ballot fee', data:LD.uk, borderColor:C.s1, backgroundColor:C.s1, borderWidth:2, pointRadius:4, pointBorderColor:C.surface, pointBorderWidth:2 },
+      { label:'2013 UK fee raised with UK inflation only', data:LD.cpi, borderColor:C.neutral, borderWidth:2, borderDash:[5,4], pointRadius:0 },
+    ]},
+    options:{ aspectRatio:2.4, interaction:{mode:'index',intersect:false}, layout:{padding:{top:22,right:24}},
+      scales:axes({ title:{display:true,text:'GBP'} }),
+      plugins:{ tooltip:{ callbacks:{ label: ctx => ctx.raw==null ? null : ctx.dataset.label+': '+ctx.raw+' GBP' } } } },
+    plugins:[{ id:'lFeeLabels', afterDatasetsDraw(ch){ const c=ch.ctx; c.save(); c.font='bold 11px system-ui,-apple-system,"Segoe UI",sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+      [[1,C.s2],[2,C.s1]].forEach(([di,col])=>{ const m=ch.getDatasetMeta(di); c.fillStyle=col;
+        m.data.forEach((el,i)=>{ const v=ch.data.datasets[di].data[i]; if(v!=null) c.fillText('£'+v, el.x, el.y-8); }); }); c.restore(); } }] });
+  const sy = LD.sy.map(String);
+  new Chart(document.getElementById('l-part'), { type:'bar',
+    data:{ labels:sy, datasets:[{ label:'Runners', data:LD.sv, backgroundColor: sy.map(y=>y==='2026'?C.part+'80':C.part), borderColor:C.surface, borderWidth:1 }]},
+    options:{ aspectRatio:2.4, layout:{padding:{top:4,right:10}}, plugins:{ noBarLabels:true, legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => ctx.raw.toLocaleString()+(sy[ctx.dataIndex]==='2026'?' finishers':' starters') } } },
+      scales:axes() } });
+  const ay = LD.ay.map(String);
+  new Chart(document.getElementById('l-apps'), { type:'bar',
+    data:{ labels:ay, datasets:[{ label:'Ballot applicants', data:LD.av, backgroundColor:C.part+'b3', borderColor:C.surface, borderWidth:1 }]},
+    options:{ aspectRatio:2.4, plugins:{ noBarLabels:true, legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => ctx.raw.toLocaleString()+' applicants' } } }, scales:axes() } });
+  const ey = LD.fy.filter(y => LD.ay.includes(y));
+  new Chart(document.getElementById('l-elast'), { type:'scatter',
+    data:{ datasets:[{ label:'Edition', data:ey.map(y=>({ x:LD.uk[LD.fy.indexOf(y)], y:LD.av[LD.ay.indexOf(y)], yr:y })),
+      showLine:true, borderColor:C.neutral, borderWidth:1.5, backgroundColor:C.s1, pointRadius:7, pointHoverRadius:9, pointBorderColor:C.surface, pointBorderWidth:2 }]},
+    options:{ aspectRatio:2.4, layout:{padding:{top:20,right:40}}, plugins:{ legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => ctx.raw.yr+': '+ctx.raw.y.toLocaleString()+' applicants, UK fee '+ctx.raw.x+' GBP' } } },
+      scales:{ x:{ title:{display:true,text:'UK ballot fee (GBP)'}, grid:{color:C.grid}, ticks:{color:C.text} },
+               y:{ title:{display:true,text:'Applicants'}, grid:{color:C.grid}, ticks:{color:C.text} } } },
+    plugins:[{ id:'lyr', afterDatasetsDraw(ch){ const m=ch.getDatasetMeta(0), c=ch.ctx; c.save();
+      c.font='bold 11px system-ui,-apple-system,"Segoe UI",sans-serif'; c.fillStyle=C.text; c.textAlign='left'; c.textBaseline='middle';
+      m.data.forEach((el,i)=>c.fillText(ey[i], el.x+10, el.y+(i%2?12:-10))); c.restore(); } }] });
+  new Chart(document.getElementById('l-rev'), { type:'bar',
+    data:{ labels:LD.ry.map(String), datasets:[{ unit:'M€', label:'Money from entry fees (M EUR)', data:LD.rv, backgroundColor:C.rev, borderColor:C.surface, borderWidth:1 }]},
+    options:{ aspectRatio:2.4, layout:{padding:{top:34,right:20}}, plugins:{ legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => { const i=ctx.dataIndex; return ctx.raw.toFixed(2)+' M EUR ('+LD.rn[i].toLocaleString()+' runners x '+LD.ra[i]+' GBP average)'; } } } },
+      scales:axes({ title:{display:true,text:'M EUR'} }) },
+    plugins:[yoyPlugin(LD.rv)] });
+}
+
+// London vs Paris
+const LV = {"y": ["2005", "2006", "2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"], "luk": [null, null, null, null, null, null, null, null, 37.7, null, null, null, null, 44.1, 44.5, null, null, 57.5, 57.5, 82.7, 81.7, 93.1, 93.1], "lit": [null, null, null, null, null, null, null, null, null, null, null, null, null, 90.4, 91.2, null, null, null, 143.7, 172.5, 262.7, 262.0, 320.2], "lav": [null, null, null, null, null, null, null, null, null, null, null, null, null, 58.0, 58.5, null, null, null, 83.4, 109.6, 136.0, 143.8, 161.3], "pa": [null, null, null, null, null, null, null, null, null, null, 87.5, 94.5, 97.5, 104, 119, null, null, 125, 120, 130, 150, 157, 169], "lr": [35600, 33578, 36396, 35037, 35884, 36956, 35303, 37227, 34631, 36337, 38020, 39523, 40048, 40926, 42906, null, 36401, 42000, 49272, 54218, 57449, 59830, null], "pr": [28857, 30669, 26880, 28846, 30334, 30815, 31133, 32980, 38690, 39115, 40172, 41708, 42483, 42095, 49155, null, null, 45000, 50780, 55922, 56950, 58853, null], "lrev": [null, null, null, null, null, null, null, null, null, null, null, null, null, 2.37, 2.51, null, null, null, 4.11, 5.94, 7.81, 8.6, null], "prev": [null, null, null, null, null, null, null, null, null, null, 3.52, 3.94, 4.14, 4.38, 5.85, null, null, 5.62, 6.09, 7.27, 8.54, 9.24, null], "fx": [null, null, 1.4621, 1.2589, 1.1232, 1.1667, 1.1527, 1.2338, 1.1777, 1.2411, 1.3785, 1.2239, 1.1413, 1.1304, 1.1399, 1.1248, 1.1636, 1.1731, 1.1499, 1.1814, 1.1676, 1.1645, 1.1645]};
+let lvpBuilt = false;
+function endFlag(dsIdx, code){ return { id:'ef'+dsIdx+code, afterDatasetsDraw(ch){ const m=ch.getDatasetMeta(dsIdx); if(m.hidden) return;
+  let last=null; m.data.forEach((el,i)=>{ if(ch.data.datasets[dsIdx].data[i]!=null) last=el; }); if(!last) return;
+  const im=FLAGS[code]; if(im && im.complete && im.naturalWidth>0) ch.ctx.drawImage(im, last.x+8, last.y-7, 20, 14); } }; }
+function buildLvp(){
+  if (lvpBuilt) return; lvpBuilt = true;
+  const lbl = { id:'lvlbl', afterDatasetsDraw(ch){ const c=ch.ctx; c.save(); c.font='bold 11px system-ui,-apple-system,"Segoe UI",sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+    [0,3].forEach(di=>{ const m=ch.getDatasetMeta(di); c.fillStyle = di===0? C.s1 : C.text;
+      m.data.forEach((el,i)=>{ const v=ch.data.datasets[di].data[i]; if(v!=null) c.fillText(Math.round(v)+' €', el.x, el.y+(di===0?-8:18)); }); }); c.restore(); } };
+  new Chart(document.getElementById('lv-fees'), { type:'line',
+    data:{ labels:LV.y, datasets:[
+      { label:'Paris average fee', data:LV.pa, borderColor:C.s1, backgroundColor:C.s1, borderWidth:3.5, pointRadius:4, pointBorderColor:C.surface, pointBorderWidth:2, spanGaps:true },
+      { label:'London UK fee', data:LV.luk, borderColor:C.s1, backgroundColor:C.s1, borderWidth:2, borderDash:[6,4], pointRadius:3, spanGaps:true },
+      { label:'London foreign fee', data:LV.lit, borderColor:C.s2, backgroundColor:C.s2, borderWidth:2, borderDash:[6,4], pointRadius:3, spanGaps:true },
+      { label:'London average (30% foreign)', data:LV.lav, borderColor:C.text, backgroundColor:C.text, borderWidth:3.5, pointRadius:4, pointBorderColor:C.surface, pointBorderWidth:2, spanGaps:true },
+    ]},
+    options:{ aspectRatio:2.2, interaction:{mode:'index',intersect:false}, layout:{padding:{top:22,right:40}},
+      scales:axes({ title:{display:true,text:'EUR'} }),
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ctx.raw==null? null : ctx.dataset.label+': '+ctx.raw+' EUR' } } } },
+    plugins:[lbl, endFlag(0,'fr'), endFlag(1,'gb'), endFlag(2,'gb'), endFlag(3,'gb')] });
+  new Chart(document.getElementById('lv-part'), { type:'bar',
+    data:{ labels:LV.y.slice(0,-1), datasets:[
+      { label:'London', data:LV.lr.slice(0,-1), backgroundColor:C.part, borderColor:C.surface, borderWidth:1 },
+      { label:'Paris', data:LV.pr.slice(0,-1), backgroundColor:'#8fd3b9', borderColor:C.surface, borderWidth:1 } ]},
+    options:{ aspectRatio:2.2, plugins:{ noBarLabels:true, legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => ctx.raw==null? null : ctx.dataset.label+': '+ctx.raw.toLocaleString()+' runners' } } }, scales:axes() } });
+  const ry = LV.y.filter((y,i)=>LV.lrev[i]!=null || LV.prev[i]!=null);
+  const pick = a => ry.map(y=>a[LV.y.indexOf(y)]);
+  new Chart(document.getElementById('lv-rev'), { type:'bar',
+    data:{ labels:ry, datasets:[
+      { unit:'M€', label:'London', data:pick(LV.lrev), backgroundColor:C.rev, borderColor:C.surface, borderWidth:1 },
+      { unit:'M€', label:'Paris', data:pick(LV.prev), backgroundColor:'#c4b0fb', borderColor:C.surface, borderWidth:1 } ]},
+    options:{ aspectRatio:2.2, layout:{padding:{top:20,right:20}}, plugins:{ legend:{display:false},
+      tooltip:{ callbacks:{ label: ctx => ctx.raw==null? null : ctx.dataset.label+': '+ctx.raw.toFixed(2)+' M EUR' } } },
+      scales:axes({ title:{display:true,text:'M EUR'} }) } });
+}
+
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('tb-'+name).classList.add('active');
+  if (name === 'majors') buildMajors();
+  if (name === 'caps') buildCaps();
+  if (name === 'london') buildLondon();
+  if (name === 'lvp') buildLvp();
+}
+showTab('caps');
+</script>
+</body>
+</html>

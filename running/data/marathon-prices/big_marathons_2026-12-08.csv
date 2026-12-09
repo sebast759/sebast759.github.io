@@ -1,0 +1,37 @@
+name,iso,lat,lon,fee_resident_eur,fee_international_eur,avg_fee_eur,participants,participants_type,edition,revenue_m_eur,fee_note,group
+New York,us,40.713,-74.006,290,329,302,61146,finishers,2026,18.47,315 USD US non-member / 358 USD international,Major
+London,gb,51.507,-0.128,93,319,161,59830,finishers,2026,9.63,79.99 GBP UK / 275 GBP international (2027),"Major, capital"
+Paris,fr,48.857,2.352,169,169,157,58853,runners,2026,9.24,135-179 tiers 2026; 169 flat 2027,"Major, capital"
+Berlin,de,52.52,13.405,215,215,205,56000,entrants,2026,11.48,"205 (2026), 215 (2027)","Major, capital"
+Chicago,us,41.878,-87.63,230,239,233,54581,finishers,2026,12.72,250 USD US / 260 USD international (2027),Major
+Manchester,gb,53.481,-2.243,111,111,111,39950,places sold,2026,4.43,95.84 GBP allocation incl. booking fee,Big city
+Tokyo,jp,35.676,139.65,116,212,145,38773,runners,2026,5.62,"19,800 JPY Japan / 230 USD overseas",Major
+Sydney,au,-33.869,151.209,168,198,177,36296,finishers,2026,6.42,280 AUD AU/NZ / 330 AUD international,Major
+Cape Town,za,-33.925,18.424,41,201,89,18500,finishers,2026,1.65,"800 ZAR South Africa / 3,900 ZAR international",Major
+Valencia,es,39.47,-0.376,130,130,130,36000,bibs,2026,4.68,80-180 EUR tiers,Big city
+Rome,it,41.903,12.496,109,109,109,36000,entrants,2026,3.92,89 / 99 / 119 / 129 EUR tiers (2026),Capital
+Barcelona,es,41.385,2.173,85,85,85,32000,registered,2026,2.72,70 / 80 / 90 / 100 EUR tiers,Big city
+Amsterdam,nl,52.37,4.895,145,145,145,32000,places,2026,4.64,145 EUR,Capital
+Copenhagen,dk,55.676,12.568,136,136,136,30000,places,2027,4.08,995 DKK + 20 admin (2027),Capital
+Washington DC,us,38.907,-77.037,221,221,221,30191,finishers,2025,6.67,240 USD standard (Marine Corps Marathon),Capital
+Boston,us,42.36,-71.059,248,248,239,29033,finishers,2026,6.94,"260 USD (2026), 270 USD (2027), qualifier only",Major
+Honolulu,us,21.307,-157.858,202,235,212,28746,entrants,2025,6.09,"2026: US/Canada 185-255 USD, Hawaii 165-255, intl 190-320 USD tiers",Big city
+Los Angeles,us,34.052,-118.244,202,202,202,27000,runners,2026,5.45,~220 USD incl. fees (approx.),Big city
+Athens,gr,37.984,23.728,75,165,102,25000,cap,2026,2.55,75 EU Advanced / 165 non-EU,Capital
+Stockholm,se,59.329,18.069,151,151,151,24722,accepted,2026,3.73,119-183 EUR (2027),Capital
+Dublin,ie,53.35,-6.26,130,130,130,22500,cap,2027,2.92,"110 (2026), 130 (2027)",Capital
+Hamburg,de,53.551,9.994,129,129,129,15523,finishers,2026,2.0,99-159 EUR tiers,Big city
+Frankfurt,de,50.11,8.682,144,144,144,19676,registered,2026,2.83,111-176 EUR tiers (2027),Big city
+Rotterdam,nl,51.924,4.478,155,155,155,18000,starters,2026,2.79,"155 EUR (2026), 150 (2025), 110 (2024)",Big city
+Seville,es,37.389,-5.984,42,82,54,17000,participants,2026,0.92,"2027: 82.10 EUR general, 20.85 / 41.74 / 62.61 EUR Seville province residents",Big city
+Madrid,es,40.417,-3.704,98,98,98,15000,marathon entrants,2026,1.47,95 then 100 EUR (2026); 150 EUR waiting list,Capital
+Vienna,at,48.208,16.373,155,155,155,15000,places,2027,2.33,from 155 EUR (2027),Capital
+Lisbon,pt,38.722,-9.139,102,102,102,15000,participants,2026,1.53,70 to 134 EUR tiers (2026),Capital
+Brighton,gb,50.823,-0.137,90,90,90,14000,participants,2026,1.26,"74.99 GBP early bird, 79.99 GBP standard (2027)",Big city
+Warsaw,pl,52.23,21.012,98,98,98,14000,entry limit,2026,1.37,75 / 90 / 105 / 120 EUR tiers,Capital
+Prague,cz,50.075,14.438,95,95,95,9041,starters,2026,0.86,70 / 95 / 120 EUR tiers,Capital
+Toronto,ca,43.653,-79.383,148,148,148,9500,places (sold out),2026,1.41,190 CAD + 27.62 processing (2026),Big city
+Budapest,hu,47.498,19.04,118,118,118,7500,finishers,2025,0.89,105-130 EUR (foreign),Capital
+Ottawa,ca,45.421,-75.697,99,99,99,3862,finishers,2026,0.38,110-180 CAD,Capital
+Oslo,no,59.913,10.752,102,102,102,4180,runners expected,2026,0.43,"1,200 NOK",Capital
+Helsinki,fi,60.17,24.938,95,95,95,,n/a,2027,,75 early / 115 standard,Capital
