@@ -245,8 +245,9 @@ label{display:block;margin:8px 0;max-width:560px}input{padding:6px;width:120px;f
 <table>
 <tr><th>Bank product</th><th>What the client receives</th><th>Under NHR</th><th>Decision</th></tr>
 <tr><td>Dividend swap, dividend future, total return swap</td><td>A derivative payment equal to the dividend</td><td>Derivative result, taxed at 28%, nets with the price drop</td><td class="no">No benefit</td></tr>
-<tr><td>Share loan or repo over the dividend date</td><td>A cash payment in place of the dividend ("manufactured dividend")</td><td>Grey zone: not a company dividend. Exempt only if Portugal places it under a treaty article that lets the paying country tax it</td><td class="q">Under research</td></tr>
+<tr><td>Share loan or repo over the dividend date</td><td>A cash payment in place of the dividend ("manufactured dividend")</td><td>Capital income, but neither a dividend nor interest: it falls under "other income", taxed in Portugal for most countries. And the price difference of a repo is not a capital loss</td><td class="no">No benefit</td></tr>
 <tr><td>Packaged share trade: shares sold to the client before the ex-date, exit price agreed in advance, financed by the bank</td><td>The real dividend, as owner on the record date</td><td>Same as the house trade, in larger size and without the client's capital. But no market risk at all: the easiest case to attack as a purchase made for the exemption (ruling 27576)</td><td class="q">Possible, weaker</td></tr>
+<tr><td>Structured note in bond form: large coupon, redemption below par</td><td>A coupon, then less than the amount invested</td><td>On the letter of the law: coupon exempt as interest, shortfall deductible. But the tax authority may requalify a payment whose substance differs from its form (art. 5(8) CIRS), and a purpose-built note is reportable by the bank</td><td class="q">Unclear, weaker than a plain bond</td></tr>
 <tr><td>Withholding-tax arbitrage: shares moved over the dividend date to a holder taxed less at source</td><td>A share of the tax saved</td><td>The practice prosecuted or outlawed in Germany, France and Denmark. The client is not the low-tax holder anyway</td><td class="no">Refused</td></tr>
 </table>
 <h3>Why the house-made trade is probably the cleanest</h3>
@@ -257,20 +258,42 @@ label{display:block;margin:8px 0;max-width:560px}input{padding:6px;width:120px;f
 <li><b>Banks are unlikely to offer it.</b> Since the dividend-arbitrage cases, compliance teams avoid dividend-date trades with a tax purpose. The field is open to an adviser.</li>
 <li><b>It has to be tailored.</b> The programme depends on each client's gains, on what was held under or over 365 days, on the income bracket and on the broker. That is advice, not a product.</li>
 </ul>
+<h3>The avenue that came out of this: bonds bought above par</h3>
+<ul>
+<li><b>Interest is exempt like dividends.</b> Every treaty checked lets the paying country tax interest, so foreign interest meets the NHR test, whatever is actually withheld (ruling 20766 on interest; rulings 20912 and 27576 on the principle).</li>
+<li><b>A bond with a high coupon trades above par and is redeemed at par.</b> The coupons are exempt interest. The premium paid over par is a capital loss at redemption, in the same 28% balance as share gains (art. 10(1)(b)(4) and 72(1)(c)).</li>
+<li><b>No rule spreads the premium over the coupons or refuses the loss.</b> None was found in the code. No ruling exists either way.</li>
+<li><b>What does not work:</b> buying just before a coupon and selling just after. Prices are taken without accrued interest, so no loss appears.</li>
+</ul>
+<table>
+<tr><th>Illustration: EUR 100,000 in a bond at 107, 8% coupon, redeemed at 100 in 18 months</th><th class="n">EUR</th></tr>
+<tr><td>Coupons received: exempt</td><td class="n">+11,200</td></tr>
+<tr><td>Redemption below the purchase price: capital loss</td><td class="n">&minus;6,540</td></tr>
+<tr><td>Return before tax: an ordinary bond return, about 3% a year</td><td class="n">+4,660</td></tr>
+<tr class="tot"><td>Tax saved on other gains, 28% of the loss</td><td class="n ok">+1,830</td></tr>
+</table>
+<ul>
+<li><b>Against the share trade:</b> no dividend calendar, no one-day share risk, no hedge, and the capital earns a normal bond return meanwhile. But the capital is tied up, and the loss comes slowly: about EUR 1.5 million of such bonds to offset EUR 100,000.</li>
+<li><b>Conditions:</b> issuer in a treaty country and not blacklisted; held under two years, because a listed security held longer loses 10 to 30% of its loss (art. 43(5)).</li>
+<li><b>Possible bonus, to confirm:</b> a bond held more than 365 days gives a long-term loss, which avoids the open question on one-day losses against long-term gains.</li>
+<li><b>Risk:</b> the general anti-abuse rule, if the bond is bought only for this mismatch. Numbers above are an illustration, not market prices.</li>
+</ul>
+
 <h3>Avenues to explore</h3>
 <table>
 <tr><th>Avenue</th><th>Why it matters</th><th>Status</th></tr>
+<tr><td><b>Bonds bought above par</b></td><td>Exempt coupons and a deductible loss at redemption, with no dividend calendar and no one-day share risk</td><td class="q">Works on the letter of the law, no ruling. Question for the tax adviser: priority</td></tr>
 <tr><td><b>Swiss capital-reserve dividends</b></td><td>No Swiss withholding, no stamp duty, the largest single dividends (Sunrise 7.4%, EFG 3.7%)</td><td class="q">Question for the tax adviser: priority</td></tr>
 <tr><td><b>UAE shares</b></td><td>No withholding, dividends of 4 to 8% (Emaar, Air Arabia, Dubai Islamic Bank)</td><td class="q">Question for the tax adviser: priority</td></tr>
-<tr><td><b>Interest in place of dividends</b></td><td>Foreign interest may also be exempt under NHR. A high-coupon bond bought above par would pay exempt interest and be redeemed at a loss, with no dividend calendar and no one-day share risk</td><td class="q">Under research: is the loss on redemption deductible</td></tr>
-<tr><td><b>Structured note from a bank</b></td><td>A note paying a large coupon and redeemed below par, made to measure</td><td class="q">Under research: coupon as interest, shortfall as capital loss</td></tr>
-<tr><td><b>Treaties that let the source country tax "other income"</b></td><td>In those countries a manufactured dividend or a fund distribution could qualify</td><td class="q">Under research</td></tr>
+<tr><td><b>Funds in countries whose treaty lets the source country tax "other income"</b></td><td>Fund distributions were refused because they are "other income", taxable only in Portugal under the Luxembourg and Irish treaties. The treaties with Singapore, Norway, Denmark, Canada, Brazil, Chile and Mexico share that right, so a fund domiciled there could qualify</td><td class="q">To study: local withholding, access to these funds</td></tr>
 <tr><td><b>Funds with corporate form</b></td><td>If an Irish plc or a Luxembourg SICAV pays a true dividend under the treaty, ETFs reopen: no company risk, distributions of 2.5 to 6.3%</td><td class="q">Question for the tax adviser; against published rulings</td></tr>
+<tr><td><b>Structured note from a bank</b></td><td>A large coupon and a redemption below par, made to measure</td><td class="q">Unclear: exposed to requalification; weaker than a plain bond</td></tr>
 <tr><td><b>Bank execution and financing</b></td><td>Block trades and financed positions remove the capital limit without changing the trade</td><td class="q">To ask an equity finance desk</td></tr>
 <tr><td><b>Purpose clause of the new UK treaty</b></td><td>Decides whether ruling 27576 can be turned against the core market</td><td class="q">To read</td></tr>
 <tr><td><b>Measured costs and ex-date behaviour</b></td><td>The 8 bp trading cost is assumed; the price does not fall by exactly the dividend</td><td class="q">Backtest to run on the 2026 events</td></tr>
 <tr><td><b>Wider universe</b></td><td>More Australian names (franking to verify on each notice), UK companies with over-the-counter ADRs, other Euronext listings</td><td class="q">To screen</td></tr>
 </table>
+<p><small>Closed by the research: manufactured dividends, share-loan fees and repo differentials (other income, no capital loss); swaps, forwards, warrants and certificates (derivative result, never exempt). No evidence was found of banks selling such products to NHR residents, nor of the tax authority using the anti-abuse rule against one.</small></p>
 
 <h2>7. How the service is delivered</h2>
 <ul>
@@ -301,6 +324,7 @@ label{display:block;margin:8px 0;max-width:560px}input{padding:6px;width:120px;f
 <li><b>Purpose test in the treaties.</b> In ruling 27576 (January 2025) the tax authority refused the NHR exemption on a UAE dividend because the taxpayer stated that the purchase depended on obtaining it: the treaty's anti-abuse clause removed the treaty, and with it the exemption. The new UK treaty, in force since 29 December 2025, is expected to contain the same clause (to check). A share bought for one day around its dividend is exposed to this argument. With the short-against-long point, this is the main question for the tax opinion.</li>
 <li><b>Swiss capital-reserve dividends: priority question.</b> A Swiss listed company pays its annual dividend out of capital contribution reserves, with no capital reduction and no Swiss withholding. For a resident individual, is it income under art. 5(2)(h) CIRS ("lucros e reservas"), exempt under former art. 81(5)(a) and art. 10 of the Portugal&ndash;Switzerland treaty? Or is it a return of capital that reduces the acquisition cost, as in rulings 12960 and 25365? A binding ruling request on one named case would settle it.</li>
 <li><b>UAE shares: priority question.</b> The UAE is on the blacklist (Portaria 150/2004). Does art. 43(7) CIRS refuse the capital loss on shares of a UAE company sold on the Dubai or Abu Dhabi exchange, where the counterparty is anonymous or is the local clearing house? And does the purpose test of the treaty (ruling 27576) put the exemption at risk, with 35% as the fallback rate?</li>
+<li><b>Bonds bought above par: priority question.</b> A listed bond of an issuer in a treaty country is bought above par and held to redemption, 12 to 24 months. Are the coupons exempt under former art. 81(5)(a) and treaty art. 11, and is the premium a deductible loss under art. 10(1)(b)(4), with no amortisation against the coupons? Does the general anti-abuse rule apply?</li>
 <li><b>ADRs.</b> The source of a dividend paid through a foreign depositary can be questioned (accountants' NHR guide).</li>
 <li><b>Anti-abuse.</b> The general rule (art. 38(2) LGT) has no precedent on market dividend capture. An index hedge and real one-day stock risk are the substance of the trade.</li>
 <li><b>Disclosure.</b> Converting taxable gains into exempt income is reportable under DAC6 (Lei 26/2020), including when purely domestic. The promoter reports within 30 days.</li>
@@ -344,6 +368,7 @@ label{display:block;margin:8px 0;max-width:560px}input{padding:6px;width:120px;f
 <li><a href="https://bofip.impots.gouv.fr/doctrine/pgp/854-PGP">French doctrine: fund distributions to non-residents</a>; <a href="https://www.gesetze-im-internet.de/estg/__49.html">German income tax act &sect;49</a>; <a href="https://www.revenue.ie/en/tax-professionals/tdm/income-tax-capital-gains-tax-corporation-tax/part-27/27-01a-02.pdf">Irish Revenue: funds</a></li>
 <li>Withholding by country: <a href="https://taxsummaries.pwc.com/quick-charts/withholding-tax-wht-rates">PwC worldwide withholding rates</a>; <a href="https://taxsummaries.pwc.com/portugal/corporate/withholding-taxes">PwC: Portugal's treaties</a>; <a href="https://www.sec.gov/Archives/edgar/data/811809/000119312525185641/d941636d20f.htm">BHP annual report: franked dividends</a>; <a href="https://holcim.com/media/media-releases/2026-annual-general-meeting">Holcim: 2026 distribution from reserves</a>; <a href="https://cms.law/en/prt/publication/nhr-regime-dividends-from-dubai">CMS: NHR and Dubai dividends</a>; <a href="https://www.gov.hk/en/residents/taxes/stamp/stamp_duty_rates.htm">Hong Kong stamp duty</a>; <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-shares/basics-of-stamp-duty-for-shares/learning-the-basics-for-shares">Singapore stamp duty</a></li>
 <li>Rulings on the extensions: <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_28557.pdf">28557 (no treaty)</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_12960.pdf">12960</a> and <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/circ/Documents/PIV_25365.pdf">25365 (return of capital)</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_20912.pdf">20912</a> and <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/DSRI/Documents/PIV_27576.pdf">27576 (UAE, purpose test)</a></li>
+<li>Interest and other income: <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_20766.pdf">ruling 20766</a>; <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs5.aspx">CIRS art. 5</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs10.aspx">art. 10</a>; <a href="https://orange-chicory-x7js.squarespace.com/insights/sicav-distributions">Kore Partners on SICAV distributions</a></li>
 <li><a href="https://www.ii.co.uk/analysis-commentary/ftse-100-ex-dividend-dates-december-2026-ii541047">FTSE 100 ex-dividend dates, December 2026</a></li>
 </ul>
 <p><small>This document is not tax advice and not an offer. Tax points were read on 8 December 2026 and have not been reviewed by a lawyer.</small></p>

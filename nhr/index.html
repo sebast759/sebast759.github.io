@@ -1,0 +1,375 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NHR dividend capture | Proposal</title><style>body{font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#20303b;background:#f3f5f6;margin:0}
+main{max-width:1000px;margin:32px auto;padding:40px 48px;background:white}
+h1{font-size:38px;line-height:1.15;margin:8px 0 4px}h2{border-top:1px solid #d5dfe3;padding-top:22px;margin-top:40px;color:#164e63;font-size:24px}
+h3{color:#164e63;font-size:18px;margin:30px 0 6px}h4{font-size:15px;margin:18px 0 4px}
+small{color:#526570}.lead{font-size:19px;color:#164e63;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 18px}td,th{text-align:left;padding:9px 10px;border-bottom:1px solid #d5dfe3;vertical-align:top}
+th{background:#e8f0f3}td.n,th.n{text-align:right;white-space:nowrap}tr.tot td{font-weight:700;border-top:2px solid #164e63}
+tr.grp td{background:#f3f7f8;font-weight:700;color:#164e63}
+a{color:#086788}aside{background:#eef4f5;padding:14px 18px;margin:14px 0}
+img{max-width:100%;height:auto;display:block;margin:10px 0}ul,ol{margin:6px 0 12px;padding-left:22px}li{margin:3px 0}
+.ok{color:#1b7a3d;font-weight:600}.no{color:#b3261e;font-weight:600}.q{color:#b25c00;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}.card{background:#eef4f5;padding:14px 16px}
+.card b{display:block;font-size:26px;color:#164e63;line-height:1.2}.card span{font-size:13.5px;color:#526570}
+label{display:block;margin:8px 0;max-width:560px}input{padding:6px;width:120px;float:right}output{font-size:20px;font-weight:bold;color:#164e63}
+@media(max-width:650px){main{margin:0;padding:16px}table{font-size:12px}td,th{padding:5px}.cards{grid-template-columns:1fr}}</style></head><body><main>
+<small>PROPOSAL | 8 DECEMBER 2026 | SUBJECT TO A PORTUGUESE TAX OPINION</small>
+<h1>NHR dividend capture</h1>
+<p class="lead">A year-end service that reduces the capital gains tax of legacy NHR residents of Portugal.</p>
+
+<div class="cards">
+<div class="card"><b>28%</b><span>tax on realised capital gains (Category G), which the service aims to offset</span></div>
+<div class="card"><b>0%</b><span>tax on the dividend of a UK company: no UK withholding, exempt in Portugal under legacy NHR</span></div>
+<div class="card"><b>0.76%</b><span>net return on the position in one day, on a 3% dividend, after all costs</span></div>
+</div>
+
+<h2>1. The problem we solve</h2>
+<p>A legacy NHR resident receives qualifying foreign dividends tax-free, but pays 28% on realised capital gains. An investor who sells a business stake, a property fund or an appreciated portfolio has a tax bill and no simple way to reduce it without taking market risk.</p>
+<p>The service creates, before 31 December, a capital loss and an exempt dividend of the same size. The investor's wealth is unchanged; the taxable gain is smaller.</p>
+<ol>
+<li><b>Measure.</b> Estimate the year's Category G exposure: realised gains, and latent gains that could be crystallised. Keep assets held under and over 365 days apart.</li>
+<li><b>Target.</b> Set the loss to create: the share of eligible gains to offset.</li>
+<li><b>Screen.</b> Rank upcoming dividend events by net benefit, liquidity and residual risk.</li>
+<li><b>Capture.</b> Hold the shares over the ex-date with a market hedge, and realise the result before 31 December.</li>
+<li><b>Reconcile.</b> Compare losses with the target. If losses exceed gains, crystallise latent gains to reset their cost basis.</li>
+</ol>
+
+<h2>2. Dividend capture mechanism</h2>
+<p>A share falls by about the dividend on the ex-dividend date. The holder is not poorer: the fall is paid back as a dividend. For tax, the two halves are different.</p>
+<table>
+<tr><th>Day before the ex-date</th><th>Ex-date</th><th>Payment date</th></tr>
+<tr><td>Buy the shares before the close.<br>Sell index futures as a market hedge.</td><td>Sell the shares.<br>Close the hedge.</td><td>Receive the dividend.</td></tr>
+<tr><td></td><td><b>Capital loss</b>, about the size of the dividend: Category G, offsets gains taxed at 28%.</td><td><b>Dividend</b>: Category E, exempt under legacy NHR when it comes from a foreign company.</td></tr>
+</table>
+<ul>
+<li>The dividend entitlement survives the sale, so the position lasts one day.</li>
+<li>The futures hedge removes market risk. Its gain or loss is Category G and nets with the share loss in the same annual balance.</li>
+<li>An index hedge leaves one day of company-specific risk. A hedge on the same share would remove it, but would also remove the economic substance of the trade.</li>
+<li>On EUR 100,000 and a 3% dividend: EUR 3,000 received tax-free, EUR 3,000 of loss, EUR 840 of tax saved.</li>
+</ul>
+<h3>In theory, without friction</h3>
+<ul>
+<li>Illustration: a client with EUR 100,000 of realised gains, and eight one-day captures during the year.</li>
+<li>No withholding, no stamp duty, no trading cost; the price falls by exactly the dividend.</li>
+</ul>
+<img src="graphs/fig5_theory_year.png" alt="Cumulated dividends and capital losses over one year, no friction">
+<p><b>Takeaway.</b> Each capture adds a dividend and a capital loss of the same size. Their sum stays at zero: the client is neither richer nor poorer, but holds EUR 100,000 of exempt income and EUR 100,000 of deductible losses.</p>
+<img src="graphs/fig6_theory_tax.png" alt="Year-end tax return under NHR, no friction">
+<p><b>Takeaway.</b> At year end the losses cancel the gain: the taxable balance is zero and the EUR 28,000 of tax disappears. The dividends are declared but exempt. In theory the whole 28% is saved.</p>
+<h3>In practice: friction</h3>
+<ul>
+<li><b>Withholding.</b> A country that taxes the dividend at source takes back part of the 28%. This decides the choice of country.</li>
+<li><b>Stamp duty.</b> A tax on the purchase is paid on the whole position, not on the dividend. This decides the choice of exchange.</li>
+<li><b>Tax status of the income.</b> If Portugal does not treat the income as an exempt dividend, nothing is saved. This rules out funds and CFDs.</li>
+</ul>
+<p>Section 3 tests each instrument against these three frictions.</p>
+
+<h2>3. What we tested</h2>
+
+<h3>3.1 Single stocks</h3>
+<h4>Treatment under NHR</h4>
+<ul>
+<li>A dividend from a foreign company is exempt when the tax treaty allows the source country to tax it. Actual taxation is not required, so a UK dividend with 0% withholding qualifies.</li>
+<li>Foreign withholding cannot be credited against an exempt dividend: it is a pure cost. The trade therefore needs a country that withholds nothing.</li>
+<li>Companies incorporated in Jersey, Guernsey, the Isle of Man, Bermuda or Cayman are on the Portuguese blacklist and have no treaty with Portugal: the dividend is taxed at 35% and the loss is disregarded.</li>
+</ul>
+<h4>How the saving is counted</h4>
+<p>Reference trade, used in every chart below: EUR 100,000 of shares bought the day before a 3% dividend and sold the next day.</p>
+<table>
+<tr><th>Step</th><th>Calculation</th><th class="n">UK company<br>(Euronext or NYSE)</th><th class="n">UK company<br>(London SE)</th><th class="n">French company</th></tr>
+<tr><td>Dividend received = capital loss created</td><td>3% &times; 100,000</td><td class="n">3,000</td><td class="n">3,000</td><td class="n">3,000</td></tr>
+<tr><td><b>Tax saved</b> on the client's gains</td><td>28% &times; 3,000</td><td class="n">+840</td><td class="n">+840</td><td class="n">+840</td></tr>
+<tr><td>Withholding, charged on the <b>dividend</b></td><td>rate &times; 3,000</td><td class="n">0</td><td class="n">0</td><td class="n">&minus;384<br><small>12.8% &times; 3,000</small></td></tr>
+<tr><td>Stamp duty, charged on the <b>purchase</b></td><td>rate &times; 100,000, less 28% of it recovered</td><td class="n">0</td><td class="n">&minus;360<br><small>0.5% &times; 100,000 = 500</small></td><td class="n">&minus;288<br><small>0.4% &times; 100,000 = 400</small></td></tr>
+<tr><td>Trading and hedge cost</td><td>0.08% &times; 100,000</td><td class="n">&minus;80</td><td class="n">&minus;80</td><td class="n">&minus;80</td></tr>
+<tr class="tot"><td>Net saving</td><td></td><td class="n ok">+760</td><td class="n ok">+400</td><td class="n ok">+88</td></tr>
+</table>
+<ul>
+<li><b>Why a 0.5% stamp duty weighs so much.</b> It is charged on the EUR 100,000 purchase, while the tax saving comes from the EUR 3,000 dividend only. EUR 500 of duty is one sixth of the dividend.</li>
+<li><b>Why 28% of the duty comes back.</b> The duty adds to the purchase cost, so the capital loss is EUR 3,500 and not 3,000. The extra 500 of loss saves 140 of tax.</li>
+<li><b>Smaller dividends suffer more.</b> On a 1% dividend the tax saved is EUR 280 and the London stamp duty still costs 360.</li>
+</ul>
+<h4>Country by country</h4>
+<ul>
+<li>We checked 41 countries: what is withheld from an individual resident in Portugal, and what tax is paid on the trade.</li>
+<li>Solid bar: net saving on the reference trade. Dashed: what stamp duty, a transaction tax or exchange fees take.</li>
+<li>Blue: nothing withheld. Orange: 5 to 15% withheld. Grey: 19% or more.</li>
+</ul>
+<img src="graphs/fig4_countries.png" alt="Net saving on the reference trade after withholding, transaction tax and trading cost, by country">
+<p><b>Takeaway.</b> Six countries pay a dividend with nothing withheld: the United Kingdom, Singapore, Hong Kong, Australia, the United Arab Emirates and Switzerland (capital-reserve dividends only). Three of them work: the United Kingdom, through Euronext Amsterdam or the NYSE, Singapore, and Australia for fully franked dividends. Hong Kong carries a 0.1% stamp duty each side and is kept as a second choice for dividends above 6%. Switzerland and the United Arab Emirates are the two extensions to confirm with the tax adviser. Continental Europe and the United States lose between half and all of the saving.</p>
+<h4>The same check, in words</h4>
+<table><tr><th>Share</th><th class="n">Withheld</th><th>Tax on the trade</th><th class="n">Net saving, EUR</th><th>Decision</th></tr><tr class="grp"><td colspan="5">United Kingdom: where we invest</td></tr><tr><td>UK company (Euronext Amsterdam, EUR)<br><small>Shell, Unilever, RELX</small></td><td class="n">0%</td><td>None</td><td class="n">+760</td><td class="ok">Core</td></tr><tr><td>UK company (NYSE, USD)<br><small>AstraZeneca share; ADRs of BAT, BP, HSBC, National Grid, Rio Tinto, GSK, Diageo</small></td><td class="n">0%</td><td>None. The ADR bank keeps about 1% of the dividend</td><td class="n">+730 to +760</td><td class="ok">Core</td></tr><tr><td>UK company (London SE, GBP)<br><small>Legal &amp; General, Aviva, M&amp;G, Investec</small></td><td class="n">0%</td><td>0.5% stamp duty on purchase</td><td class="n">+400</td><td class="no">No: stamp duty is a pure loss</td></tr><tr><td>UK property company, REIT (London SE, GBP)<br><small>Land Securities, British Land, Segro</small></td><td class="n">20%</td><td>0.5% stamp duty on purchase</td><td class="n">&minus;200</td><td class="no">No</td></tr><tr class="grp"><td colspan="5">Other countries that withhold nothing</td></tr><tr><td>Singapore<br><small>DBS, OCBC, UOB, Singtel, Keppel</small></td><td class="n">0%</td><td>Exchange fees 0.09%, a cost like a stamp duty</td><td class="n">+695</td><td class="ok">Yes</td></tr><tr><td>Hong Kong<br><small>HSBC, AIA, CK Hutchison</small></td><td class="n">0%</td><td>0.1% stamp duty each side</td><td class="n">+616</td><td class="q">Second choice: dividends above 6% only</td></tr><tr><td>Australia, fully franked dividend<br><small>BHP, CBA, Westpac, NAB, Rio Tinto Ltd, Woodside, Fortescue, Telstra</small></td><td class="n">0%</td><td>None</td><td class="n">+760</td><td class="ok">Yes: exempt without a treaty (ruling 28557)</td></tr><tr><td>United Arab Emirates<br><small>Emaar, Dubai Islamic Bank, First Abu Dhabi Bank, Emirates NBD, DEWA</small></td><td class="n">0%</td><td>Exchange fees 0.31%, a cost like a stamp duty</td><td class="n">+537</td><td class="q">To confirm with the tax adviser (blacklisted jurisdiction): priority</td></tr><tr><td>Swiss company, dividend paid from capital reserves<br><small>Whole 2026 dividend: Sunrise, EFG, Landis+Gyr, Holcim. Half: UBS, Sika, Lonza</small></td><td class="n">0%</td><td>None</td><td class="n">+760</td><td class="q">To confirm with the tax adviser: priority</td></tr><tr><td>Estonia, Latvia, Cyprus, Malta</td><td class="n">0%</td><td>None found</td><td class="n">+760</td><td class="no">No: too few liquid shares</td></tr><tr class="grp"><td colspan="5">Countries that withhold</td></tr><tr><td>Greece, Saudi Arabia</td><td class="n">5%</td><td>Greece: 0.1% on sales</td><td class="n">+540 to +610</td><td class="no">Not screened: small markets</td></tr><tr><td>China (shares listed in Hong Kong), Brazil, Mexico</td><td class="n">10%</td><td>China: 0.1% each side</td><td class="n">+320 to +460</td><td class="no">No: half of the saving lost</td></tr><tr><td>France</td><td class="n">12.8%</td><td>0.4% on purchase</td><td class="n">+88</td><td class="no">No</td></tr><tr><td>United States, Netherlands, Luxembourg, Hungary, Lithuania, Japan</td><td class="n">15%</td><td>None</td><td class="n">+310</td><td class="no">No: more than half of the saving lost</td></tr><tr><td>Poland, Spain, South Africa, Taiwan, South Korea</td><td class="n">19 to 22%</td><td>0 to 0.3%</td><td class="n">&minus;90 to +190</td><td class="no">No</td></tr><tr><td>Ireland, Norway, Canada, Israel, Italy, Germany, Denmark, Austria</td><td class="n">25 to 27.5%</td><td>Ireland 1%, Italy 0.2%</td><td class="n">+10 or less</td><td class="no">No</td></tr><tr><td>Belgium, Sweden, Finland, New Zealand, Czech Republic, Switzerland (ordinary dividend)</td><td class="n">30 to 35%</td><td>None</td><td class="n">&minus;140 or less</td><td class="no">No</td></tr></table>
+<ul>
+<li><b>ADR.</b> An American depositary receipt: a certificate traded in New York, in dollars, that represents the UK share. A US bank holds the share, passes on the dividend and keeps a fee of about 1% of it. No UK stamp duty and no US tax apply to a UK company's ADR.</li>
+<li><b>REIT.</b> A listed UK property company. Most of its dividend is a "property income distribution", from which the UK withholds 20%, unlike the dividend of an ordinary company.</li>
+<li><b>Fully franked dividend (Australia).</b> A dividend paid out of profits on which the company has already paid Australian corporate tax, at 30%. Australia then withholds nothing from a foreign shareholder. A dividend can be franked in part: the unfranked part is paid out of untaxed profits and Australia withholds 30% on it. Each dividend announcement states the franked percentage.</li>
+<li><b>Swiss capital reserves.</b> Switzerland withholds 35% on a dividend paid out of profits, but nothing on a dividend paid out of money that shareholders once put into the company (share premium). Each company announces which part of its dividend comes from where: in 2026 Holcim paid all of it from these reserves, UBS half, Zurich none.</li>
+<li><b>Withheld.</b> What the custodian deducts by default. A lower treaty rate is obtained later by reclaim; under NHR it stays a cost because an exempt dividend gives no tax credit.</li>
+</ul>
+<p><small>Rates for 2026. Net saving is on the reference trade: EUR 100,000, 3% dividend, after all costs. India is not open to foreign retail investors. Entries marked "none found" and the dividend sizes of the non-UK names are not verified.</small></p>
+<h4>Beyond the United Kingdom</h4>
+<ul>
+<li><b>Singapore: yes.</b> 0% withholding, treaty with Portugal in force, no stamp duty. Same tax result as a UK company. The exchange charges 0.09% for a round trip, which works like a small stamp duty: EUR 65 lost per EUR 100,000. In 2026 the banks paid 1.1 to 2.6% per dividend (DBS quarterly; OCBC and UOB twice a year), Singtel about 2.2% twice. Property trusts (REITs) are excluded: their distributions can be withheld at 10%.</li>
+<li><b>Australia: yes.</b> Nothing is withheld on a "fully franked" dividend, which is what the large banks and miners pay. No treaty with Portugal is in force, but the NHR rule has a clause for countries without a treaty, and the tax authority applied it to dividends in a ruling of December 2025 (28557). No stamp duty. In 2026 the large names paid 1.3 to 2.9% twice a year: BHP, CBA, Westpac, NAB, Rio Tinto Ltd, Woodside, Fortescue, Telstra. Only the fully franked part qualifies, so each dividend notice is checked: ANZ (75 to 80% franked) and Macquarie (35%) are left out.</li>
+<li><b>Hong Kong: second choice, for dividends above 6% only.</b> 0% withholding and a treaty, but 0.1% stamp duty on the purchase and again on the sale: EUR 144 lost per EUR 100,000 on every trade. On a 6% dividend that is under a tenth of the saving. In 2026 the largest Hong Kong dividends were about 3% (Hong Kong &amp; China Gas, Power Assets, CK Infrastructure), so none qualified. Companies taxed as mainland Chinese are excluded: 10% is withheld.</li>
+<li><b>Switzerland: to confirm with the tax adviser, as a priority.</b> A Swiss company can pay its dividend out of money that shareholders once paid in, and Switzerland then withholds nothing. Portuguese law points both ways. The code taxes "profits and reserves" paid to shareholders as dividends, which would make it work as in the UK. But in two rulings on other situations (12960, a capital reduction; 25365, a company's share premium) the tax authority treated repaid capital as not being income and as lowering the cost of the share, which would leave no loss. No ruling covers a listed foreign share. In 2026, Sunrise (7.4% of the price), EFG International (3.7%), Landis+Gyr (2.7%) and Holcim (2.4%) paid their whole dividend this way, UBS, Sika and Lonza half of it. A yes would add the largest events of the programme. The worst case costs only the trading fees.</li>
+<li><b>United Arab Emirates: to confirm with the tax adviser, as a priority (blacklisted jurisdiction).</b> Three points.
+<ul>
+<li>The dividend: exempt despite the blacklist, because a treaty exists (rulings 20912 and 23801). This part is settled.</li>
+<li>The loss: Portugal refuses a capital loss when the counterparty of the sale is in a blacklisted territory (art. 43(7)). On the Dubai or Abu Dhabi exchange the buyer, or the clearing house that stands between buyer and seller, is in the UAE. No ruling says how the rule applies to an anonymous sale on an exchange. If the loss is refused, nothing is saved.</li>
+<li>The worst case is worse than elsewhere: if the exemption were refused, as in ruling 27576, the dividend would be taxed at 35% while the loss saves 28%. The trade would then cost 7% of the dividend.</li>
+<li>Why it is worth asking: the dividends are large. In 2026 Emaar paid 8.1% of its price in April and a 3.9% special in November, Dubai Islamic Bank 4.4%, First Abu Dhabi Bank about 3.5%, Emirates NBD 2.8%. Against that, the Dubai exchange charges about 0.31% for a round trip (EUR 223 lost per EUR 100,000), and no index future was found to hedge with.</li>
+</ul></li>
+</ul>
+<h4>The remaining friction: UK stamp duty</h4>
+<ul>
+<li>A purchase on the London Stock Exchange costs 0.5% in stamp duty: a pure loss, larger than the tax saved on a 1% quarterly dividend. We do not buy there.</li>
+<li>Several large UK companies are also listed on a second exchange, Euronext Amsterdam or New York. It is the same company and the same dividend, but the trade settles outside the UK system, so no stamp duty is due.</li>
+</ul>
+<table>
+<tr><th>UK company, bought on</th><th>Names</th><th>Withholding</th><th>Other friction</th><th>Use</th></tr>
+<tr><td>Amsterdam (Euronext), in EUR</td><td>Shell, Unilever, RELX</td><td>0%</td><td>None found</td><td class="ok">Yes</td></tr>
+<tr><td>New York, share, in USD</td><td>AstraZeneca (direct listing since February 2026)</td><td>0%</td><td>None</td><td class="ok">Yes</td></tr>
+<tr><td>New York, ADR, in USD</td><td>BAT, BP, HSBC, National Grid, Rio Tinto, GSK, Diageo, Barclays, NatWest</td><td>0%</td><td>Depositary fee, about 1% of the dividend</td><td class="ok">Yes</td></tr>
+<tr><td>London (London Stock Exchange), in GBP</td><td>Legal &amp; General, Aviva, M&amp;G, Investec</td><td>0%</td><td>0.5% stamp duty</td><td class="no">No</td></tr>
+</table>
+<h4>Return</h4>
+<ul>
+<li>3% dividend, Amsterdam or New York: EUR 760 net on EUR 100,000, or 0.76% in one day.</li>
+<li>For reference, the same 3% dividend bought in London: EUR 400, or 0.40%. Stamp duty takes the difference, which is why London is excluded.</li>
+<li>1.3% quarterly dividend, Amsterdam or New York: EUR 284, or 0.28%. Bought in London, the same event loses money.</li>
+</ul>
+<img src="graphs/fig2_kept.png" alt="Net saving on EUR 100,000 by exchange and dividend size">
+<p><b>Takeaway.</b> For a UK company (Euronext or NYSE), the saving follows the dividend: about EUR 200 on a 1% dividend, 760 on 3%, 1,600 on 6%. Bought in London, the same trade starts EUR 360 behind: it loses money below a 1.57% dividend and gives up EUR 360 on every trade above it. London is excluded.</p>
+
+<h3>3.2 ETFs and funds</h3>
+<h4>Treatment under NHR</h4>
+<ul>
+<li>The Portuguese tax authority treats distributions from Irish and Luxembourg funds as "other income", not dividends. They are not exempt under NHR and are taxed at 28%.</li>
+<li>Sources: binding rulings 755/2018 and 25100 (Luxembourg SICAVs, August 2025) and arbitration decision CAAD 10/2024-T (Irish funds), which the taxpayer lost.</li>
+<li>French-domiciled ETFs lose a further 12.8% to French withholding on their French dividends.</li>
+</ul>
+<h4>Return</h4>
+<ul>
+<li>Distributing ETF over its ex-date: the distribution is taxed at 28% and the loss saves 28%. Net result: EUR &minus;80 on EUR 100,000, the trading cost.</li>
+<li>Long distributing ETF, short accumulating ETF: same result. The accumulating leg removes market risk; it does not change the tax.</li>
+<li>Dedicated fixed-maturity fund that distributes its income and is redeemed at a loss: EUR 100,000 subscribed, EUR 60,000 distributed, loss of EUR 60,000 worth EUR 16,800. The EUR 60,000 of distributions is taxed EUR 16,800. Net zero, before fees.</li>
+</ul>
+<aside>ETFs would be the best instrument if the tax position changed: no company risk, no stamp duty, and distributions of 2.5 to 6.3% once a year on some Luxembourg share classes. One ruling (5298/2019, on a Swiss SICAV) treats a corporate-form fund as paying a dividend. The question is put to the tax adviser; nothing in this proposal depends on it.</aside>
+
+<h3>3.3 CFDs</h3>
+<h4>Treatment under NHR</h4>
+<ul>
+<li>A CFD is a derivative. Its holder receives a contractual adjustment on the ex-date, not a dividend.</li>
+<li>The adjustment is part of the derivative result, Category G, taxed at 28%. It nets against the price drop inside the same contract.</li>
+</ul>
+<h4>Return</h4>
+<ul>
+<li>Long CFD over the ex-date: +3,000 of adjustment and &minus;3,000 of price drop net to zero. No exempt income, no loss. Result: EUR &minus;80, the trading cost.</li>
+<li>A CFD avoids stamp duty, but it avoids the tax benefit with it.</li>
+<li>CFDs and futures remain the right tools for the hedge: an index or sector position, never a short on the same share, which pays the dividend away.</li>
+</ul>
+
+<h2>4. Final comparison</h2>
+<h3>Same trade, six instruments</h3>
+<table><tr><th>EUR 100,000 position, 3% dividend</th><th class="n">UK company<br>(Euronext or NYSE)</th><th class="n">UK company<br>(NYSE, ADR)</th><th class="n">UK company<br>(London SE)</th><th class="n">French share</th><th class="n">Distributing ETF<br>Ireland / Luxembourg</th><th class="n">Long CFD</th></tr><tr><td>Dividend, distribution or adjustment received</td><td class="n">+3,000</td><td class="n">+3,000</td><td class="n">+3,000</td><td class="n">+3,000</td><td class="n">+3,000</td><td class="n">+3,000</td></tr><tr><td>Price drop on the ex-date</td><td class="n">&minus;3,000</td><td class="n">&minus;3,000</td><td class="n">&minus;3,000</td><td class="n">&minus;3,000</td><td class="n">&minus;3,000</td><td class="n">&minus;3,000</td></tr><tr><td>Foreign withholding tax</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">&minus;384</td><td class="n">0</td><td class="n">0</td></tr><tr><td>Depositary fee</td><td class="n">0</td><td class="n">&minus;30</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td>Portuguese tax on the income</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">&minus;840</td><td class="n">0</td></tr><tr><td>Stamp duty or transaction tax</td><td class="n">0</td><td class="n">0</td><td class="n">&minus;500</td><td class="n">&minus;400</td><td class="n">0</td><td class="n">0</td></tr><tr><td>Trading and hedge cost (8 bp, assumed)</td><td class="n">&minus;80</td><td class="n">&minus;80</td><td class="n">&minus;80</td><td class="n">&minus;80</td><td class="n">&minus;80</td><td class="n">&minus;80</td></tr><tr><td>Deductible Category G loss</td><td class="n">3,000</td><td class="n">3,000</td><td class="n">3,500</td><td class="n">3,400</td><td class="n">3,000</td><td class="n">0</td></tr><tr><td>Tax saved on gains, at 28%</td><td class="n">+840</td><td class="n">+840</td><td class="n">+980</td><td class="n">+952</td><td class="n">+840</td><td class="n">0</td></tr><tr class="tot"><td>Net benefit</td><td class="n ok">+760</td><td class="n ok">+730</td><td class="n ok">+400</td><td class="n ok">+88</td><td class="n no">&minus;80</td><td class="n no">&minus;80</td></tr><tr class="tot"><td>Return on the position, one day</td><td class="n ok">+0.76%</td><td class="n ok">+0.73%</td><td class="n ok">+0.40%</td><td class="n ok">+0.09%</td><td class="n no">-0.08%</td><td class="n no">-0.08%</td></tr></table>
+<p><small>The price drop is taken as equal to the dividend. Stamp duty adds to the cost basis, so 28% of it comes back through the loss. French share: 12.8% withholding and 0.4% transaction tax; with 25% withheld at source the result is negative.</small></p>
+<img src="graphs/fig1_income_leg.png" alt="Net saving on the reference trade by instrument">
+<p><b>Takeaway.</b> Of the EUR 840 of tax saved, a UK company bought on Euronext or the NYSE keeps 730 to 760. Bought in London it keeps 400, so London is excluded. Funds and CFDs keep nothing.</p>
+
+<h3>Everything examined</h3>
+<table>
+<tr><th>Instrument</th><th>Examples</th><th>Under NHR and at source</th><th>Decision</th></tr>
+<tr class="grp"><td colspan="4">Retained</td></tr>
+<tr><td>UK company (Euronext Amsterdam, EUR)</td><td>Shell, Unilever, RELX</td><td>Exempt dividend, 0% withholding, no stamp duty</td><td class="ok">Core</td></tr>
+<tr><td>UK company (NYSE, USD), share</td><td>AstraZeneca</td><td>Exempt dividend, 0% withholding, no stamp duty</td><td class="ok">Core</td></tr>
+<tr><td>UK company (NYSE, USD), ADR</td><td>BAT, BP, HSBC, National Grid, Rio Tinto, GSK, Diageo, Barclays, NatWest</td><td>Same, less a depositary fee of about 1% of the dividend</td><td class="ok">Core</td></tr>
+<tr><td>Singapore company (Singapore Exchange, SGD)</td><td>DBS, OCBC, UOB</td><td>Exempt dividend, 0% withholding, no stamp duty</td><td class="ok">Yes</td></tr>
+<tr><td>Australian company, fully franked dividend (ASX, AUD)</td><td>BHP, CBA, Westpac</td><td>Exempt under the no-treaty clause (ruling 28557), 0% withholding</td><td class="ok">Yes</td></tr>
+<tr><td>Hong Kong company (Hong Kong SE, HKD)</td><td>AIA, CK Hutchison, CLP, Hong Kong &amp; China Gas, Power Assets</td><td>Exempt dividend, 0% withholding, 0.1% stamp duty each side</td><td class="q">Second choice: dividends above 6% only</td></tr>
+<tr><td>Index or sector future</td><td>FTSE 100, Euro Stoxx 50</td><td>Category G, nets with the share loss</td><td class="ok">Hedge</td></tr>
+<tr><td>Short index or sector CFD</td><td></td><td>Category G, result taxed when closed</td><td class="ok">Hedge, small sizes</td></tr>
+<tr class="grp"><td colspan="4">Rejected</td></tr>
+<tr><td>Irish or Luxembourg distributing ETF</td><td>VWRL, VHYL, VUSA, IUSA, Amundi and Xtrackers CAC 40</td><td>Distribution taxed at 28%</td><td class="no">No benefit</td></tr>
+<tr><td>Distributing / accumulating ETF pair</td><td>VWRL / VWCE, VHYL / VGWE, VUSA / VUAA, IUSA / CSPX</td><td>Distribution taxed at 28%</td><td class="no">No benefit</td></tr>
+<tr><td>Bond and high-yield ETFs</td><td>SPDR and UBS semi-annual classes</td><td>Distribution taxed at 28%</td><td class="no">No benefit</td></tr>
+<tr><td>French-domiciled ETF</td><td>Amundi CAC 40 Dist</td><td>28% in Portugal, plus 12.8% or 25% French withholding on French dividends</td><td class="no">No benefit</td></tr>
+<tr><td>German-domiciled ETF</td><td></td><td>0% withheld; 28% in Portugal by the same reasoning</td><td class="no">No benefit</td></tr>
+<tr><td>US-domiciled ETF</td><td>SPY</td><td>Not available to European retail investors; 15% withholding</td><td class="no">Not available</td></tr>
+<tr><td>Dedicated fixed-maturity fund</td><td>The product of the first factsheet</td><td>Distributions taxed as much as the redemption loss saves</td><td class="no">No benefit</td></tr>
+<tr><td>Long CFD on a share or ETF</td><td></td><td>Adjustment nets with the price drop at 28%</td><td class="no">No benefit</td></tr>
+<tr><td>Short CFD or future on the same share</td><td></td><td>Pays the dividend away; no economic substance</td><td class="no">Not as hedge</td></tr>
+<tr><td>Companies of countries withholding 5 to 15%</td><td>Greece, Saudi Arabia, China, Brazil, Mexico, France, United States, Netherlands, Luxembourg, Hungary, Lithuania, Japan</td><td>Withholding is not credited: a fifth to more than half of the saving lost; France adds 0.4% on purchase</td><td class="no">Inferior</td></tr>
+<tr><td>Companies of countries withholding 19% or more</td><td>Poland, Spain, South Africa, Taiwan, South Korea, Ireland, Norway, Canada, Israel, Italy, Germany, Denmark, Austria, Belgium, Sweden, Finland, New Zealand, Czech Republic, Switzerland (ordinary dividend)</td><td>Most or all of the saving lost</td><td class="no">Too costly</td></tr>
+<tr><td>Companies of small 0% countries</td><td>Estonia, Latvia, Cyprus, Malta</td><td>0% withholding, but few liquid names</td><td class="no">Not practical</td></tr>
+<tr><td>Company in a blacklisted territory without treaty</td><td>Jersey, Guernsey, Isle of Man, Bermuda, Cayman (Glencore, WPP, Experian to verify)</td><td>Dividend taxed at 35%; loss disregarded</td><td class="no">Excluded</td></tr>
+<tr><td>UK REIT</td><td></td><td>Property income distribution, 20% withheld</td><td class="no">Too costly</td></tr>
+<tr><td>UK company (NYSE, USD), low-priced ADR</td><td>Vodafone, Lloyds</td><td>Depositary fee of 6 to 10% of the dividend</td><td class="no">Too costly</td></tr>
+<tr><td>UK company (London SE, GBP)</td><td>Legal &amp; General, Aviva, M&amp;G, Investec, SSE, United Utilities, Associated British Foods</td><td>Exempt dividend and 0% withholding, but 0.5% stamp duty: EUR 360 lost per EUR 100,000 on every trade</td><td class="no">Excluded</td></tr>
+<tr><td>AIM shares</td><td></td><td>No stamp duty, but spreads of 1 to 3%</td><td class="no">Not practical</td></tr>
+<tr class="grp"><td colspan="4">Case by case</td></tr>
+<tr><td>Swiss company, dividend from capital reserves</td><td>Holcim, UBS (half)</td><td>0% Swiss withholding. Dividend (works) or return of capital (no loss): no ruling on a listed foreign share</td><td class="q">To confirm: priority</td></tr>
+<tr><td>UAE company (Dubai and Abu Dhabi exchanges, AED)</td><td>Emaar, Dubai Islamic Bank, First Abu Dhabi Bank, Emirates NBD, DEWA</td><td>Dividend exempt (rulings 20912, 23801). Blacklisted jurisdiction: the loss may be refused if the buyer counts as a blacklisted counterparty. Exchange fees 0.31%</td><td class="q">To confirm: priority</td></tr>
+<tr><td>Special dividends</td><td></td><td>Classification to check event by event</td><td class="q">Case by case</td></tr>
+</table>
+
+<h2>5. What it means for a client</h2>
+<p>A client with EUR 100,000 of capital gains owes EUR 28,000. The gain is offset by repeating one-day trades of EUR 100,000 through the year, each around one dividend.</p>
+<ul>
+<li>Each trade creates a loss equal to the dividend: EUR 3,000 on a 3% dividend.</li>
+<li>Trades needed = 100,000 / dividend per trade. Net saving = EUR 28,000 of tax, less EUR 80 of trading cost per trade.</li>
+<li>The capital is the same EUR 100,000, used one day at a time.</li>
+</ul>
+<img src="graphs/fig3_notional.png" alt="Number of EUR 100,000 one-day trades needed per year to offset a EUR 100,000 gain, by dividend size">
+<p><b>Takeaway.</b> With 3% dividends, 34 one-day trades of EUR 100,000 offset the whole gain and leave about EUR 25,300 of the 28,000. With 5% dividends, 20 trades are enough. With 2% dividends, the usual size in 2026, it takes 50 trades. The calendar below shows how many dividends of each size the year offers.</p>
+
+<h3>The 2026 calendar</h3>
+<ul>
+<li>Each point is one dividend paid in 2026 by a company of the retained markets: 18 UK companies listed in New York, 19 in Singapore, 31 in Australia.</li>
+<li>Hollow points: Swiss capital-reserve dividends and UAE dividends, usable only if the tax adviser confirms them.</li>
+<li>Legend: number of events, how many reach 2% and 3% of the price, and the median size.</li>
+</ul>
+<img src="graphs/fig7_calendar.png" alt="2026 dividends on the retained markets, by date and size">
+<p><b>Takeaway.</b> The three confirmed markets gave 148 dividends in 2026, of which 49 reached 2% and 13 reached 3%. That is enough to run the programme all year, but mostly on 1 to 2.5% dividends. The two markets to confirm would add 37 events, 11 of them above 3% and the only ones above 5%: this is what the tax adviser's answer is worth.</p>
+<p><small>Dividends and prices from Yahoo Finance, 1 January to 8 December 2026; size = dividend / closing price of the last day with the dividend. UK sizes are those of the New York listing. The lists are hand-built, not a full index: Australian franking is taken from each company's history and must be checked on every dividend notice; Abu Dhabi sizes use the 8 December 2026 price. The New York listing of a UK company goes ex one business day after London.</small></p>
+
+<h2>6. Could a bank deliver it?</h2>
+<h3>What the NHR rule requires</h3>
+<p>The income does not have to be a dividend. It has to meet three conditions.</p>
+<ol>
+<li><b>Foreign capital income, rental income or gain</b> in Portuguese terms.</li>
+<li><b>The treaty with the paying country allows that country to tax it.</b> Dividends (treaty article 10) and interest (article 11) pass. "Other income" (article 21) usually does not: in most treaties only the country of residence may tax it. This is the article used to refuse fund distributions.</li>
+<li><b>A deductible capital loss of the same size</b> comes with it.</li>
+</ol>
+<h3>What banks sell around dividends</h3>
+<table>
+<tr><th>Bank product</th><th>What the client receives</th><th>Under NHR</th><th>Decision</th></tr>
+<tr><td>Dividend swap, dividend future, total return swap</td><td>A derivative payment equal to the dividend</td><td>Derivative result, taxed at 28%, nets with the price drop</td><td class="no">No benefit</td></tr>
+<tr><td>Share loan or repo over the dividend date</td><td>A cash payment in place of the dividend ("manufactured dividend")</td><td>Capital income, but neither a dividend nor interest: it falls under "other income", taxed in Portugal for most countries. And the price difference of a repo is not a capital loss</td><td class="no">No benefit</td></tr>
+<tr><td>Packaged share trade: shares sold to the client before the ex-date, exit price agreed in advance, financed by the bank</td><td>The real dividend, as owner on the record date</td><td>Same as the house trade, in larger size and without the client's capital. But no market risk at all: the easiest case to attack as a purchase made for the exemption (ruling 27576)</td><td class="q">Possible, weaker</td></tr>
+<tr><td>Structured note in bond form: large coupon, redemption below par</td><td>A coupon, then less than the amount invested</td><td>On the letter of the law: coupon exempt as interest, shortfall deductible. But the tax authority may requalify a payment whose substance differs from its form (art. 5(8) CIRS), and a purpose-built note is reportable by the bank</td><td class="q">Unclear, weaker than a plain bond</td></tr>
+<tr><td>Withholding-tax arbitrage: shares moved over the dividend date to a holder taxed less at source</td><td>A share of the tax saved</td><td>The practice prosecuted or outlawed in Germany, France and Denmark. The client is not the low-tax holder anyway</td><td class="no">Refused</td></tr>
+</table>
+<h3>Why the house-made trade is probably the cleanest</h3>
+<ul>
+<li><b>Real ownership.</b> A listed share bought on the exchange, a dividend paid by the company. Nothing to reclassify.</li>
+<li><b>Real risk.</b> With an index hedge the client carries the share's own risk for one day. A pre-arranged package has none.</li>
+<li><b>No counterparty arrangement.</b> No agreed exit price, no financing tied to the trade, no bank that designed it.</li>
+<li><b>Banks are unlikely to offer it.</b> Since the dividend-arbitrage cases, compliance teams avoid dividend-date trades with a tax purpose. The field is open to an adviser.</li>
+<li><b>It has to be tailored.</b> The programme depends on each client's gains, on what was held under or over 365 days, on the income bracket and on the broker. That is advice, not a product.</li>
+</ul>
+<h3>The avenue that came out of this: bonds bought above par</h3>
+<ul>
+<li><b>Interest is exempt like dividends.</b> Every treaty checked lets the paying country tax interest, so foreign interest meets the NHR test, whatever is actually withheld (ruling 20766 on interest; rulings 20912 and 27576 on the principle).</li>
+<li><b>A bond with a high coupon trades above par and is redeemed at par.</b> The coupons are exempt interest. The premium paid over par is a capital loss at redemption, in the same 28% balance as share gains (art. 10(1)(b)(4) and 72(1)(c)).</li>
+<li><b>No rule spreads the premium over the coupons or refuses the loss.</b> None was found in the code. No ruling exists either way.</li>
+<li><b>What does not work:</b> buying just before a coupon and selling just after. Prices are taken without accrued interest, so no loss appears.</li>
+</ul>
+<table>
+<tr><th>Illustration: EUR 100,000 in a bond at 107, 8% coupon, redeemed at 100 in 18 months</th><th class="n">EUR</th></tr>
+<tr><td>Coupons received: exempt</td><td class="n">+11,200</td></tr>
+<tr><td>Redemption below the purchase price: capital loss</td><td class="n">&minus;6,540</td></tr>
+<tr><td>Return before tax: an ordinary bond return, about 3% a year</td><td class="n">+4,660</td></tr>
+<tr class="tot"><td>Tax saved on other gains, 28% of the loss</td><td class="n ok">+1,830</td></tr>
+</table>
+<ul>
+<li><b>Against the share trade:</b> no dividend calendar, no one-day share risk, no hedge, and the capital earns a normal bond return meanwhile. But the capital is tied up, and the loss comes slowly: about EUR 1.5 million of such bonds to offset EUR 100,000.</li>
+<li><b>Conditions:</b> issuer in a treaty country and not blacklisted; held under two years, because a listed security held longer loses 10 to 30% of its loss (art. 43(5)).</li>
+<li><b>Possible bonus, to confirm:</b> a bond held more than 365 days gives a long-term loss, which avoids the open question on one-day losses against long-term gains.</li>
+<li><b>Risk:</b> the general anti-abuse rule, if the bond is bought only for this mismatch. Numbers above are an illustration, not market prices.</li>
+</ul>
+
+<h3>Avenues to explore</h3>
+<table>
+<tr><th>Avenue</th><th>Why it matters</th><th>Status</th></tr>
+<tr><td><b>Bonds bought above par</b></td><td>Exempt coupons and a deductible loss at redemption, with no dividend calendar and no one-day share risk</td><td class="q">Works on the letter of the law, no ruling. Question for the tax adviser: priority</td></tr>
+<tr><td><b>Swiss capital-reserve dividends</b></td><td>No Swiss withholding, no stamp duty, the largest single dividends (Sunrise 7.4%, EFG 3.7%)</td><td class="q">Question for the tax adviser: priority</td></tr>
+<tr><td><b>UAE shares</b></td><td>No withholding, dividends of 4 to 8% (Emaar, Air Arabia, Dubai Islamic Bank)</td><td class="q">Question for the tax adviser: priority</td></tr>
+<tr><td><b>Funds in countries whose treaty lets the source country tax "other income"</b></td><td>Fund distributions were refused because they are "other income", taxable only in Portugal under the Luxembourg and Irish treaties. The treaties with Singapore, Norway, Denmark, Canada, Brazil, Chile and Mexico share that right, so a fund domiciled there could qualify</td><td class="q">To study: local withholding, access to these funds</td></tr>
+<tr><td><b>Funds with corporate form</b></td><td>If an Irish plc or a Luxembourg SICAV pays a true dividend under the treaty, ETFs reopen: no company risk, distributions of 2.5 to 6.3%</td><td class="q">Question for the tax adviser; against published rulings</td></tr>
+<tr><td><b>Structured note from a bank</b></td><td>A large coupon and a redemption below par, made to measure</td><td class="q">Unclear: exposed to requalification; weaker than a plain bond</td></tr>
+<tr><td><b>Bank execution and financing</b></td><td>Block trades and financed positions remove the capital limit without changing the trade</td><td class="q">To ask an equity finance desk</td></tr>
+<tr><td><b>Purpose clause of the new UK treaty</b></td><td>Decides whether ruling 27576 can be turned against the core market</td><td class="q">To read</td></tr>
+<tr><td><b>Measured costs and ex-date behaviour</b></td><td>The 8 bp trading cost is assumed; the price does not fall by exactly the dividend</td><td class="q">Backtest to run on the 2026 events</td></tr>
+<tr><td><b>Wider universe</b></td><td>More Australian names (franking to verify on each notice), UK companies with over-the-counter ADRs, other Euronext listings</td><td class="q">To screen</td></tr>
+</table>
+<p><small>Closed by the research: manufactured dividends, share-loan fees and repo differentials (other income, no capital loss); swaps, forwards, warrants and certificates (derivative result, never exempt). No evidence was found of banks selling such products to NHR residents, nor of the tax authority using the anti-abuse rule against one.</small></p>
+
+<h2>7. How the service is delivered</h2>
+<ul>
+<li><b>Form.</b> A year-end Category G review, executed on the client's own brokerage account under an advisory or discretionary mandate. The client owns the shares directly, which is what makes the dividend a dividend.</li>
+<li><b>Not a fund.</b> A fund would turn exempt dividends into distributions taxed at 28%.</li>
+<li><b>Tax opinion.</b> Delivered with a Portuguese tax firm; ideally a binding ruling on one concrete case.</li>
+<li><b>Licence.</b> The French CIF status has no European passport. Advising Portuguese residents needs a MiFID firm, a Portuguese registration, or a partner that has one.</li>
+<li><b>Fee.</b> Fixed or asset-based. A fee linked to the tax saved is a hallmark for mandatory disclosure (DAC6).</li>
+<li><b>Clients.</b> Legacy NHR holders with realised gains. The regime is closed to new entrants and each status lasts ten years.</li>
+<li><b>Sequence.</b> Tax opinion, pilot on own account, a handful of clients for year-end 2027.</li>
+</ul>
+
+<h2>8. Fiscal validation</h2>
+<h3>Confirmed in the code, rulings or case law</h3>
+<ul>
+<li>The exemption needs only that the treaty permits source taxation; a UK dividend at 0% qualifies (rulings 20912, 5298/2019 and 27576, CAAD 401/2020-T).</li>
+<li>Without a treaty, the exemption applies when the OECD model would allow the source country to tax, and the territory is not blacklisted (former art. 81(5)(b); ruling 28557 on dividends).</li>
+<li>A capital loss is refused when the counterparty of the sale is in a blacklisted territory (art. 43(7)). The test is the buyer, not the company whose shares are sold.</li>
+<li>Shares, fund units and derivatives net in one annual balance (art. 43(1) and 72(1)(c) CIRS).</li>
+<li>No wash-sale, minimum holding or dividend-stripping rule applies to individuals.</li>
+<li>Trading costs and duties add to the cost basis (art. 51). A dividend is taxed when paid, so a January payment after a December ex-date is harmless.</li>
+</ul>
+<h3>To be settled by the tax opinion</h3>
+<ul>
+<li><b>Short against long.</b> Since 2023 the balance of assets held under 365 days is computed on its own. Whether a negative short-term balance offsets long-term gains is not confirmed. The service depends on this point.</li>
+<li><b>Mandatory aggregation.</b> A positive short-term balance is taxed at progressive rates above EUR 86,634 of taxable income. For such a client, one-day losses offset gains taxed at up to 48%, not 28%.</li>
+<li><b>Carry-forward.</b> An unused loss is carried forward five years only if the client opts for aggregation.</li>
+<li><b>Purpose test in the treaties.</b> In ruling 27576 (January 2025) the tax authority refused the NHR exemption on a UAE dividend because the taxpayer stated that the purchase depended on obtaining it: the treaty's anti-abuse clause removed the treaty, and with it the exemption. The new UK treaty, in force since 29 December 2025, is expected to contain the same clause (to check). A share bought for one day around its dividend is exposed to this argument. With the short-against-long point, this is the main question for the tax opinion.</li>
+<li><b>Swiss capital-reserve dividends: priority question.</b> A Swiss listed company pays its annual dividend out of capital contribution reserves, with no capital reduction and no Swiss withholding. For a resident individual, is it income under art. 5(2)(h) CIRS ("lucros e reservas"), exempt under former art. 81(5)(a) and art. 10 of the Portugal&ndash;Switzerland treaty? Or is it a return of capital that reduces the acquisition cost, as in rulings 12960 and 25365? A binding ruling request on one named case would settle it.</li>
+<li><b>UAE shares: priority question.</b> The UAE is on the blacklist (Portaria 150/2004). Does art. 43(7) CIRS refuse the capital loss on shares of a UAE company sold on the Dubai or Abu Dhabi exchange, where the counterparty is anonymous or is the local clearing house? And does the purpose test of the treaty (ruling 27576) put the exemption at risk, with 35% as the fallback rate?</li>
+<li><b>Bonds bought above par: priority question.</b> A listed bond of an issuer in a treaty country is bought above par and held to redemption, 12 to 24 months. Are the coupons exempt under former art. 81(5)(a) and treaty art. 11, and is the premium a deductible loss under art. 10(1)(b)(4), with no amortisation against the coupons? Does the general anti-abuse rule apply?</li>
+<li><b>ADRs.</b> The source of a dividend paid through a foreign depositary can be questioned (accountants' NHR guide).</li>
+<li><b>Anti-abuse.</b> The general rule (art. 38(2) LGT) has no precedent on market dividend capture. An index hedge and real one-day stock risk are the substance of the trade.</li>
+<li><b>Disclosure.</b> Converting taxable gains into exempt income is reportable under DAC6 (Lei 26/2020), including when purely domestic. The promoter reports within 30 days.</li>
+<li><b>Realisation date.</b> Trade date or settlement date is not settled: finish by 29 December.</li>
+<li><b>CFD adjustment.</b> No ruling; the treatment as derivative result is read from the wording (ruling 4205/2017 on CFDs).</li>
+</ul>
+
+<h2>Appendix</h2>
+<h3>Assumptions</h3>
+<ul>
+<li>Net benefit = position &times; [dividend yield &times; (28% &minus; withholding &minus; depositary fee) &minus; trading cost &minus; stamp duty &times; (1 &minus; 28%)].</li>
+<li>Trading and hedge cost of 8 bp of the position, round trip: an assumption for liquid large caps, not a measurement.</li>
+<li>Depositary fees found: BAT 1.2% of the dividend, National Grid 0.9%, HSBC 1.0%, BP 1.0%; Vodafone 6 to 7%, Lloyds up to 10%. Not found for Rio Tinto, GSK, Diageo, Barclays, NatWest.</li>
+<li>Not in the arithmetic: the price does not fall by exactly the dividend; the index hedge leaves one day of company risk, of the order of 1 to 2% of the position (estimate); New York purchases add one day of USD exposure. No backtest has been run.</li>
+</ul>
+<h3>Why Amsterdam and New York carry no stamp duty</h3>
+<ul>
+<li>Depositary receipts are outside stamp duty and SDRT (Finance Act 1986 s99(6); HMRC manual STSM041140).</li>
+<li>Shares held in a clearance service such as Euroclear Nederland are exempt on transfers inside it. Shell states this for its Amsterdam listing; Unilever and RELX rely on the same mechanism but their own statement was not found.</li>
+<li>To test with one share: that the broker charges nothing on the Amsterdam listings.</li>
+<li>A Securities Transfer Tax replaces stamp duty in late 2027; whether these exemptions carry over is not confirmed.</li>
+</ul>
+<h3>Screening data</h3>
+<ul>
+<li>Per event: ISIN, ticker, exchange and settlement system, place of incorporation, announcement time, ex-date per exchange, payment date, dividend type, amount, currency, raw price, withholding, stamp duty, depositary fee, spread, average volume, hedge beta, residual volatility.</li>
+<li>Rank by expected net benefit relative to residual risk. Use point-in-time announcements; reconcile corporate actions with the broker.</li>
+</ul>
+<h3>Portuguese references</h3>
+<ul>
+<li>Legacy exemption: former art. 81(5) CIRS, kept by art. 236 of Lei 82/2023. No credit when exempt: former art. 81(8).</li>
+<li>Annual balance: art. 43(1), 72(1)(c). Aggregation under 365 days: art. 72(14). Carry-forward: art. 55(1)(d). Costs: art. 51(1)(b).</li>
+<li>Blacklist: Portaria 150/2004 as amended by Portaria 292/2025/1 (Hong Kong, Liechtenstein and Uruguay removed from 1 January 2026). 35% rate: art. 72(18). Loss disregarded: art. 43(7).</li>
+<li>Fund distributions: art. 5(2)(j); rulings 755/2018 and 25100; CAAD 10/2024-T. CFDs: art. 10(1)(e); ruling 4205/2017.</li>
+</ul>
+<h3>Sources</h3>
+<ul>
+<li><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs72.aspx">CIRS art. 72</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs43.aspx">art. 43</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/ra/Pages/irs81ra_202312.aspx">former art. 81</a></li>
+<li><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_13359.pdf">Ruling 755/2018</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_25100.pdf">ruling 25100</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_23801.pdf">ruling 23801</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_12877.pdf">ruling 4205/2017</a></li>
+<li><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/portaria_150-2004_de_13_de_fevereiro.pdf">Blacklist, consolidated</a>; <a href="https://files.diariodarepublica.pt/1s/2020/07/14000/0000200014.pdf">Lei 26/2020 (DAC6)</a>; <a href="https://www.occ.pt/sites/default/files/public/2024-02/Guia_Pratico_RNhabitualA.pdf">accountants' NHR guide</a></li>
+<li><a href="https://www.gov.uk/hmrc-internal-manuals/stamp-taxes-shares-manual/stsm041140">HMRC: depositary receipts</a>; <a href="https://www.gov.uk/hmrc-internal-manuals/stamp-taxes-shares-manual/stsm053080">HMRC: 1.5% charge</a>; <a href="https://reports.shell.com/annual-report/2021/additional-information/shareholder-information/taxation.html">Shell: taxation of shareholders</a></li>
+<li><a href="https://bofip.impots.gouv.fr/doctrine/pgp/854-PGP">French doctrine: fund distributions to non-residents</a>; <a href="https://www.gesetze-im-internet.de/estg/__49.html">German income tax act &sect;49</a>; <a href="https://www.revenue.ie/en/tax-professionals/tdm/income-tax-capital-gains-tax-corporation-tax/part-27/27-01a-02.pdf">Irish Revenue: funds</a></li>
+<li>Withholding by country: <a href="https://taxsummaries.pwc.com/quick-charts/withholding-tax-wht-rates">PwC worldwide withholding rates</a>; <a href="https://taxsummaries.pwc.com/portugal/corporate/withholding-taxes">PwC: Portugal's treaties</a>; <a href="https://www.sec.gov/Archives/edgar/data/811809/000119312525185641/d941636d20f.htm">BHP annual report: franked dividends</a>; <a href="https://holcim.com/media/media-releases/2026-annual-general-meeting">Holcim: 2026 distribution from reserves</a>; <a href="https://cms.law/en/prt/publication/nhr-regime-dividends-from-dubai">CMS: NHR and Dubai dividends</a>; <a href="https://www.gov.hk/en/residents/taxes/stamp/stamp_duty_rates.htm">Hong Kong stamp duty</a>; <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-shares/basics-of-stamp-duty-for-shares/learning-the-basics-for-shares">Singapore stamp duty</a></li>
+<li>Rulings on the extensions: <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_28557.pdf">28557 (no treaty)</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_12960.pdf">12960</a> and <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/circ/Documents/PIV_25365.pdf">25365 (return of capital)</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_20912.pdf">20912</a> and <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/DSRI/Documents/PIV_27576.pdf">27576 (UAE, purpose test)</a></li>
+<li>Interest and other income: <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_20766.pdf">ruling 20766</a>; <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs5.aspx">CIRS art. 5</a>, <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs10.aspx">art. 10</a>; <a href="https://orange-chicory-x7js.squarespace.com/insights/sicav-distributions">Kore Partners on SICAV distributions</a></li>
+<li><a href="https://www.ii.co.uk/analysis-commentary/ftse-100-ex-dividend-dates-december-2026-ii541047">FTSE 100 ex-dividend dates, December 2026</a></li>
+</ul>
+<p><small>This document is not tax advice and not an offer. Tax points were read on 8 December 2026 and have not been reviewed by a lawyer.</small></p>
+</main></body></html>
