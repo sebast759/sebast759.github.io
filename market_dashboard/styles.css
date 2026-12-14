@@ -1,0 +1,498 @@
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f5f5f5;
+}
+
+/* Header */
+.header {
+    background: #1a1a1a;
+    color: white;
+    padding: 1rem 2rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+/* Tabs */
+.tabs {
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 0 2rem;
+    display: flex;
+    gap: 0;
+}
+
+.tab {
+    padding: 1rem 2rem;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    color: #666;
+}
+
+a.tab { text-decoration: none; }
+.tab .board-icon { width: auto; height: 18px; vertical-align: -3px; margin-right: 4px; }
+
+.tab:hover {
+    color: #1a1a1a;
+    background: #f9f9f9;
+}
+
+.tab.active {
+    color: #1a1a1a;
+    border-bottom-color: #2563eb;
+}
+
+/* Sub-tabs inside a section (e.g. Historical Yields: 10Y / 2Y / 3M rate / Slope) */
+.subtabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid #e5e5e5; }
+.subtab {
+    padding: 0.5rem 1.1rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+}
+.subtab:hover { color: #1a1a1a; background: #f9f9f9; }
+.subtab.active { color: #1a1a1a; border-bottom-color: #2563eb; }
+
+/* Content */
+.boards-menu { position: relative; flex-shrink: 0; }
+.boards-menu summary { list-style: none; user-select: none; }
+.boards-menu summary::-webkit-details-marker { display: none; }
+.boards-menu summary span { margin-left: 6px; }
+.boards-menu[open] summary { background: #f3f5f5; color: #1a1a1a; }
+.boards-options { position: absolute; top: 100%; right: 0; z-index: 100; min-width: 210px; padding: 5px; border: 1px solid #dce1e2; border-radius: 6px; background: white; box-shadow: 0 6px 18px #0002; }
+.boards-options a { display: block; padding: 12px; color: #202728; text-decoration: none; font-size: 14px; white-space: nowrap; }
+.boards-options .board-icon { width: auto; height: 16px; vertical-align: -3px; }
+.boards-options a:hover, .boards-options a:focus-visible { background: #edf0f1; border-radius: 3px; }
+@media (max-width: 768px) { .boards-options { position: fixed; top: var(--boards-top); right: 8px; } }
+
+.content {
+    padding: 2rem;
+}
+
+.tab-content {
+    display: none;
+    background: white;
+    border-radius: 8px;
+    padding: 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    overflow: hidden;  /* Clip any overflow */
+}
+.tab-content.active {
+    display: block;
+}
+
+/* Default - large screens */
+.chart-container {
+    width: 50%;
+    height: 760px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.chart-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    overflow: hidden;
+}
+
+/* Medium screens - increase to 80% */
+@media (max-width: 1400px) {
+    .chart-container {
+        width: 80%;
+        height: 650px;
+    }
+}
+
+/* Small screens - increase to 95% */
+@media (max-width: 1024px) {
+    .chart-container {
+        width: 95%;
+        height: 600px;
+    }
+}
+
+/* Mobile - full width */
+@media (max-width: 768px) {
+    .chart-container {
+        width: 100%;
+        height: 500px;
+    }
+}
+
+@media (max-width: 480px) {
+    .chart-container {
+        width: 100%;
+        height: 400px;
+    }
+}
+/* Two column grid for charts - match chart-container width */
+.two-column-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 2rem auto 0;  /* Center it like chart-container */
+    width: 70%;  /* Match chart-container */
+}
+
+.chart-section {
+    background: #fffffff6;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 0px solid #e0e0e0;
+}
+
+.chart-container-small {
+    width: 100%;
+    height: 500px;
+    overflow: hidden;
+}
+
+.chart-container-small iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+
+/* Medium screens */
+@media (max-width: 1400px) {
+    .two-column-grid {
+        width: 80%;
+    }
+}
+
+/* Small screens */
+@media (max-width: 1024px) {
+    .two-column-grid {
+        width: 95%;
+        grid-template-columns: 1fr;  /* Stack vertically */
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .two-column-grid {
+        width: 100%;
+    }
+}
+
+.chart-container-historical {
+    width: 60%;  /* Match other charts */
+    height: 720px;  /* Fixed height instead of 100vh */
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.chart-container-historical iframe {
+    width: 100%;
+    height: 120%;
+    border: none;
+    display: block;
+}
+
+@media (max-width: 1400px) {
+    .chart-container-historical {
+        width: 80%;
+    }
+}
+
+@media (max-width: 1024px) {
+    .chart-container-historical {
+        width: 95%;
+        height: 450px;
+    }
+}
+
+@media (max-width: 768px) {
+    .chart-container-historical {
+        width: 100%;
+        height: 400px;
+    }
+}
+
+
+
+/* "Updated at ..." line (Bonds tab; same look as the Markets table header line) */
+.updated-meta {
+    font-size: 0.72rem;
+    color: #999;
+    margin-bottom: 0.5rem;
+    min-height: 1em;
+}
+
+/* Markets table - full width up to a readable cap so all columns fit */
+.markets-table-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.markets-table-container iframe {
+    width: 100%;
+    min-height: 400px;
+    border: none;
+    display: block;
+}
+
+/* Narrow screens: reclaim the page padding so the table gets the full width */
+@media (max-width: 1024px) {
+    .content { padding: 1rem; }
+    .tab-content { padding: 1rem; }
+}
+
+@media (max-width: 640px) {
+    .content { padding: 0.4rem; }
+    .tab-content { padding: 0.5rem 0.35rem; }
+    .header { padding: 0.7rem 1rem; }
+    .header h1 { font-size: 1.1rem; }
+    .tabs { padding: 0 0.25rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { padding: 0.7rem 0.8rem; font-size: 0.85rem; white-space: nowrap; }
+}
+
+/* Placeholders */
+.placeholder {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #999;
+}
+
+.placeholder h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: #666;
+}
+
+.placeholder p {
+    font-size: 1rem;
+}
+
+/* Grid */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.card {
+    background: #f9f9f9;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+.card h3 {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+
+/* Maturity buttons (Bonds) */
+/* Maturity selector (elegant radio style) */
+.maturity-selector {
+    display: inline-flex;
+    gap: 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+    background: white;
+}
+
+.maturity-radio {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    cursor: pointer;
+}
+
+.maturity-radio input[type="radio"] {
+    display: none;
+}
+
+.maturity-radio span {
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #666;
+    background: white;
+    border-right: 1px solid #ddd;
+    transition: all 0.2s;
+}
+
+.maturity-radio:last-child span {
+    border-right: none;
+}
+
+.maturity-radio input[type="radio"]:checked + span {
+    background: #2563eb;
+    color: white;
+}
+
+.maturity-radio:hover span {
+    background: #f5f5f5;
+}
+
+.maturity-radio input[type="radio"]:checked + span:hover {
+    background: #1d4ed8;
+}
+/* Crypto dashboard */
+.crypto-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 0;
+}
+
+.crypto-panel {
+    min-width: 0;
+    padding: 1.25rem;
+    background: #fff;
+    border: 1px solid #e6e9ee;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.crypto-panel-head {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.crypto-panel h3 { margin: 0.15rem 0 0; color: #172033; }
+.crypto-kicker {
+    display: block;
+    color: #8791a5;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.crypto-segmented {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    max-width: 65%;
+    padding: 0.22rem;
+    overflow-x: auto;
+    background: #f2f4f7;
+    border-radius: 8px;
+    scrollbar-width: thin;
+}
+
+.crypto-tab-btn,
+.price_action-tab-btn,
+.structure-tab-btn,
+.etf-flow-tab-btn {
+    flex: 0 0 auto;
+    padding: 0.42rem 0.65rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #687386;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.crypto-tab-btn:hover,
+.price_action-tab-btn:hover,
+.structure-tab-btn:hover,
+.etf-flow-tab-btn:hover { color: #172033; }
+
+.crypto-tab-btn.active,
+.price_action-tab-btn.active,
+.structure-tab-btn.active,
+.etf-flow-tab-btn.active {
+    background: #fff;
+    color: #237f76;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+
+.crypto-period-badge {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid #d6ebe8;
+    border-radius: 999px;
+    background: #eef8f6;
+    color: #237f76;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.crypto-chart-frame {
+    height: 390px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 8px;
+}
+
+.crypto-chart-frame--tall { height: 500px; }
+/* bigger chart areas on large screens */
+@media (min-width: 1400px) {
+    .crypto-chart-frame { height: 470px; }
+    .crypto-chart-frame--tall { height: 600px; }
+}
+@media (min-width: 2000px) {
+    .crypto-chart-frame { height: 560px; }
+    .crypto-chart-frame--tall { height: 720px; }
+}
+.crypto-chart-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+@media (max-width: 1050px) {
+    .crypto-dashboard-grid { grid-template-columns: 1fr; }
+    .crypto-chart-frame, .crypto-chart-frame--tall { height: auto; min-height: 340px; }
+}
+
+@media (max-width: 680px) {
+    .crypto-panel { padding: 0.9rem; }
+    .crypto-panel-head { align-items: flex-start; flex-direction: column; }
+    .crypto-segmented { max-width: 100%; width: 100%; }
+    .crypto-chart-frame, .crypto-chart-frame--tall { min-height: 260px; }
+}
+
+/* Hot interest-rate graphs banner on the Bonds tab */
+.rates-hot { display: grid; grid-template-columns: minmax(220px, 1.1fr) 1fr 1fr; gap: 16px; align-items: center; max-width: 1200px; margin: 0 auto 24px; padding: 16px; background: #fff; border: 1px solid #dce1e2; border-radius: 8px; color: #202728; text-decoration: none; }
+.rates-hot:hover { box-shadow: 0 4px 14px #0002; }
+.rates-hot-kicker { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #2563eb; }
+.rates-hot h2 { margin: 4px 0 8px; font-size: 1.3rem; }
+.rates-hot p { margin: 0 0 10px; font-size: 14px; color: #536164; line-height: 1.4; }
+.rates-hot-cta { font-weight: 600; font-size: 14px; color: #2563eb; }
+.rates-hot img { width: 100%; aspect-ratio: 1.5; object-fit: contain; border: 1px solid #edf0f1; border-radius: 6px; }
+@media (max-width: 768px) { .rates-hot { grid-template-columns: 1fr 1fr; } .rates-hot-text { grid-column: 1 / -1; } }
+.fresh { font-weight: 700; margin-right: 4px; }
+.fresh.ok { color: #16a34a; }
+.fresh.warn { color: #f59e0b; }
+.fresh.late { color: #dc2626; }
