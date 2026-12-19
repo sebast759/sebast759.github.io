@@ -297,3 +297,15 @@ document.querySelectorAll('.btc-risk-tab-btn').forEach(btn => {
         this.classList.add('active');
     });
 });
+
+// European sectors: yearly relative-performance bar chart (built by markets_dashboard equities/sectors.py)
+document.querySelectorAll('.sector-year-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const p = this.dataset.period;
+        const chart = document.getElementById('sector-year-chart');
+        chart.src = 'graphs/equities/europe_sectors_bar_' + p + '.png';
+        chart.alt = 'STOXX Europe 600 supersectors relative to the STOXX Europe 600, ' + (p === 'ytd' ? 'year to date' : p);
+        document.querySelectorAll('.sector-year-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+    });
+});

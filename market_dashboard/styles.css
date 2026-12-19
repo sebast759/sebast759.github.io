@@ -404,7 +404,8 @@ a.tab { text-decoration: none; }
 .crypto-tab-btn,
 .price_action-tab-btn,
 .structure-tab-btn,
-.etf-flow-tab-btn {
+.etf-flow-tab-btn,
+.sector-year-btn {
     flex: 0 0 auto;
     padding: 0.42rem 0.65rem;
     border: 0;
@@ -423,12 +424,14 @@ a.tab { text-decoration: none; }
 .crypto-tab-btn:hover,
 .price_action-tab-btn:hover,
 .structure-tab-btn:hover,
-.etf-flow-tab-btn:hover { color: #172033; }
+.etf-flow-tab-btn:hover,
+.sector-year-btn:hover { color: #172033; }
 
 .crypto-tab-btn.active,
 .price_action-tab-btn.active,
 .structure-tab-btn.active,
-.etf-flow-tab-btn.active {
+.etf-flow-tab-btn.active,
+.sector-year-btn.active {
     background: #fff;
     color: #237f76;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);

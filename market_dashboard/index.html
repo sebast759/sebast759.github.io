@@ -16,6 +16,7 @@
         <div class="tab active" onclick="showTab('markets')">Markets</div>
         <div class="tab" onclick="showTab('bonds')">Bonds</div>
         <div class="tab" onclick="showTab('crypto')">Crypto</div>
+        <div class="tab" onclick="showTab('equities')">Equities</div>
         <div class="tab" onclick="showTab('macro')">Macro</div>
         <a class="tab" href="elections.html"><img class="board-icon" src="img/polymarket.png" alt=""> Polymarket</a>
         <details class="boards-menu" ontoggle="this.style.setProperty('--boards-top',this.querySelector('summary').getBoundingClientRect().bottom+'px')" onkeydown="if(event.key==='Escape'){this.open=false;this.querySelector('summary').focus();}">
@@ -211,6 +212,53 @@
         <div id="macro" class="tab-content">
             <div class="markets-table-container">
                 <iframe id="macro-frame" data-src="graphs/markets/macro.html" style="height:1400px"></iframe>
+            </div>
+        </div>
+
+        <!-- Equities Tab (charts built by markets_dashboard equities/sectors.py) -->
+        <div id="equities" class="tab-content">
+            <div class="crypto-dashboard-grid">
+                <section class="crypto-panel">
+                    <div class="crypto-panel-head">
+                        <div><span class="crypto-kicker">European sectors</span><h3>YTD relative performance</h3></div>
+                    </div>
+                    <div class="crypto-chart-frame crypto-chart-frame--tall">
+                        <img src="graphs/equities/europe_sectors_ytd_relative.png"
+                             alt="STOXX Europe 600 supersectors, year-to-date performance relative to the STOXX Europe 600">
+                    </div>
+                </section>
+
+                <section class="crypto-panel">
+                    <div class="crypto-panel-head">
+                        <div><span class="crypto-kicker">European sectors</span><h3>Yearly relative performance</h3></div>
+                        <div class="crypto-segmented" aria-label="Year">
+                            <button class="sector-year-btn active" data-period="ytd">YTD</button>
+                            <button class="sector-year-btn" data-period="2025">2025</button>
+                            <button class="sector-year-btn" data-period="2024">2024</button>
+                            <button class="sector-year-btn" data-period="2023">2023</button>
+                            <button class="sector-year-btn" data-period="2022">2022</button>
+                            <button class="sector-year-btn" data-period="2021">2021</button>
+                            <button class="sector-year-btn" data-period="2020">2020</button>
+                            <button class="sector-year-btn" data-period="2019">2019</button>
+                            <button class="sector-year-btn" data-period="2018">2018</button>
+                            <button class="sector-year-btn" data-period="2017">2017</button>
+                            <button class="sector-year-btn" data-period="2016">2016</button>
+                            <button class="sector-year-btn" data-period="2015">2015</button>
+                            <button class="sector-year-btn" data-period="2014">2014</button>
+                            <button class="sector-year-btn" data-period="2013">2013</button>
+                            <button class="sector-year-btn" data-period="2012">2012</button>
+                            <button class="sector-year-btn" data-period="2011">2011</button>
+                            <button class="sector-year-btn" data-period="2010">2010</button>
+                            <button class="sector-year-btn" data-period="2009">2009</button>
+                            <button class="sector-year-btn" data-period="2008">2008</button>
+                            <button class="sector-year-btn" data-period="2007">2007</button>
+                        </div>
+                    </div>
+                    <div class="crypto-chart-frame crypto-chart-frame--tall">
+                        <img id="sector-year-chart" src="graphs/equities/europe_sectors_bar_ytd.png"
+                             alt="STOXX Europe 600 supersectors relative to the STOXX Europe 600, year to date">
+                    </div>
+                </section>
             </div>
         </div>
 
