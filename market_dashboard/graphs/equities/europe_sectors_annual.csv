@@ -1,0 +1,513 @@
+period,sector,abs,rel
+ytd,Automobiles & Parts,-0.184971,-0.264343
+ytd,Consumer Products & Services,-0.123333,-0.208707
+ytd,Construction & Materials,-0.004959,-0.101862
+ytd,Real Estate,0.035144,-0.065664
+ytd,Basic Resources,0.055741,-0.047072
+ytd,Retail,0.059784,-0.043423
+ytd,Financial Services,0.068101,-0.035916
+ytd,Industrial Goods & Services,0.075591,-0.029156
+ytd,Banks,0.077129,-0.027767
+ytd,Media,0.080472,-0.024750
+ytd,"Personal Care, Drug & Grocery",0.090575,-0.015631
+ytd,Travel & Leisure,0.105926,-0.001775
+ytd,Health Care,0.136992,0.026266
+ytd,"Food, Beverage & Tobacco",0.154005,0.041622
+ytd,Telecommunications,0.156357,0.043745
+ytd,Technology,0.162077,0.048908
+ytd,Insurance,0.171383,0.057308
+ytd,Utilities,0.224028,0.104825
+ytd,Chemicals,0.254911,0.132701
+ytd,Energy,0.354944,0.222993
+2025,Media,-0.128209,-0.276943
+2025,Chemicals,-0.042895,-0.206185
+2025,Automobiles & Parts,-0.003445,-0.173465
+2025,Consumer Products & Services,0.015239,-0.157969
+2025,Technology,0.043387,-0.134623
+2025,Real Estate,0.045166,-0.133147
+2025,"Personal Care, Drug & Grocery",0.059506,-0.121254
+2025,Travel & Leisure,0.064894,-0.116785
+2025,Health Care,0.072509,-0.110469
+2025,"Food, Beverage & Tobacco",0.085073,-0.100049
+2025,Financial Services,0.121088,-0.070178
+2025,Retail,0.136774,-0.057169
+2025,Telecommunications,0.165070,-0.033700
+2025,Industrial Goods & Services,0.237850,0.026663
+2025,Construction & Materials,0.248900,0.035828
+2025,Energy,0.271859,0.054870
+2025,Insurance,0.304232,0.081720
+2025,Basic Resources,0.325383,0.099263
+2025,Utilities,0.342709,0.113632
+2025,Banks,0.764900,0.463794
+2024,Basic Resources,-0.076376,-0.156376
+2024,Automobiles & Parts,-0.073004,-0.153296
+2024,Chemicals,-0.057169,-0.138833
+2024,"Food, Beverage & Tobacco",-0.042944,-0.125839
+2024,Real Estate,-0.023255,-0.107856
+2024,Energy,-0.014763,-0.100099
+2024,Consumer Products & Services,-0.013997,-0.099400
+2024,Utilities,0.025258,-0.063545
+2024,Health Care,0.051081,-0.039959
+2024,Construction & Materials,0.076809,-0.016459
+2024,Technology,0.077359,-0.015956
+2024,Retail,0.120130,0.023110
+2024,"Personal Care, Drug & Grocery",0.139668,0.040956
+2024,Travel & Leisure,0.148900,0.049387
+2024,Industrial Goods & Services,0.161902,0.061264
+2024,Media,0.183479,0.080972
+2024,Financial Services,0.184666,0.082056
+2024,Telecommunications,0.218352,0.112824
+2024,Insurance,0.245288,0.137427
+2024,Banks,0.347150,0.230466
+2023,"Food, Beverage & Tobacco",-0.036601,-0.173154
+2023,Basic Resources,-0.014518,-0.154201
+2023,"Personal Care, Drug & Grocery",0.057196,-0.092652
+2023,Energy,0.079802,-0.073250
+2023,Telecommunications,0.088547,-0.065745
+2023,Health Care,0.090149,-0.064369
+2023,Insurance,0.145183,-0.017136
+2023,Utilities,0.146286,-0.016190
+2023,Consumer Products & Services,0.162442,-0.002323
+2023,Chemicals,0.175528,0.008908
+2023,Real Estate,0.183376,0.015644
+2023,Travel & Leisure,0.232278,0.057614
+2023,Industrial Goods & Services,0.244971,0.068508
+2023,Automobiles & Parts,0.258917,0.080477
+2023,Media,0.276135,0.095255
+2023,Banks,0.277936,0.096800
+2023,Financial Services,0.306569,0.121375
+2023,Technology,0.332089,0.143278
+2023,Construction & Materials,0.348487,0.157352
+2023,Retail,0.379696,0.184137
+2022,Real Estate,-0.379340,-0.309338
+2022,Retail,-0.305145,-0.226775
+2022,Technology,-0.275826,-0.194149
+2022,Financial Services,-0.230556,-0.143774
+2022,Construction & Materials,-0.187902,-0.096309
+2022,Industrial Goods & Services,-0.183169,-0.091042
+2022,Consumer Products & Services,-0.181204,-0.088855
+2022,Automobiles & Parts,-0.157445,-0.062416
+2022,Chemicals,-0.141986,-0.045214
+2022,Travel & Leisure,-0.141347,-0.044503
+2022,Telecommunications,-0.140674,-0.043754
+2022,"Personal Care, Drug & Grocery",-0.116179,-0.016496
+2022,Media,-0.101099,0.000284
+2022,Utilities,-0.071431,0.033299
+2022,"Food, Beverage & Tobacco",-0.071356,0.033383
+2022,Health Care,-0.056916,0.049451
+2022,Banks,0.020282,0.135356
+2022,Insurance,0.042555,0.160140
+2022,Basic Resources,0.101412,0.225636
+2022,Energy,0.297843,0.444221
+2021,Travel & Leisure,0.040032,-0.171417
+2021,Utilities,0.097566,-0.125580
+2021,"Personal Care, Drug & Grocery",0.099360,-0.124151
+2021,Retail,0.138099,-0.093288
+2021,Telecommunications,0.161999,-0.074247
+2021,Real Estate,0.181173,-0.058971
+2021,Insurance,0.209994,-0.036010
+2021,Energy,0.224436,-0.024504
+2021,"Food, Beverage & Tobacco",0.240487,-0.011716
+2021,Chemicals,0.254152,-0.000829
+2021,Health Care,0.262433,0.005768
+2021,Automobiles & Parts,0.269892,0.011710
+2021,Basic Resources,0.271440,0.012944
+2021,Financial Services,0.271557,0.013037
+2021,Consumer Products & Services,0.273957,0.014950
+2021,Industrial Goods & Services,0.286984,0.025328
+2021,Construction & Materials,0.342686,0.069705
+2021,Media,0.344867,0.071442
+2021,Technology,0.347517,0.073554
+2021,Banks,0.396552,0.112619
+2020,Banks,-0.243243,-0.231802
+2020,Energy,-0.208170,-0.196198
+2020,Travel & Leisure,-0.146053,-0.133142
+2020,Telecommunications,-0.120957,-0.107667
+2020,Insurance,-0.089978,-0.076219
+2020,Real Estate,-0.082721,-0.068852
+2020,Media,-0.056769,-0.042507
+2020,"Food, Beverage & Tobacco",-0.055916,-0.041642
+2020,Construction & Materials,-0.016656,-0.001789
+2020,Health Care,-0.007963,0.007036
+2020,"Personal Care, Drug & Grocery",0.028946,0.044503
+2020,Automobiles & Parts,0.062993,0.079065
+2020,Industrial Goods & Services,0.063767,0.079851
+2020,Financial Services,0.071184,0.087380
+2020,Retail,0.111025,0.127823
+2020,Chemicals,0.111185,0.127985
+2020,Utilities,0.121895,0.138858
+2020,Consumer Products & Services,0.124568,0.141571
+2020,Basic Resources,0.127370,0.144415
+2020,Technology,0.150317,0.167709
+2019,Telecommunications,0.050653,-0.176764
+2019,Energy,0.109438,-0.130704
+2019,Banks,0.145144,-0.102726
+2019,"Personal Care, Drug & Grocery",0.168253,-0.084619
+2019,Media,0.201712,-0.058402
+2019,Automobiles & Parts,0.202045,-0.058142
+2019,Travel & Leisure,0.221188,-0.043142
+2019,Basic Resources,0.227341,-0.038321
+2019,Real Estate,0.280348,0.003212
+2019,"Food, Beverage & Tobacco",0.302472,0.020548
+2019,Utilities,0.306007,0.023317
+2019,Insurance,0.307511,0.024496
+2019,Chemicals,0.319664,0.034018
+2019,Health Care,0.321367,0.035353
+2019,Industrial Goods & Services,0.355576,0.062157
+2019,Technology,0.371357,0.074522
+2019,Retail,0.374942,0.077331
+2019,Construction & Materials,0.413889,0.107848
+2019,Consumer Products & Services,0.414888,0.108631
+2019,Financial Services,0.435372,0.124681
+2018,Automobiles & Parts,-0.258104,-0.173665
+2018,Banks,-0.248511,-0.162979
+2018,Construction & Materials,-0.165519,-0.070542
+2018,Travel & Leisure,-0.140227,-0.042371
+2018,"Food, Beverage & Tobacco",-0.132081,-0.033298
+2018,Chemicals,-0.131051,-0.032151
+2018,Basic Resources,-0.126729,-0.027337
+2018,Industrial Goods & Services,-0.125420,-0.025879
+2018,Financial Services,-0.111129,-0.009962
+2018,Real Estate,-0.098438,0.004174
+2018,Technology,-0.091881,0.011477
+2018,Retail,-0.087926,0.015882
+2018,Telecommunications,-0.083209,0.021135
+2018,Insurance,-0.058372,0.048799
+2018,Consumer Products & Services,-0.043137,0.065768
+2018,Media,-0.012904,0.099442
+2018,Energy,-0.003852,0.109525
+2018,"Personal Care, Drug & Grocery",-0.003420,0.110006
+2018,Health Care,0.002955,0.117106
+2018,Utilities,0.029471,0.146640
+2017,Retail,-0.004212,-0.104643
+2017,Media,0.004106,-0.097164
+2017,Telecommunications,0.006738,-0.094797
+2017,Energy,0.033818,-0.070449
+2017,Health Care,0.050412,-0.055528
+2017,"Personal Care, Drug & Grocery",0.093882,-0.016443
+2017,"Food, Beverage & Tobacco",0.100334,-0.010641
+2017,Utilities,0.104172,-0.007190
+2017,Construction & Materials,0.109638,-0.002275
+2017,Real Estate,0.112431,0.000236
+2017,Insurance,0.118258,0.005475
+2017,Banks,0.124308,0.010914
+2017,Chemicals,0.132550,0.018326
+2017,Consumer Products & Services,0.135897,0.021335
+2017,Travel & Leisure,0.160242,0.043224
+2017,Automobiles & Parts,0.167442,0.049699
+2017,Industrial Goods & Services,0.174773,0.056290
+2017,Financial Services,0.206511,0.084827
+2017,Technology,0.211159,0.089006
+2017,Basic Resources,0.232353,0.108062
+2016,Telecommunications,-0.117660,-0.138112
+2016,Travel & Leisure,-0.088863,-0.109982
+2016,Health Care,-0.073910,-0.095375
+2016,Real Estate,-0.047272,-0.069355
+2016,Media,-0.045300,-0.067429
+2016,Retail,-0.043348,-0.065522
+2016,Utilities,-0.041520,-0.063737
+2016,Financial Services,-0.040510,-0.062749
+2016,Banks,-0.021183,-0.043871
+2016,"Food, Beverage & Tobacco",-0.013272,-0.036143
+2016,Automobiles & Parts,-0.008203,-0.031192
+2016,Insurance,-0.007941,-0.030936
+2016,"Personal Care, Drug & Grocery",0.013824,-0.009675
+2016,Technology,0.054616,0.030172
+2016,Chemicals,0.069481,0.044691
+2016,Consumer Products & Services,0.110023,0.084294
+2016,Industrial Goods & Services,0.115987,0.090119
+2016,Construction & Materials,0.122110,0.096101
+2016,Energy,0.273083,0.243575
+2016,Basic Resources,0.661047,0.622546
+2015,Basic Resources,-0.318998,-0.381781
+2015,Energy,-0.019023,-0.109460
+2015,Banks,0.000757,-0.091504
+2015,Utilities,0.007119,-0.085729
+2015,Chemicals,0.073724,-0.025264
+2015,Industrial Goods & Services,0.083908,-0.016018
+2015,Retail,0.104463,0.002641
+2015,Telecommunications,0.128282,0.024264
+2015,Consumer Products & Services,0.152263,0.046034
+2015,Media,0.152510,0.046259
+2015,Automobiles & Parts,0.152656,0.046391
+2015,Real Estate,0.157198,0.050515
+2015,Technology,0.158351,0.051561
+2015,Health Care,0.176863,0.068366
+2015,Insurance,0.185743,0.076428
+2015,Construction & Materials,0.193995,0.083919
+2015,"Personal Care, Drug & Grocery",0.200823,0.090117
+2015,"Food, Beverage & Tobacco",0.206750,0.095498
+2015,Travel & Leisure,0.219325,0.106913
+2015,Financial Services,0.220730,0.108189
+2014,Energy,-0.110594,-0.174940
+2014,Basic Resources,-0.031011,-0.101116
+2014,Retail,-0.012990,-0.084398
+2014,Banks,0.004945,-0.067760
+2014,Industrial Goods & Services,0.007416,-0.065468
+2014,"Personal Care, Drug & Grocery",0.024379,-0.049732
+2014,Chemicals,0.064639,-0.012385
+2014,Automobiles & Parts,0.067127,-0.010077
+2014,Construction & Materials,0.076119,-0.001736
+2014,Consumer Products & Services,0.081120,0.002903
+2014,Technology,0.095506,0.016248
+2014,Media,0.109997,0.029691
+2014,Telecommunications,0.125559,0.044128
+2014,Financial Services,0.134885,0.052779
+2014,Insurance,0.140063,0.057582
+2014,"Food, Beverage & Tobacco",0.162502,0.078397
+2014,Utilities,0.191177,0.104998
+2014,Travel & Leisure,0.207126,0.119793
+2014,Health Care,0.217581,0.129491
+2014,Real Estate,0.245674,0.155553
+2013,Basic Resources,-0.105017,-0.263401
+2013,Energy,0.089088,-0.103647
+2013,Real Estate,0.097265,-0.096918
+2013,"Food, Beverage & Tobacco",0.107605,-0.088407
+2013,Utilities,0.144252,-0.058246
+2013,"Personal Care, Drug & Grocery",0.155050,-0.049359
+2013,Chemicals,0.171658,-0.035690
+2013,Banks,0.231610,0.013653
+2013,Retail,0.234219,0.015800
+2013,Consumer Products & Services,0.237799,0.018746
+2013,Health Care,0.244035,0.023878
+2013,Industrial Goods & Services,0.260038,0.037050
+2013,Construction & Materials,0.263216,0.039665
+2013,Technology,0.287989,0.060054
+2013,Travel & Leisure,0.307500,0.076113
+2013,Insurance,0.341965,0.104478
+2013,Media,0.386650,0.141255
+2013,Telecommunications,0.388558,0.142826
+2013,Financial Services,0.402584,0.154370
+2013,Automobiles & Parts,0.422992,0.171166
+2012,Telecommunications,-0.040248,-0.193306
+2012,Energy,0.005268,-0.155048
+2012,Utilities,0.058536,-0.110275
+2012,Basic Resources,0.073560,-0.097647
+2012,"Personal Care, Drug & Grocery",0.124951,-0.054452
+2012,Retail,0.129868,-0.050319
+2012,Health Care,0.164607,-0.021120
+2012,"Food, Beverage & Tobacco",0.200648,0.009174
+2012,Construction & Materials,0.203828,0.011846
+2012,Media,0.224407,0.029143
+2012,Technology,0.248839,0.049679
+2012,Industrial Goods & Services,0.258660,0.057934
+2012,Financial Services,0.276010,0.072517
+2012,Banks,0.281115,0.076808
+2012,Real Estate,0.312625,0.103293
+2012,Chemicals,0.334796,0.121928
+2012,Travel & Leisure,0.339137,0.125577
+2012,Consumer Products & Services,0.361817,0.144640
+2012,Insurance,0.396981,0.174196
+2012,Automobiles & Parts,0.405034,0.180965
+2011,Banks,-0.300588,-0.239324
+2011,Basic Resources,-0.286367,-0.223858
+2011,Automobiles & Parts,-0.221650,-0.153472
+2011,Financial Services,-0.189001,-0.117963
+2011,Construction & Materials,-0.168126,-0.095260
+2011,Industrial Goods & Services,-0.137023,-0.061432
+2011,Travel & Leisure,-0.131062,-0.054949
+2011,Utilities,-0.115719,-0.038262
+2011,Technology,-0.106963,-0.028739
+2011,Insurance,-0.100237,-0.021424
+2011,Real Estate,-0.080074,0.000506
+2011,Chemicals,-0.073624,0.007521
+2011,Consumer Products & Services,-0.068418,0.013182
+2011,Media,-0.067079,0.014639
+2011,Retail,-0.037807,0.046474
+2011,Telecommunications,0.004116,0.092070
+2011,"Personal Care, Drug & Grocery",0.025055,0.114843
+2011,Energy,0.051085,0.143153
+2011,"Food, Beverage & Tobacco",0.120253,0.218380
+2011,Health Care,0.161715,0.263474
+2010,Banks,-0.092112,-0.191167
+2010,Utilities,-0.034582,-0.139914
+2010,Energy,0.039855,-0.073598
+2010,Insurance,0.055278,-0.059858
+2010,Construction & Materials,0.055898,-0.059305
+2010,Telecommunications,0.097618,-0.022138
+2010,Health Care,0.098803,-0.021082
+2010,Retail,0.136351,0.012369
+2010,Real Estate,0.150932,0.025359
+2010,Media,0.179963,0.051223
+2010,Financial Services,0.193280,0.063088
+2010,Technology,0.195113,0.064721
+2010,"Personal Care, Drug & Grocery",0.207254,0.075537
+2010,"Food, Beverage & Tobacco",0.212648,0.080343
+2010,Chemicals,0.261124,0.123529
+2010,Travel & Leisure,0.285917,0.145617
+2010,Basic Resources,0.287269,0.146821
+2010,Industrial Goods & Services,0.360410,0.211983
+2010,Consumer Products & Services,0.395275,0.243044
+2010,Automobiles & Parts,0.456216,0.297336
+2009,Utilities,0.075437,-0.193509
+2009,Health Care,0.177601,-0.116894
+2009,Insurance,0.181085,-0.114281
+2009,Telecommunications,0.186870,-0.109943
+2009,Travel & Leisure,0.189425,-0.108027
+2009,Automobiles & Parts,0.198432,-0.101273
+2009,Technology,0.235886,-0.073185
+2009,Media,0.244105,-0.067022
+2009,Energy,0.308426,-0.018786
+2009,Financial Services,0.345479,0.009001
+2009,Real Estate,0.357034,0.017666
+2009,"Food, Beverage & Tobacco",0.361345,0.020899
+2009,Retail,0.380399,0.035188
+2009,Construction & Materials,0.413235,0.059812
+2009,Industrial Goods & Services,0.422434,0.066711
+2009,Consumer Products & Services,0.424766,0.068460
+2009,"Personal Care, Drug & Grocery",0.424766,0.068460
+2009,Chemicals,0.502900,0.127054
+2009,Banks,0.513072,0.134682
+2009,Basic Resources,1.064199,0.547984
+2008,Basic Resources,-0.635650,-0.356122
+2008,Banks,-0.623970,-0.335481
+2008,Financial Services,-0.543956,-0.194082
+2008,Technology,-0.484664,-0.089300
+2008,Industrial Goods & Services,-0.456464,-0.039465
+2008,Construction & Materials,-0.454827,-0.036572
+2008,Insurance,-0.439289,-0.009114
+2008,Travel & Leisure,-0.437112,-0.005266
+2008,Automobiles & Parts,-0.428751,0.009508
+2008,Retail,-0.414689,0.034359
+2008,Consumer Products & Services,-0.399933,0.060436
+2008,"Personal Care, Drug & Grocery",-0.399933,0.060436
+2008,Media,-0.379382,0.096753
+2008,Energy,-0.370725,0.112053
+2008,Chemicals,-0.361853,0.127731
+2008,Utilities,-0.353718,0.142106
+2008,Telecommunications,-0.325293,0.192339
+2008,"Food, Beverage & Tobacco",-0.276664,0.278277
+2008,Health Care,-0.151739,0.499043
+2007,Travel & Leisure,-0.146203,-0.169693
+2007,Banks,-0.135645,-0.159426
+2007,Financial Services,-0.105526,-0.130135
+2007,Insurance,-0.090311,-0.115339
+2007,Health Care,-0.088748,-0.113819
+2007,Media,-0.030256,-0.056936
+2007,Technology,0.005898,-0.021776
+2007,Construction & Materials,0.007586,-0.020135
+2007,Retail,0.008892,-0.018866
+2007,Consumer Products & Services,0.085823,0.055949
+2007,"Personal Care, Drug & Grocery",0.085823,0.055949
+2007,Energy,0.111088,0.080519
+2007,Industrial Goods & Services,0.116595,0.085875
+2007,"Food, Beverage & Tobacco",0.134428,0.103217
+2007,Telecommunications,0.196511,0.163592
+2007,Utilities,0.220356,0.186781
+2007,Automobiles & Parts,0.268403,0.233506
+2007,Chemicals,0.282972,0.247674
+2007,Basic Resources,0.308627,0.272624
+2006,Health Care,0.049480,-0.134864
+2006,Technology,0.049774,-0.134622
+2006,Energy,0.073218,-0.115296
+2006,Media,0.102666,-0.091021
+2006,"Food, Beverage & Tobacco",0.180910,-0.026521
+2006,Consumer Products & Services,0.203874,-0.007591
+2006,"Personal Care, Drug & Grocery",0.203874,-0.007591
+2006,Insurance,0.204722,-0.006891
+2006,Telecommunications,0.226549,0.011101
+2006,Banks,0.230397,0.014274
+2006,Chemicals,0.244197,0.025650
+2006,Travel & Leisure,0.261803,0.040163
+2006,Industrial Goods & Services,0.266572,0.044095
+2006,Retail,0.278393,0.053839
+2006,Automobiles & Parts,0.285538,0.059729
+2006,Construction & Materials,0.389248,0.145222
+2006,Basic Resources,0.396604,0.151286
+2006,Utilities,0.405453,0.158581
+2006,Financial Services,0.481136,0.220970
+2005,Telecommunications,0.014197,-0.202933
+2005,Retail,0.118185,-0.121209
+2005,Media,0.150574,-0.095754
+2005,Technology,0.231740,-0.031965
+2005,Automobiles & Parts,0.235950,-0.028655
+2005,Travel & Leisure,0.252036,-0.016013
+2005,Banks,0.258149,-0.011210
+2005,"Food, Beverage & Tobacco",0.282101,0.007615
+2005,Utilities,0.303201,0.024197
+2005,Health Care,0.303876,0.024728
+2005,Chemicals,0.332621,0.047319
+2005,Consumer Products & Services,0.335992,0.049968
+2005,"Personal Care, Drug & Grocery",0.335992,0.049968
+2005,Insurance,0.343016,0.055488
+2005,Financial Services,0.346826,0.058482
+2005,Energy,0.348889,0.060104
+2005,Construction & Materials,0.350474,0.061350
+2005,Industrial Goods & Services,0.363023,0.071212
+2005,Basic Resources,0.535456,0.206729
+2004,Technology,-0.006122,-0.117943
+2004,Automobiles & Parts,0.038778,-0.078095
+2004,Health Care,0.040474,-0.076589
+2004,Travel & Leisure,0.079513,-0.041943
+2004,"Food, Beverage & Tobacco",0.081229,-0.040420
+2004,Media,0.095362,-0.027877
+2004,Industrial Goods & Services,0.109130,-0.015658
+2004,Insurance,0.111385,-0.013657
+2004,Consumer Products & Services,0.115209,-0.010262
+2004,"Personal Care, Drug & Grocery",0.115209,-0.010262
+2004,Retail,0.134742,0.007073
+2004,Banks,0.138406,0.010324
+2004,Telecommunications,0.145849,0.016930
+2004,Basic Resources,0.151697,0.022120
+2004,Energy,0.152678,0.022991
+2004,Chemicals,0.170815,0.039087
+2004,Construction & Materials,0.258288,0.116719
+2004,Financial Services,0.262700,0.120634
+2004,Utilities,0.304261,0.157519
+2003,"Food, Beverage & Tobacco",-0.006015,-0.151589
+2003,Energy,0.049647,-0.104078
+2003,Chemicals,0.104919,-0.056902
+2003,Health Care,0.115112,-0.048201
+2003,Retail,0.134166,-0.031938
+2003,Insurance,0.139248,-0.027600
+2003,Media,0.140386,-0.026629
+2003,Utilities,0.151667,-0.017000
+2003,Consumer Products & Services,0.159351,-0.010441
+2003,"Personal Care, Drug & Grocery",0.159351,-0.010441
+2003,Financial Services,0.169726,-0.001586
+2003,Telecommunications,0.206134,0.029491
+2003,Basic Resources,0.239971,0.058372
+2003,Industrial Goods & Services,0.242357,0.060408
+2003,Banks,0.265960,0.080555
+2003,Automobiles & Parts,0.283126,0.095207
+2003,Construction & Materials,0.285773,0.097466
+2003,Travel & Leisure,0.290903,0.101845
+2003,Technology,0.361111,0.161770
+2002,Technology,-0.565367,-0.372074
+2002,Insurance,-0.498875,-0.276010
+2002,Media,-0.454055,-0.211258
+2002,Industrial Goods & Services,-0.375484,-0.097745
+2002,Telecommunications,-0.375053,-0.097122
+2002,Financial Services,-0.350218,-0.061243
+2002,Travel & Leisure,-0.332576,-0.035754
+2002,Health Care,-0.306013,0.002621
+2002,Retail,-0.297338,0.015155
+2002,Construction & Materials,-0.289235,0.026861
+2002,Automobiles & Parts,-0.280055,0.040125
+2002,Banks,-0.244763,0.091112
+2002,Utilities,-0.243123,0.093480
+2002,Chemicals,-0.209661,0.141825
+2002,Basic Resources,-0.181066,0.183136
+2002,Energy,-0.175065,0.191806
+2002,Consumer Products & Services,-0.141175,0.240767
+2002,"Personal Care, Drug & Grocery",-0.141175,0.240767
+2002,"Food, Beverage & Tobacco",-0.125885,0.262858
+2001,Technology,-0.420200,-0.319563
+2001,Telecommunications,-0.290500,-0.167351
+2001,Insurance,-0.289200,-0.165826
+2001,Industrial Goods & Services,-0.277200,-0.151743
+2001,Media,-0.258900,-0.130266
+2001,Financial Services,-0.153100,-0.006103
+2001,Chemicals,-0.130500,0.020420
+2001,Health Care,-0.083700,0.075343
+2001,Utilities,-0.076600,0.083676
+2001,Travel & Leisure,-0.076000,0.084380
+2001,Consumer Products & Services,-0.074200,0.086492
+2001,"Personal Care, Drug & Grocery",-0.074200,0.086492
+2001,Banks,-0.050100,0.114775
+2001,"Food, Beverage & Tobacco",-0.011000,0.160662
+2001,Retail,-0.008200,0.163948
+2001,Energy,-0.003800,0.169112
+2001,Construction & Materials,0.026500,0.204671
+2001,Automobiles & Parts,0.027300,0.205610
+2001,Basic Resources,0.184100,0.389626
