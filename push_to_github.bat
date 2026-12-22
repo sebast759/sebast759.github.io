@@ -2,6 +2,7 @@
 cd /d "%~dp0"
 echo %git_command%
 git pull --no-edit
+python build_tab_pages.py
 git add --all
 git commit -m "seb_benq_commit"
 git push

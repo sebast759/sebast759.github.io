@@ -95,16 +95,20 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 });
-// Tab switching
-function showTab(tabName) {
-    const contents = document.querySelectorAll('.tab-content');
-    contents.forEach(content => content.classList.remove('active'));
-    
-    const tabs = document.querySelectorAll('.tab');
-    tabs.forEach(tab => tab.classList.remove('active'));
-    
+// Tab switching. Each tab is also a page (/market_dashboard/<tab>/, built by build_tab_pages.py):
+// a click shows the tab in place and puts its address in the bar, without reloading.
+function tabUrl(tabName) {
+    return new URL(tabName === 'markets' ? './' : tabName + '/', document.baseURI).href;
+}
+function showTab(tabName, push) {
+    const btn = document.querySelector('.tab[data-tab="' + tabName + '"]');
+    if (!btn || !document.getElementById(tabName)) return;
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
     document.getElementById(tabName).classList.add('active');
-    event.target.classList.add('active');
+    btn.classList.add('active');
+    if (btn.dataset.title) document.title = btn.dataset.title;
+    if (push && location.protocol !== 'file:') history.pushState({tab: tabName}, '', tabUrl(tabName));
 
     // Markets table iframe loads while hidden (height 0) - resize once visible
     if (tabName === 'markets') {
@@ -275,15 +279,31 @@ document.querySelectorAll('.price_action-tab-btn').forEach(btn => {
     });
 });
 
-// Open a tab straight from a link such as index.html#tab-bonds (used by the board pages' banner);
-// the 'tab-' prefix keeps the browser from also jumping to the element with the same id
-document.addEventListener('DOMContentLoaded', function () {
-  const h = location.hash.slice(1);
-  if (h.indexOf('tab-') !== 0) return;
-  const call = "showTab('" + h.slice(4) + "')";
-  const tab = Array.from(document.querySelectorAll('.tab')).find(t => (t.getAttribute('onclick') || '').includes(call));
-  if (tab) tab.click();
+// Tab from the address: /market_dashboard/<tab>/, or an old-style link index.html#tab-bonds
+// (still used by the board pages' banner), which is rewritten to the tab's own address.
+function tabFromLocation() {
+    const h = location.hash.slice(1);
+    if (h.indexOf('tab-') === 0) return h.slice(4);
+    const parts = location.pathname.split('/').filter(Boolean);
+    const last = parts[parts.length - 1];
+    if (last && document.querySelector('.tab[data-tab="' + last + '"]')) return last;
+    const active = document.querySelector('.tab.active[data-tab]');
+    return active ? active.dataset.tab : 'markets';
+}
+document.querySelectorAll('.tab[data-tab]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // new tab/window: let the link work
+        e.preventDefault();
+        showTab(a.dataset.tab, true);
+    });
 });
+document.addEventListener('DOMContentLoaded', function () {
+    const fromHash = location.hash.indexOf('#tab-') === 0;
+    const t = tabFromLocation();
+    showTab(t, false);
+    if (fromHash && location.protocol !== 'file:') history.replaceState({tab: t}, '', tabUrl(t));
+});
+window.addEventListener('popstate', function () { showTab(tabFromLocation(), false); });
 
 // Bitcoin drawdown / volatility switching (charts built by markets_dashboard crypto/btc_charts.py)
 document.querySelectorAll('.btc-risk-tab-btn').forEach(btn => {
@@ -298,14 +318,36 @@ document.querySelectorAll('.btc-risk-tab-btn').forEach(btn => {
     });
 });
 
-// European sectors: yearly relative-performance bar chart (built by markets_dashboard equities/sectors.py)
-document.querySelectorAll('.sector-year-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        const p = this.dataset.period;
-        const chart = document.getElementById('sector-year-chart');
-        chart.src = 'graphs/equities/europe_sectors_bar_' + p + '.png';
-        chart.alt = 'STOXX Europe 600 supersectors relative to the STOXX Europe 600, ' + (p === 'ytd' ? 'year to date' : p);
-        document.querySelectorAll('.sector-year-btn').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
+// Equities tab: period dropdowns (US sectors, European sectors, macro assets) swap the yearly bar chart
+// built by markets_dashboard equities/sectors.py and equities/us_assets.py: graphs/equities/<market>_bar_<period>.png
+document.querySelectorAll('.eq-year-select').forEach(sel => {
+    sel.addEventListener('change', function() {
+        const m = this.dataset.market, p = this.value;
+        const chart = document.getElementById('eq-year-chart-' + m);
+        chart.src = 'graphs/equities/' + m + '_bar_' + p + '.png';
+        chart.alt = chart.dataset.alt + ', ' + (p === 'ytd' ? 'year to date' : p);
     });
 });
+
+// Equities tab: charts are thumbnails; a click opens the chart full size, a click or Esc closes it
+(function() {
+    const box = document.getElementById('eq-lightbox');
+    if (!box) return;
+    const big = box.querySelector('img');
+    document.querySelectorAll('.eq-thumb img').forEach(img => {
+        img.addEventListener('click', () => { big.src = img.src; big.alt = img.alt; box.hidden = false; });
+    });
+    box.addEventListener('click', () => { box.hidden = true; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });
+})();
+
+// Equities tab: one section at a time (US sectors, EU sectors, asset classes)
+document.querySelectorAll('.eq-pane-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.eq-pane-btn').forEach(b => b.classList.toggle('active', b === this));
+        document.querySelectorAll('.eq-pane').forEach(p => { p.hidden = p.dataset.pane !== this.dataset.pane; });
+    });
+});
+
+// Equities tab title: current year
+if (document.getElementById('eq-year')) document.getElementById('eq-year').textContent = new Date().getFullYear();

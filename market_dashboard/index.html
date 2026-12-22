@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Market Dashboard</title>
+    <meta name="description" content="Daily market dashboard: cross-asset prices and performance table.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>📊</text></svg>">
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,11 +14,12 @@
     </div>
 
     <div class="tabs">
-        <div class="tab active" onclick="showTab('markets')">Markets</div>
-        <div class="tab" onclick="showTab('bonds')">Bonds</div>
-        <div class="tab" onclick="showTab('crypto')">Crypto</div>
-        <div class="tab" onclick="showTab('equities')">Equities</div>
-        <div class="tab" onclick="showTab('macro')">Macro</div>
+        <!-- Each data-tab link is also a page: build_tab_pages.py (repo root) writes <tab>/index.html from this file -->
+        <a class="tab active" data-tab="markets" href="./" data-title="Market Dashboard" data-description="Daily market dashboard: cross-asset prices and performance table.">Markets</a>
+        <a class="tab" data-tab="bonds" href="bonds/" data-title="Bonds | Market Dashboard" data-description="Government bond yield curves, historical yields, curve slopes and euro area spreads versus Germany.">Bonds</a>
+        <a class="tab" data-tab="crypto" href="crypto/" data-title="Crypto | Market Dashboard" data-description="Bitcoin and crypto: price performance, drawdown cycles, volatility and ETF flows.">Crypto</a>
+        <a class="tab" data-tab="equities" href="equities/" data-title="Equities | Market Dashboard" data-description="Equity markets: US and European sector relative performance and macro-asset returns, year to date and by year; the market dispersion note.">Equities</a>
+        <a class="tab" data-tab="macro" href="macro/" data-title="Macro | Market Dashboard" data-description="Macro charts: inflation, policy rates, real rates, money supply, unemployment and 10-year yields.">Macro</a>
         <a class="tab" href="elections.html"><img class="board-icon" src="img/polymarket.png" alt=""> Polymarket</a>
         <details class="boards-menu" ontoggle="this.style.setProperty('--boards-top',this.querySelector('summary').getBoundingClientRect().bottom+'px')" onkeydown="if(event.key==='Escape'){this.open=false;this.querySelector('summary').focus();}">
             <summary class="tab">Boards <span aria-hidden="true">&#9662;</span></summary>
@@ -215,58 +217,180 @@
             </div>
         </div>
 
-        <!-- Equities Tab (charts built by markets_dashboard equities/sectors.py) -->
+        <!-- Equities Tab (charts built by markets_dashboard equities/sectors.py and equities/us_assets.py) -->
         <div id="equities" class="tab-content">
-            <div class="crypto-dashboard-grid">
+            <!-- Hot note: the market dispersion note (2026/202612_Sector_Analogs, copied to analogs/ by scripts/publish_web.py, monthly) -->
+            <a class="rates-hot" href="analogs/">
+                <div class="rates-hot-text">
+                    <span class="rates-hot-kicker">Hot on equities</span>
+                    <h2>What does the 2026 market dispersion tell us about 2027?</h2>
+                    <p>Which past months looked like today's US sector and macro-asset pattern, and what the S&amp;P 500 did over the following 12 months. Context for the year ahead, not a timing signal.</p>
+                    <span class="rates-hot-cta">Open the market dispersion note &rarr;</span>
+                </div>
+                <img src="graphs/equities/hot_similarity.png" alt="Similarity of each past month-end to today's US sector pattern" loading="lazy">
+                <img src="graphs/equities/hot_paths.png" alt="S&amp;P 500 over the 12 months after past months similar to today" loading="lazy">
+            </a>
+            <div class="eq-head">
+            <h2 class="eq-title"><span id="eq-year">2026</span> Performance</h2>
+            <div class="crypto-segmented eq-pane-nav" aria-label="Equities section">
+                <button class="eq-pane-btn active" data-pane="us_sectors"><img class="eq-flag" src="img/flag_us.svg" alt="US flag"> US sectors</button>
+                <button class="eq-pane-btn" data-pane="europe_sectors"><img class="eq-flag" src="img/flag_eu.svg" alt="EU flag"> EU sectors</button>
+                <button class="eq-pane-btn" data-pane="macro_assets">🌍 Asset classes</button>
+            </div>
+            </div>
+            <div class="crypto-dashboard-grid eq-pane" data-pane="us_sectors">
                 <section class="crypto-panel">
                     <div class="crypto-panel-head">
-                        <div><span class="crypto-kicker">European sectors</span><h3>YTD relative performance</h3></div>
+                        <div><span class="crypto-kicker"><img class="eq-flag" src="img/flag_us.svg" alt="US flag"> US sectors</span><h3>YTD relative performance</h3></div>
                     </div>
-                    <div class="crypto-chart-frame crypto-chart-frame--tall">
-                        <img src="graphs/equities/europe_sectors_ytd_relative.png"
-                             alt="STOXX Europe 600 supersectors, year-to-date performance relative to the STOXX Europe 600">
+                    <div class="crypto-chart-frame eq-thumb">
+                        <img src="graphs/equities/us_sectors_ytd.png" alt="Select Sector SPDR ETFs, year-to-date performance relative to the S&amp;P 500" loading="lazy">
                     </div>
                 </section>
 
                 <section class="crypto-panel">
                     <div class="crypto-panel-head">
-                        <div><span class="crypto-kicker">European sectors</span><h3>Yearly relative performance</h3></div>
-                        <div class="crypto-segmented" aria-label="Year">
-                            <button class="sector-year-btn active" data-period="ytd">YTD</button>
-                            <button class="sector-year-btn" data-period="2025">2025</button>
-                            <button class="sector-year-btn" data-period="2024">2024</button>
-                            <button class="sector-year-btn" data-period="2023">2023</button>
-                            <button class="sector-year-btn" data-period="2022">2022</button>
-                            <button class="sector-year-btn" data-period="2021">2021</button>
-                            <button class="sector-year-btn" data-period="2020">2020</button>
-                            <button class="sector-year-btn" data-period="2019">2019</button>
-                            <button class="sector-year-btn" data-period="2018">2018</button>
-                            <button class="sector-year-btn" data-period="2017">2017</button>
-                            <button class="sector-year-btn" data-period="2016">2016</button>
-                            <button class="sector-year-btn" data-period="2015">2015</button>
-                            <button class="sector-year-btn" data-period="2014">2014</button>
-                            <button class="sector-year-btn" data-period="2013">2013</button>
-                            <button class="sector-year-btn" data-period="2012">2012</button>
-                            <button class="sector-year-btn" data-period="2011">2011</button>
-                            <button class="sector-year-btn" data-period="2010">2010</button>
-                            <button class="sector-year-btn" data-period="2009">2009</button>
-                            <button class="sector-year-btn" data-period="2008">2008</button>
-                            <button class="sector-year-btn" data-period="2007">2007</button>
-                            <button class="sector-year-btn" data-period="2006">2006</button>
-                            <button class="sector-year-btn" data-period="2005">2005</button>
-                            <button class="sector-year-btn" data-period="2004">2004</button>
-                            <button class="sector-year-btn" data-period="2003">2003</button>
-                            <button class="sector-year-btn" data-period="2002">2002</button>
-                            <button class="sector-year-btn" data-period="2001">2001</button>
-                        </div>
+                        <div><span class="crypto-kicker"><img class="eq-flag" src="img/flag_us.svg" alt="US flag"> US sectors</span><h3>Relative performance by period</h3></div>
+                        <label class="eq-year-label">Period
+                            <select class="eq-year-select" data-market="us_sectors" aria-label="Period">
+                                <option value="ytd">YTD</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                                <option value="2021">2021</option>
+                                <option value="2020">2020</option>
+                                <option value="2019">2019</option>
+                                <option value="2018">2018</option>
+                                <option value="2017">2017</option>
+                                <option value="2016">2016</option>
+                                <option value="2015">2015</option>
+                                <option value="2014">2014</option>
+                                <option value="2013">2013</option>
+                                <option value="2012">2012</option>
+                                <option value="2011">2011</option>
+                                <option value="2010">2010</option>
+                                <option value="2009">2009</option>
+                                <option value="2008">2008</option>
+                                <option value="2007">2007</option>
+                                <option value="2006">2006</option>
+                                <option value="2005">2005</option>
+                                <option value="2004">2004</option>
+                                <option value="2003">2003</option>
+                                <option value="2002">2002</option>
+                                <option value="2001">2001</option>
+                                <option value="2000">2000</option>
+                                <option value="1999">1999</option>
+                            </select>
+                        </label>
                     </div>
-                    <div class="crypto-chart-frame crypto-chart-frame--tall">
-                        <img id="sector-year-chart" src="graphs/equities/europe_sectors_bar_ytd.png"
-                             alt="STOXX Europe 600 supersectors relative to the STOXX Europe 600, year to date">
+                    <div class="crypto-chart-frame eq-thumb">
+                        <img id="eq-year-chart-us_sectors" src="graphs/equities/us_sectors_bar_ytd.png" alt="Select Sector SPDR ETFs relative to the S&amp;P 500, year to date" data-alt="Select Sector SPDR ETFs relative to the S&amp;P 500" loading="lazy">
+                    </div>
+                </section>
+            </div>
+            <div class="crypto-dashboard-grid eq-pane" data-pane="europe_sectors" hidden>
+                <section class="crypto-panel">
+                    <div class="crypto-panel-head">
+                        <div><span class="crypto-kicker"><img class="eq-flag" src="img/flag_eu.svg" alt="EU flag"> European sectors</span><h3>YTD relative performance</h3></div>
+                    </div>
+                    <div class="crypto-chart-frame eq-thumb">
+                        <img src="graphs/equities/europe_sectors_ytd_relative.png" alt="STOXX Europe 600 supersectors, year-to-date performance relative to the STOXX Europe 600" loading="lazy">
+                    </div>
+                </section>
+
+                <section class="crypto-panel">
+                    <div class="crypto-panel-head">
+                        <div><span class="crypto-kicker"><img class="eq-flag" src="img/flag_eu.svg" alt="EU flag"> European sectors</span><h3>Relative performance by period</h3></div>
+                        <label class="eq-year-label">Period
+                            <select class="eq-year-select" data-market="europe_sectors" aria-label="Period">
+                                <option value="ytd">YTD</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                                <option value="2021">2021</option>
+                                <option value="2020">2020</option>
+                                <option value="2019">2019</option>
+                                <option value="2018">2018</option>
+                                <option value="2017">2017</option>
+                                <option value="2016">2016</option>
+                                <option value="2015">2015</option>
+                                <option value="2014">2014</option>
+                                <option value="2013">2013</option>
+                                <option value="2012">2012</option>
+                                <option value="2011">2011</option>
+                                <option value="2010">2010</option>
+                                <option value="2009">2009</option>
+                                <option value="2008">2008</option>
+                                <option value="2007">2007</option>
+                                <option value="2006">2006</option>
+                                <option value="2005">2005</option>
+                                <option value="2004">2004</option>
+                                <option value="2003">2003</option>
+                                <option value="2002">2002</option>
+                                <option value="2001">2001</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="crypto-chart-frame eq-thumb">
+                        <img id="eq-year-chart-europe_sectors" src="graphs/equities/europe_sectors_bar_ytd.png" alt="STOXX Europe 600 supersectors relative to the STOXX Europe 600, year to date" data-alt="STOXX Europe 600 supersectors relative to the STOXX Europe 600" loading="lazy">
+                    </div>
+                </section>
+            </div>
+            <div class="crypto-dashboard-grid eq-pane" data-pane="macro_assets" hidden>
+                <section class="crypto-panel">
+                    <div class="crypto-panel-head">
+                        <div><span class="crypto-kicker">🌍 Asset classes</span><h3>YTD performance</h3></div>
+                    </div>
+                    <div class="crypto-chart-frame eq-thumb">
+                        <img src="graphs/equities/macro_assets_ytd.png" alt="Macro assets, year-to-date return (pairs: relative return)" loading="lazy">
+                    </div>
+                </section>
+
+                <section class="crypto-panel">
+                    <div class="crypto-panel-head">
+                        <div><span class="crypto-kicker">🌍 Asset classes</span><h3>Performance by period</h3></div>
+                        <label class="eq-year-label">Period
+                            <select class="eq-year-select" data-market="macro_assets" aria-label="Period">
+                                <option value="ytd">YTD</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                                <option value="2021">2021</option>
+                                <option value="2020">2020</option>
+                                <option value="2019">2019</option>
+                                <option value="2018">2018</option>
+                                <option value="2017">2017</option>
+                                <option value="2016">2016</option>
+                                <option value="2015">2015</option>
+                                <option value="2014">2014</option>
+                                <option value="2013">2013</option>
+                                <option value="2012">2012</option>
+                                <option value="2011">2011</option>
+                                <option value="2010">2010</option>
+                                <option value="2009">2009</option>
+                                <option value="2008">2008</option>
+                                <option value="2007">2007</option>
+                                <option value="2006">2006</option>
+                                <option value="2005">2005</option>
+                                <option value="2004">2004</option>
+                                <option value="2003">2003</option>
+                                <option value="2002">2002</option>
+                                <option value="2001">2001</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="crypto-chart-frame eq-thumb">
+                        <img id="eq-year-chart-macro_assets" src="graphs/equities/macro_assets_bar_ytd.png" alt="Macro assets return (pairs: relative return), year to date" data-alt="Macro assets return (pairs: relative return)" loading="lazy">
                     </div>
                 </section>
             </div>
         </div>
+
+        <!-- Equities: full-size chart on click (closed by click or Esc) -->
+        <div id="eq-lightbox" class="eq-lightbox" hidden><img alt=""></div>
 
         <!-- Crypto Tab -->
         <div id="crypto" class="tab-content">
