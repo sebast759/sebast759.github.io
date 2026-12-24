@@ -1,24 +1,24 @@
 period,sector,abs,rel
-ytd,Automobiles & Parts,-0.184971,-0.264343
-ytd,Consumer Products & Services,-0.123333,-0.208707
-ytd,Construction & Materials,-0.004959,-0.101862
-ytd,Real Estate,0.035144,-0.065664
-ytd,Basic Resources,0.055741,-0.047072
-ytd,Retail,0.059784,-0.043423
-ytd,Financial Services,0.068101,-0.035916
-ytd,Industrial Goods & Services,0.075591,-0.029156
-ytd,Banks,0.077129,-0.027767
-ytd,Media,0.080472,-0.024750
-ytd,"Personal Care, Drug & Grocery",0.090575,-0.015631
-ytd,Travel & Leisure,0.105926,-0.001775
-ytd,Health Care,0.136992,0.026266
-ytd,"Food, Beverage & Tobacco",0.154005,0.041622
-ytd,Telecommunications,0.156357,0.043745
-ytd,Technology,0.162077,0.048908
-ytd,Insurance,0.171383,0.057308
-ytd,Utilities,0.224028,0.104825
-ytd,Chemicals,0.254911,0.132701
-ytd,Energy,0.354944,0.222993
+ytd,Automobiles & Parts,-0.129700,-0.239014
+ytd,Consumer Products & Services,-0.103662,-0.216247
+ytd,Construction & Materials,0.026778,-0.102191
+ytd,Real Estate,0.058669,-0.074306
+ytd,Basic Resources,0.079289,-0.056275
+ytd,Retail,0.079670,-0.055942
+ytd,"Personal Care, Drug & Grocery",0.095475,-0.042123
+ytd,Financial Services,0.112717,-0.027046
+ytd,Media,0.118539,-0.021956
+ytd,Banks,0.121546,-0.019326
+ytd,Industrial Goods & Services,0.122609,-0.018397
+ytd,Travel & Leisure,0.124684,-0.016582
+ytd,Health Care,0.164838,0.018528
+ytd,"Food, Beverage & Tobacco",0.168012,0.021303
+ytd,Technology,0.171500,0.024353
+ytd,Telecommunications,0.208918,0.057072
+ytd,Insurance,0.230672,0.076093
+ytd,Utilities,0.249153,0.092252
+ytd,Chemicals,0.279965,0.119194
+ytd,Energy,0.424841,0.245873
 2025,Media,-0.128209,-0.276943
 2025,Chemicals,-0.042895,-0.206185
 2025,Automobiles & Parts,-0.003445,-0.173465
