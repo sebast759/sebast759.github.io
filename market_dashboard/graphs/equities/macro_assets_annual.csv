@@ -1,22 +1,22 @@
 period,asset,return
-ytd,S&P 500,0.085851
-ytd,Nasdaq vs SPX,0.029154
-ytd,Russell vs SPX,0.011688
-ytd,EM vs SPX,-0.093027
-ytd,Europe vs SPX,-0.062498
-ytd,Long Treasuries,-0.039762
-ytd,High yield,0.003343
-ytd,US dollar,0.080179
-ytd,Gold,-0.162447
-ytd,Copper vs gold,0.148572
-ytd,WTI oil,0.427029
-ytd,VIX,0.137124
+ytd,S&P 500,0.098015
+ytd,Nasdaq vs SPX,0.021682
+ytd,Russell vs SPX,0.002686
+ytd,EM vs SPX,-0.094782
+ytd,Europe vs SPX,-0.042576
+ytd,Long Treasuries,-0.043687
+ytd,High yield,0.003344
+ytd,US dollar,0.079162
+ytd,Gold,-0.159959
+ytd,Copper vs gold,0.153416
+ytd,WTI oil,0.409439
+ytd,VIX,-0.008696
 2025,S&P 500,0.178800
 2025,Nasdaq vs SPX,0.032477
 2025,Russell vs SPX,-0.043814
 2025,EM vs SPX,0.056866
 2025,Europe vs SPX,0.146915
-2025,Long Treasuries,0.055396
+2025,Long Treasuries,0.055395
 2025,High yield,0.093745
 2025,US dollar,-0.094110
 2025,Gold,0.643733
@@ -28,7 +28,7 @@ ytd,VIX,0.137124
 2024,Russell vs SPX,-0.107779
 2024,EM vs SPX,-0.110913
 2024,Europe vs SPX,-0.185111
-2024,Long Treasuries,-0.064044
+2024,Long Treasuries,-0.064043
 2024,High yield,0.063449
 2024,US dollar,0.070660
 2024,Gold,0.274737
@@ -77,7 +77,7 @@ ytd,VIX,0.137124
 2020,EM vs SPX,-0.028272
 2020,Europe vs SPX,-0.102257
 2020,Long Treasuries,0.182152
-2020,High yield,0.053022
+2020,High yield,0.053021
 2020,US dollar,-0.066916
 2020,Gold,0.247187
 2020,Copper vs gold,0.008426
@@ -88,8 +88,8 @@ ytd,VIX,0.137124
 2019,Russell vs SPX,-0.040005
 2019,EM vs SPX,-0.086461
 2019,Europe vs SPX,-0.056741
-2019,Long Treasuries,0.141280
-2019,High yield,0.158300
+2019,Long Treasuries,0.141281
+2019,High yield,0.158301
 2019,US dollar,0.002288
 2019,Gold,0.188688
 2019,Copper vs gold,-0.105597
@@ -100,7 +100,7 @@ ytd,VIX,0.137124
 2018,Russell vs SPX,-0.063328
 2018,EM vs SPX,-0.108143
 2018,Europe vs SPX,-0.109796
-2018,Long Treasuries,-0.018907
+2018,Long Treasuries,-0.018908
 2018,High yield,-0.029376
 2018,US dollar,0.043964
 2018,Gold,-0.021435
@@ -111,7 +111,7 @@ ytd,VIX,0.137124
 2017,Nasdaq vs SPX,0.101287
 2017,Russell vs SPX,-0.052554
 2017,EM vs SPX,0.076453
-2017,Europe vs SPX,0.040903
+2017,Europe vs SPX,0.040902
 2017,Long Treasuries,0.086191
 2017,High yield,0.070739
 2017,US dollar,-0.100303
@@ -135,7 +135,7 @@ ytd,VIX,0.137124
 2015,Nasdaq vs SPX,0.092206
 2015,Russell vs SPX,-0.050217
 2015,EM vs SPX,-0.166708
-2015,Europe vs SPX,-0.033474
+2015,Europe vs SPX,-0.033475
 2015,Long Treasuries,-0.015229
 2015,High yield,-0.013777
 2015,US dollar,0.092611
@@ -158,10 +158,10 @@ ytd,VIX,0.137124
 2013,S&P 500,0.323885
 2013,Nasdaq vs SPX,0.041583
 2013,Russell vs SPX,0.057116
-2013,EM vs SPX,-0.283956
-2013,Europe vs SPX,-0.058228
+2013,EM vs SPX,-0.283957
+2013,Europe vs SPX,-0.058229
 2013,Long Treasuries,-0.130315
-2013,High yield,0.045693
+2013,High yield,0.045692
 2013,US dollar,0.003385
 2013,Gold,-0.282362
 2013,Copper vs gold,0.317109
@@ -183,9 +183,9 @@ ytd,VIX,0.137124
 2011,Nasdaq vs SPX,0.027072
 2011,Russell vs SPX,-0.054497
 2011,EM vs SPX,-0.204060
-2011,Europe vs SPX,-0.132983
-2011,Long Treasuries,0.293121
-2011,High yield,0.072243
+2011,Europe vs SPX,-0.132982
+2011,Long Treasuries,0.293120
+2011,High yield,0.072244
 2011,US dollar,0.014425
 2011,Gold,0.101823
 2011,Copper vs gold,-0.298483
@@ -196,7 +196,7 @@ ytd,VIX,0.137124
 2010,Russell vs SPX,0.111037
 2010,EM vs SPX,0.032750
 2010,Europe vs SPX,-0.087959
-2010,Long Treasuries,0.089769
+2010,Long Treasuries,0.089770
 2010,High yield,0.117633
 2010,US dollar,0.015027
 2010,Gold,0.297571
@@ -209,7 +209,7 @@ ytd,VIX,0.137124
 2009,EM vs SPX,0.401905
 2009,Europe vs SPX,0.043373
 2009,Long Treasuries,-0.119844
-2009,High yield,0.391771
+2009,High yield,0.391772
 2009,US dollar,-0.042430
 2009,Gold,0.239475
 2009,Copper vs gold,0.924448
@@ -220,7 +220,7 @@ ytd,VIX,0.137124
 2008,Russell vs SPX,0.059914
 2008,EM vs SPX,-0.273274
 2008,Europe vs SPX,-0.123026
-2008,Long Treasuries,0.225542
+2008,Long Treasuries,0.225543
 2008,High yield,-0.212346
 2008,US dollar,0.060104
 2008,Gold,0.058330
@@ -230,7 +230,7 @@ ytd,VIX,0.137124
 2007,S&P 500,0.054937
 2007,Nasdaq vs SPX,0.146252
 2007,Russell vs SPX,-0.060617
-2007,EM vs SPX,0.312261
+2007,EM vs SPX,0.312260
 2007,Europe vs SPX,0.079129
 2007,Long Treasuries,0.092855
 2007,High yield,0.021041
@@ -242,9 +242,9 @@ ytd,VIX,0.137124
 2006,S&P 500,0.157945
 2006,Nasdaq vs SPX,-0.060113
 2006,Russell vs SPX,0.029744
-2006,EM vs SPX,0.121173
-2006,Europe vs SPX,0.152473
-2006,Long Treasuries,0.017720
+2006,EM vs SPX,0.121174
+2006,Europe vs SPX,0.152472
+2006,Long Treasuries,0.017721
 2006,High yield,0.082837
 2006,US dollar,-0.081715
 2006,Gold,0.228389
@@ -256,8 +256,8 @@ ytd,VIX,0.137124
 2005,Russell vs SPX,0.003123
 2005,EM vs SPX,0.272100
 2005,Europe vs SPX,0.041430
-2005,Long Treasuries,0.066545
-2005,High yield,0.027914
+2005,Long Treasuries,0.066544
+2005,High yield,0.027913
 2005,US dollar,0.127644
 2005,Gold,0.181943
 2005,Copper vs gold,0.229838
@@ -266,9 +266,9 @@ ytd,VIX,0.137124
 2004,S&P 500,0.108821
 2004,Nasdaq vs SPX,0.013240
 2004,Russell vs SPX,0.073435
-2004,EM vs SPX,0.157105
+2004,EM vs SPX,0.157106
 2004,Europe vs SPX,0.089751
-2004,Long Treasuries,0.071782
+2004,Long Treasuries,0.071783
 2004,High yield,0.085644
 2004,US dollar,-0.069834
 2004,Gold,0.052442
@@ -280,7 +280,7 @@ ytd,VIX,0.137124
 2003,Russell vs SPX,0.150282
 2003,EM vs SPX,0.255816
 2003,Europe vs SPX,0.078023
-2003,Long Treasuries,0.027383
+2003,Long Treasuries,0.027381
 2003,High yield,0.157278
 2003,US dollar,-0.146588
 2003,Gold,0.195915
@@ -292,7 +292,7 @@ ytd,VIX,0.137124
 2002,Russell vs SPX,0.023327
 2002,EM vs SPX,0.188470
 2002,Europe vs SPX,0.053142
-2002,Long Treasuries,0.166634
+2002,Long Treasuries,0.166635
 2002,High yield,0.014039
 2002,US dollar,-0.127623
 2002,Gold,0.247219
@@ -302,7 +302,7 @@ ytd,VIX,0.137124
 2001,S&P 500,-0.118860
 2001,Nasdaq vs SPX,-0.225524
 2001,Russell vs SPX,0.161810
-2001,EM vs SPX,0.101185
+2001,EM vs SPX,0.101184
 2001,Europe vs SPX,-0.095480
 2001,Long Treasuries,0.043699
 2001,High yield,0.029752
